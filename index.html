@@ -2729,15 +2729,23 @@
       document.getElementById('modal-share-card').classList.remove('hidden');
     }
 
+    // 支援中文標點避頭點（避免句號、逗號單獨掉在下一行開頭）
     function wrapCanvasText(ctx, text, maxWidth) {
       const chars = text.split('');
       const lines = [];
       let currentLine = '';
+      const noStartChars = new Set(['。', '，', '、', '！', '？', '；', '：', '」', '』', '）', '》', '】', '.', ',', '!', '?', ';', ':', ')']);
       for (let i = 0; i < chars.length; i++) {
-        const testLine = currentLine + chars[i];
+        const ch = chars[i];
+        const testLine = currentLine + ch;
         if (ctx.measureText(testLine).width > maxWidth && currentLine.length > 0) {
-          lines.push(currentLine);
-          currentLine = chars[i];
+          if (noStartChars.has(ch)) {
+            lines.push(currentLine + ch);
+            currentLine = '';
+          } else {
+            lines.push(currentLine);
+            currentLine = ch;
+          }
         } else {
           currentLine = testLine;
         }
@@ -3076,6 +3084,101 @@
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => t.classList.add('opacity-0', 'pointer-events-none'), 3000);
     }
+
+    // ============================================================
+    // 陳亮老師備課專用：網址加上 ?teacher=889900 啟動「指定卦象字卡生成器」
+    // ============================================================
+    (function initTeacherCardGenerator() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('teacher') !== '889900') return;
+
+      window.addEventListener('DOMContentLoaded', () => {
+        const bar = document.createElement('div');
+        bar.id = 'teacher-card-toolbar';
+        bar.className = 'sticky top-0 z-50 bg-[#16324F] text-white px-4 py-3 border-b-2 border-[#D99B26] shadow-lg font-serif';
+
+        let hexOptions = '';
+        for (let up = 1; up <= 8; up++) {
+          for (let low = 1; low <= 8; low++) {
+            const key = `${up},${low}`;
+            const h = HEXAGRAM_MATRIX[key];
+            if (h) {
+              hexOptions += `<option value="${key}">${up}-${low} ${h.name}（外${TRIGRAMS[up].nature}內${TRIGRAMS[low].nature}）</option>`;
+            }
+          }
+        }
+
+        bar.innerHTML = `
+          <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2.5 text-xs sm:text-sm">
+            <div class="flex items-center gap-2 font-bold text-[#D99B26]">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>陳亮老師備課專用｜64 卦字卡一鍵生成器</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="teacher-sel-domain" class="px-2.5 py-1.5 rounded-lg bg-white text-[#16324F] font-bold outline-none">
+                <option value="career">事業與學業競爭</option>
+                <option value="romance">感情與婚姻生活</option>
+                <option value="personality">個性與人情處理</option>
+                <option value="health">身體與健康</option>
+              </select>
+              <select id="teacher-sel-hex" class="px-2.5 py-1.5 rounded-lg bg-white text-[#16324F] font-bold outline-none">
+                ${hexOptions}
+              </select>
+              <button type="button" onclick="teacherGenerateDirectCard()" class="px-4 py-1.5 rounded-lg bg-[#D99B26] hover:bg-[#C28619] text-[#16324F] font-bold shadow-xs transition cursor-pointer flex items-center gap-1.5">
+                <i class="fa-solid fa-image"></i> <span>直接產出字卡</span>
+              </button>
+            </div>
+          </div>
+        `;
+        document.body.insertBefore(bar, document.body.firstChild);
+      });
+
+      window.teacherGenerateDirectCard = async function () {
+        const domainKey = document.getElementById('teacher-sel-domain').value;
+        const hexKey = document.getElementById('teacher-sel-hex').value;
+        const [upStr, lowStr] = hexKey.split(',');
+        const upperCode = parseInt(upStr, 10);
+        const lowerCode = parseInt(lowStr, 10);
+
+        const guaInfo = HEXAGRAM_MATRIX[hexKey];
+        const upTri = TRIGRAMS[upperCode];
+        const lowTri = TRIGRAMS[lowerCode];
+        const catNames = {
+          career: '事業與學業競爭',
+          romance: '感情與婚姻生活',
+          personality: '個性與人情處理',
+          health: '身體與健康'
+        };
+        const domain = catNames[domainKey] || '事業與學業競爭';
+
+        // 設定六爻陣列（由下而上：初爻~三爻為內卦，四爻~上爻為外卦）
+        currentYaoLines = [...lowTri.lines, ...upTri.lines];
+        selectedCategory = domainKey;
+
+        showToast(`正在抓取【${guaInfo.name}・${domain}】字卡資料...`);
+
+        try {
+          const res = await safeFetch(
+            `${CLASSIC_API_URL}?action=getGuestLiteContent&gua=${encodeURIComponent(guaInfo.name)}&category=${encodeURIComponent(domain)}`
+          );
+          const data = await res.json();
+          if (data && data.success) {
+            lastDivinationSummary = {
+              guaName: `${guaInfo.name} 卦`,
+              domain: domain,
+              nature: `外卦${upTri.name}(${upTri.nature})、內卦${lowTri.name}(${lowTri.nature})`,
+              intro: data.intro || '',
+              quote: data.answer || ''
+            };
+            generateAndOpenShareCard();
+          } else {
+            showToast('讀取試算表資料失敗，請稍後再試！');
+          }
+        } catch (err) {
+          showToast('連線逾時，請稍後再試！');
+        }
+      };
+    })();
   </script>
 </body>
 </html>
