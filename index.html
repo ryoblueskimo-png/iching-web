@@ -1233,10 +1233,10 @@
       <button onclick="closeShareCardModal()" class="absolute top-4 right-4 text-neo-muted hover:text-neo-indigo cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
       <div>
         <h3 class="text-lg font-serif font-bold text-neo-indigo">專屬卦象神諭分享圖卡</h3>
-        <p class="text-xs text-neo-muted mt-0.5">長按圖片即可儲存，或點擊下方按鈕下載轉傳 LINE / FB</p>
+        <p class="text-xs text-neo-muted mt-0.5">長按圖片即可儲存，或點擊下方按鈕下載高解析 PNG</p>
       </div>
-      <div class="bg-neo-paper p-3 rounded-2xl border border-neo-border flex justify-center">
-        <img id="share-card-preview-img" src="" alt="卦象分享圖卡" class="max-h-[380px] rounded-xl shadow-sm border border-neo-border">
+      <div class="bg-neo-paper p-3 rounded-2xl border border-neo-border flex justify-center max-h-[420px] overflow-y-auto">
+        <img id="share-card-preview-img" src="" alt="卦象分享圖卡" class="w-full h-auto rounded-xl shadow-sm border border-neo-border object-contain">
       </div>
       <canvas id="share-card-canvas" width="720" height="960" class="hidden"></canvas>
       <div class="grid grid-cols-2 gap-2.5">
@@ -1485,7 +1485,7 @@
     let currentContentFontSize = 16;
     let cachedFeaturedHandnotes = [];
     let cachedColumnsData = [];
-    let lastDivinationSummary = { guaName: "", domain: "", nature: "", intro: "", quote: "" };
+    let lastDivinationSummary = { guaName: "", domain: "", nature: "", intro: "", quote: "", boxTitle: "【核心斷語】", tierTag: "", isRichText: false };
 
     const TRIGRAMS = {
       1: { name: '乾', nature: '天', lines: [1, 1, 1] }, 2: { name: '兌', nature: '澤', lines: [1, 1, 0] },
@@ -2221,7 +2221,10 @@
         domain: domain,
         nature: `外卦${upTri.name}(${upTri.nature})、內卦${lowTri.name}(${lowTri.nature})`,
         intro: "",
-        quote: "以理性拆解迷局，用易經推演生機。"
+        quote: "以理性拆解迷局，用易經推演生機。",
+        boxTitle: "【核心斷語】",
+        tierTag: "",
+        isRichText: false
       };
 
       const guestWrapper = document.getElementById('guest-oracle-result-wrapper');
@@ -2584,11 +2587,10 @@
     }
 
     // ==========================================
-    // 製作精美新中式神諭分享圖卡 (Canvas - 太極圖騰＋本卦)
+    // 製作精美新中式神諭分享圖卡 (Canvas - 支援極簡版與會員/高階自動延伸長圖)
     // ==========================================
     function drawTaijiOnCanvas(ctx, cx, cy, r) {
       ctx.save();
-      // 外圓底色
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
       ctx.fillStyle = '#FAF7F2';
@@ -2597,7 +2599,6 @@
       ctx.strokeStyle = '#16324F';
       ctx.stroke();
 
-      // 深青藍右半太極陰魚
       ctx.beginPath();
       ctx.arc(cx, cy, r - 2, -Math.PI / 2, Math.PI / 2, false);
       ctx.arc(cx, cy + (r - 2) / 2, (r - 2) / 2, Math.PI / 2, -Math.PI / 2, false);
@@ -2606,13 +2607,11 @@
       ctx.fillStyle = '#16324F';
       ctx.fill();
 
-      // 上魚眼（宣紙白）
       ctx.beginPath();
       ctx.arc(cx, cy - (r - 2) / 2, r * 0.14, 0, Math.PI * 2);
       ctx.fillStyle = '#FAF7F2';
       ctx.fill();
 
-      // 下魚眼（琥珀金）
       ctx.beginPath();
       ctx.arc(cx, cy + (r - 2) / 2, r * 0.14, 0, Math.PI * 2);
       ctx.fillStyle = '#D99B26';
@@ -2620,11 +2619,66 @@
       ctx.restore();
     }
 
+    // 支援中文標點避頭點與多段落換行
+    function wrapCanvasText(ctx, text, maxWidth) {
+      const noStartChars = new Set(['。', '，', '、', '！', '？', '；', '：', '」', '』', '）', '》', '】', '.', ',', '!', '?', ';', ':', ')']);
+      const paragraphs = String(text || '').replace(/\r\n/g, '\n').split('\n');
+      const allLines = [];
+
+      paragraphs.forEach((para) => {
+        const cleanPara = para.trim();
+        if (!cleanPara) return;
+        const chars = cleanPara.split('');
+        let currentLine = '';
+        for (let i = 0; i < chars.length; i++) {
+          const ch = chars[i];
+          const testLine = currentLine + ch;
+          if (ctx.measureText(testLine).width > maxWidth && currentLine.length > 0) {
+            if (noStartChars.has(ch)) {
+              allLines.push(currentLine + ch);
+              currentLine = '';
+            } else {
+              allLines.push(currentLine);
+              currentLine = ch;
+            }
+          } else {
+            currentLine = testLine;
+          }
+        }
+        if (currentLine) allLines.push(currentLine);
+      });
+      return allLines;
+    }
+
     function generateAndOpenShareCard() {
       const canvas = document.getElementById('share-card-canvas');
       const ctx = canvas.getContext('2d');
-      const W = 720, H = 960;
+      const W = 720;
+      const isRich = Boolean(lastDivinationSummary.isRichText);
 
+      // 1. 先試算文字行數與動態高度
+      ctx.font = '20px "Noto Serif TC", serif';
+      const introLines = lastDivinationSummary.intro
+        ? wrapCanvasText(ctx, lastDivinationSummary.intro, W - 185)
+        : [];
+      const introBoxH = introLines.length > 0 ? Math.max(125, 62 + introLines.length * 32 + 20) : 0;
+
+      const quoteFont = isRich ? '21px "Noto Serif TC", serif' : 'bold 25px "Noto Serif TC", serif';
+      const quoteLineHeight = isRich ? 34 : 40;
+      ctx.font = quoteFont;
+      const quoteText = lastDivinationSummary.quote || '以理性拆解迷局，用易經推演生機。';
+      const rawQuoteLines = wrapCanvasText(ctx, quoteText, W - 190);
+      const quoteLines = isRich ? rawQuoteLines : rawQuoteLines.slice(0, 4);
+
+      const quoteBoxY = introBoxH > 0 ? (365 + introBoxH + 22) : 385;
+      const minQuoteBoxH = isRich ? 240 : (introBoxH > 0 ? 235 : 340);
+      const quoteBoxH = Math.max(minQuoteBoxH, 74 + quoteLines.length * quoteLineHeight + 30);
+
+      const H = Math.max(960, quoteBoxY + quoteBoxH + 178);
+      canvas.width = W;
+      canvas.height = H;
+
+      // 2. 開始繪製底圖與雙線外框
       ctx.fillStyle = '#FAF7F2';
       ctx.fillRect(0, 0, W, H);
       ctx.strokeStyle = '#D99B26';
@@ -2666,34 +2720,33 @@
 
       // 求問領域標籤
       ctx.fillStyle = '#16324F';
-      ctx.fillRect(W / 2 - 165, 300, 330, 42);
+      ctx.fillRect(W / 2 - 175, 300, 350, 42);
       ctx.fillStyle = '#D99B26';
       ctx.font = 'bold 20px sans-serif';
+      ctx.textAlign = 'center';
       ctx.fillText(`求問領域：${lastDivinationSummary.domain || '人生決策'}`, W / 2, 328);
 
       // 卦象大意簡介框
-      if (lastDivinationSummary.intro) {
+      if (introLines.length > 0) {
         ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(72, 365, W - 144, 130);
+        ctx.fillRect(72, 365, W - 144, introBoxH);
         ctx.strokeStyle = '#E4DCCB';
         ctx.lineWidth = 2;
-        ctx.strokeRect(72, 365, W - 144, 130);
+        ctx.strokeRect(72, 365, W - 144, introBoxH);
 
         ctx.fillStyle = '#5C6B7A';
         ctx.font = 'bold 17px sans-serif';
+        ctx.textAlign = 'center';
         ctx.fillText('【卦象大意・局勢底色】', W / 2, 398);
 
         ctx.fillStyle = '#244B73';
         ctx.font = '20px "Noto Serif TC", serif';
-        const introLines = wrapCanvasText(ctx, lastDivinationSummary.intro, W - 185);
-        introLines.slice(0, 2).forEach((line, i) => {
+        introLines.forEach((line, i) => {
           ctx.fillText(line, W / 2, 434 + i * 32);
         });
       }
 
-      // 核心斷語大字框
-      const quoteBoxY = lastDivinationSummary.intro ? 520 : 385;
-      const quoteBoxH = lastDivinationSummary.intro ? 235 : 340;
+      // 核心斷語 / 分層詳細解析框
       ctx.fillStyle = '#FDF6E7';
       ctx.fillRect(72, quoteBoxY, W - 144, quoteBoxH);
       ctx.strokeStyle = '#D99B26';
@@ -2702,20 +2755,29 @@
 
       ctx.fillStyle = '#B83B2B';
       ctx.font = 'bold 19px sans-serif';
-      ctx.fillText('【核心斷語】', W / 2, quoteBoxY + 38);
+      ctx.textAlign = 'center';
+      ctx.fillText(lastDivinationSummary.boxTitle || '【核心斷語】', W / 2, quoteBoxY + 38);
 
       ctx.fillStyle = '#16324F';
-      ctx.font = 'bold 25px "Noto Serif TC", serif';
-      const quoteText = lastDivinationSummary.quote || '以理性拆解迷局，用易經推演生機。';
-      const lines = wrapCanvasText(ctx, quoteText, W - 185);
-      lines.slice(0, 4).forEach((line, i) => {
-        ctx.fillText(line, W / 2, quoteBoxY + 86 + i * 40);
-      });
+      ctx.font = quoteFont;
+      if (isRich) {
+        // 豐富文字版採靠左對齊，長文閱讀更舒適
+        ctx.textAlign = 'left';
+        quoteLines.forEach((line, i) => {
+          ctx.fillText(line, 96, quoteBoxY + 80 + i * quoteLineHeight);
+        });
+      } else {
+        ctx.textAlign = 'center';
+        quoteLines.forEach((line, i) => {
+          ctx.fillText(line, W / 2, quoteBoxY + 86 + i * quoteLineHeight);
+        });
+      }
 
       // 底部深青藍品牌底座
       ctx.fillStyle = '#16324F';
       ctx.fillRect(38, H - 150, W - 76, 112);
 
+      ctx.textAlign = 'center';
       ctx.fillStyle = '#D99B26';
       ctx.font = 'bold 23px "Noto Serif TC", serif';
       ctx.fillText('陳亮老師易經占卜教室｜正統略筮法推演', W / 2, H - 102);
@@ -2729,37 +2791,15 @@
       document.getElementById('modal-share-card').classList.remove('hidden');
     }
 
-    // 支援中文標點避頭點（避免句號、逗號單獨掉在下一行開頭）
-    function wrapCanvasText(ctx, text, maxWidth) {
-      const chars = text.split('');
-      const lines = [];
-      let currentLine = '';
-      const noStartChars = new Set(['。', '，', '、', '！', '？', '；', '：', '」', '』', '）', '》', '】', '.', ',', '!', '?', ';', ':', ')']);
-      for (let i = 0; i < chars.length; i++) {
-        const ch = chars[i];
-        const testLine = currentLine + ch;
-        if (ctx.measureText(testLine).width > maxWidth && currentLine.length > 0) {
-          if (noStartChars.has(ch)) {
-            lines.push(currentLine + ch);
-            currentLine = '';
-          } else {
-            lines.push(currentLine);
-            currentLine = ch;
-          }
-        } else {
-          currentLine = testLine;
-        }
-      }
-      if (currentLine) lines.push(currentLine);
-      return lines;
-    }
-
     function downloadShareCardImage() {
       const link = document.createElement('a');
-      link.download = `陳亮易經互動網_${lastDivinationSummary.guaName || '卦象神諭卡'}.png`;
+      const gName = (lastDivinationSummary.guaName || '卦象神諭卡').replace(/\s+/g, '');
+      const dName = lastDivinationSummary.domain ? `_${lastDivinationSummary.domain}` : '';
+      const tName = lastDivinationSummary.tierTag ? `_${lastDivinationSummary.tierTag}` : '';
+      link.download = `陳亮易經互動網_${gName}${dName}${tName}.png`;
       link.href = document.getElementById('share-card-canvas').toDataURL('image/png');
       link.click();
-      showToast("分享圖卡已下載，歡迎轉傳至 LINE 或 FB！");
+      showToast("分享圖卡已下載，歡迎用於講義或轉傳！");
     }
 
     function closeShareCardModal() {
@@ -3087,6 +3127,7 @@
 
     // ============================================================
     // 陳亮老師備課專用：網址加上 ?teacher=889900 啟動「指定卦象字卡生成器」
+    // 欄位順序：1. 卦名 → 2. 問題類別 → 3. 身分等級 → 4. 直接產出字卡
     // ============================================================
     (function initTeacherCardGenerator() {
       const params = new URLSearchParams(window.location.search);
@@ -3112,17 +3153,23 @@
           <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2.5 text-xs sm:text-sm">
             <div class="flex items-center gap-2 font-bold text-[#D99B26]">
               <i class="fa-solid fa-wand-magic-sparkles"></i>
-              <span>陳亮老師備課專用｜64 卦字卡一鍵生成器</span>
+              <span>陳亮老師備課專用｜64 卦字卡生成器</span>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <select id="teacher-sel-domain" class="px-2.5 py-1.5 rounded-lg bg-white text-[#16324F] font-bold outline-none">
+              <select id="teacher-sel-hex" title="1. 選擇卦名" class="px-2.5 py-1.5 rounded-lg bg-white text-[#16324F] font-bold outline-none">
+                ${hexOptions}
+              </select>
+              <select id="teacher-sel-domain" title="2. 選擇問題類別" class="px-2.5 py-1.5 rounded-lg bg-white text-[#16324F] font-bold outline-none">
                 <option value="career">事業與學業競爭</option>
                 <option value="romance">感情與婚姻生活</option>
                 <option value="personality">個性與人情處理</option>
                 <option value="health">身體與健康</option>
               </select>
-              <select id="teacher-sel-hex" class="px-2.5 py-1.5 rounded-lg bg-white text-[#16324F] font-bold outline-none">
-                ${hexOptions}
+              <select id="teacher-sel-tier" title="3. 選擇身分等級" class="px-2.5 py-1.5 rounded-lg bg-white text-[#16324F] font-bold outline-none">
+                <option value="lite">免登入極簡版</option>
+                <option value="初階_訪客">網站訪客（初階）</option>
+                <option value="進階_會員" selected>網站會員（進階）</option>
+                <option value="高階_學員">高階學員（高階）</option>
               </select>
               <button type="button" onclick="teacherGenerateDirectCard()" class="px-4 py-1.5 rounded-lg bg-[#D99B26] hover:bg-[#C28619] text-[#16324F] font-bold shadow-xs transition cursor-pointer flex items-center gap-1.5">
                 <i class="fa-solid fa-image"></i> <span>直接產出字卡</span>
@@ -3134,8 +3181,10 @@
       });
 
       window.teacherGenerateDirectCard = async function () {
-        const domainKey = document.getElementById('teacher-sel-domain').value;
         const hexKey = document.getElementById('teacher-sel-hex').value;
+        const domainKey = document.getElementById('teacher-sel-domain').value;
+        const tierKey = document.getElementById('teacher-sel-tier').value;
+
         const [upStr, lowStr] = hexKey.split(',');
         const upperCode = parseInt(upStr, 10);
         const lowerCode = parseInt(lowStr, 10);
@@ -3155,24 +3204,69 @@
         currentYaoLines = [...lowTri.lines, ...upTri.lines];
         selectedCategory = domainKey;
 
-        showToast(`正在抓取【${guaInfo.name}・${domain}】字卡資料...`);
+        // 若選取非極簡版，必須先登入高階學員帳號取得 token 才能讀取雲端試算表
+        if (tierKey !== 'lite' && !hasValidLoginSession()) {
+          showToast('讀取訪客／會員／高階字卡需先登入您的高階學員帳號（登入一次即可記住）');
+          openLoginModal('advanced');
+          return;
+        }
+
+        const tierTitleMap = {
+          'lite': '【核心斷語】',
+          '初階_訪客': '【網站訪客・客觀局勢解析】',
+          '進階_會員': '【網站會員・盲點與實戰對策】',
+          '高階_學員': '【高階學員・判曰古文與心法】'
+        };
+
+        showToast(`正在抓取【${guaInfo.name}・${domain}・${tierKey === 'lite' ? '極簡版' : tierKey}】資料...`);
 
         try {
-          const res = await safeFetch(
+          // 同步抓取簡介（intro）供上方白框使用
+          const litePromise = safeFetch(
             `${CLASSIC_API_URL}?action=getGuestLiteContent&gua=${encodeURIComponent(guaInfo.name)}&category=${encodeURIComponent(domain)}`
-          );
-          const data = await res.json();
-          if (data && data.success) {
+          ).then(r => r.json());
+
+          if (tierKey === 'lite') {
+            const liteData = await litePromise;
+            if (liteData && liteData.success) {
+              lastDivinationSummary = {
+                guaName: `${guaInfo.name} 卦`,
+                domain: domain,
+                nature: `外卦${upTri.name}(${upTri.nature})、內卦${lowTri.name}(${lowTri.nature})`,
+                intro: liteData.intro || '',
+                quote: liteData.answer || '',
+                boxTitle: tierTitleMap['lite'],
+                tierTag: '極簡版',
+                isRichText: false
+              };
+              generateAndOpenShareCard();
+            } else {
+              showToast('讀取試算表資料失敗，請稍後再試！');
+            }
+            return;
+          }
+
+          // 抓取指定身分層次的完整詳解
+          const tierPromise = safeFetch(
+            `${CLASSIC_API_URL}?action=getTierContent&gua=${encodeURIComponent(guaInfo.name)}&tier=${encodeURIComponent(tierKey)}&category=${encodeURIComponent(domain)}&token=${encodeURIComponent(currentUser.token)}`
+          ).then(r => r.json());
+
+          const [liteData, tierData] = await Promise.all([litePromise, tierPromise]);
+
+          if (tierData && tierData.content) {
             lastDivinationSummary = {
               guaName: `${guaInfo.name} 卦`,
               domain: domain,
               nature: `外卦${upTri.name}(${upTri.nature})、內卦${lowTri.name}(${lowTri.nature})`,
-              intro: data.intro || '',
-              quote: data.answer || ''
+              intro: (liteData && liteData.success && liteData.intro) ? liteData.intro : '',
+              quote: tierData.content.trim(),
+              boxTitle: tierTitleMap[tierKey] || '【核心解析】',
+              tierTag: tierKey,
+              isRichText: true
             };
             generateAndOpenShareCard();
           } else {
-            showToast('讀取試算表資料失敗，請稍後再試！');
+            showToast((tierData && tierData.message) || '讀取該等級資料失敗，請確認已使用高階學員帳號登入！');
           }
         } catch (err) {
           showToast('連線逾時，請稍後再試！');
