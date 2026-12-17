@@ -140,6 +140,9 @@
   <main>
     <!-- 頁籤 1: 易經文本與古文原典編修（維持原樣，不動免登入極簡版） -->
     <section id="tab-hex" class="tab-panel active">
+      <div style="background:#fdf6e7; border:1px solid #d99b26; border-radius:8px; padding:0.75rem 1rem; margin-bottom:1rem; font-size:0.86rem; color:#16324f; line-height:1.6;">
+        <strong>📌 新版前台顯示對應：</strong>免登入訪客起卦後先見<strong>【判曰古文】</strong>，往下點選即展開<strong>【訪客（初階）】</strong>白話解答；加入官方 LINE@ 點選通關句「陳亮老師我想發問」後，即展開<strong>【會員（進階）】</strong>盲點與對策；<strong>【學員（高階）】</strong>僅供高階學員與備課字卡（?teacher=889900）使用。
+      </div>
       <div class="sub-nav">
         <button class="sub-btn active" id="btnModeInterpret" onclick="setHexMode('interpret')">三層次 × 四大領域解讀</button>
         <button class="sub-btn" id="btnModeClassic" onclick="setHexMode('classic')">64卦古文原典（卦辭／爻辭／象）</button>
@@ -240,7 +243,13 @@
     <!-- 頁籤 4: 影音連結庫 -->
     <section id="tab-video" class="tab-panel">
       <div class="card">
-        <div class="card-title">新增影音教材</div>
+        <div class="card-title">
+          <span>🎥 新增案例介紹影片（同步顯示於官網首頁）</span>
+          <span style="font-size:0.8rem; color:#2e7d32; background:#e8f5e9; padding:0.15rem 0.6rem; border-radius:999px;">權限設為「公開」即自動上架官網首頁 3 格案例影音區</span>
+        </div>
+        <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:0.85rem;">
+          老師錄完新版綠幕案例影片並上傳 YouTube 後，直接把影片標題與網址（支援 youtube.com/watch、youtu.be、Shorts）貼在下方新增，官網首頁會自動抓出高畫質縮圖並取代預留版位！
+        </p>
         <div class="control-row">
           <div style="flex: 2; min-width: 200px;"><label>標題：</label><input type="text" id="vidTitle"></div>
           <div style="flex: 2; min-width: 200px;"><label>URL：</label><input type="url" id="vidUrl"></div>
@@ -251,7 +260,7 @@
       <div class="card">
         <div class="card-title"><span>影音列表</span><button class="btn btn-secondary" onclick="loadVideoLibrary()">重整</button></div>
         <div class="table-container">
-          <table class="data-table"><thead><tr><th>#</th><th>標題</th><th>權限</th><th>連結</th><th>操作</th></tr></thead><tbody id="videoTableBody"></tbody></table>
+          <table class="data-table"><thead><tr><th>#</th><th>縮圖預覽</th><th>標題</th><th>權限</th><th>連結</th><th>操作</th></tr></thead><tbody id="videoTableBody"></tbody></table>
         </div>
       </div>
     </section>
@@ -432,7 +441,11 @@
     <!-- 【全新】頁籤 9: 會員審批與管理（直連 AUTH_WEBAPP_URL，不含匯出名單） -->
     <section id="tab-members" class="tab-panel">
       <!-- 數據總覽 -->
-      <div class="stat-grid">
+      <div class="stat-grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
+        <div class="stat-box" style="border-left: 4px solid #06c755; background:#eefaf2;">
+          <div class="stat-label" style="color:#057a34; font-weight:700;">LINE 密語待人工稽核</div>
+          <div class="stat-val" id="statLineAudit" style="color:#057a34;">0</div>
+        </div>
         <div class="stat-box" style="border-left: 4px solid #c62828;">
           <div class="stat-label">待審核新申請</div>
           <div class="stat-val" id="statPending">0</div>
@@ -442,11 +455,11 @@
           <div class="stat-val" id="statStudent">0</div>
         </div>
         <div class="stat-box" style="border-left: 4px solid #16324f;">
-          <div class="stat-label">網站會員（年費2500／特邀）</div>
+          <div class="stat-label">網站會員</div>
           <div class="stat-val" id="statMember">0</div>
         </div>
         <div class="stat-box" style="border-left: 4px solid #2e7d32;">
-          <div class="stat-label">網站訪客（半年180天體驗）</div>
+          <div class="stat-label">網站訪客（含LINE解鎖）</div>
           <div class="stat-val" id="statVisitor">0</div>
         </div>
       </div>
@@ -503,6 +516,7 @@
             <label>帳號狀態：</label>
             <select id="filterMemberStatus" onchange="renderMembersTable()">
               <option value="all">全部狀態</option>
+              <option value="line_audit">🔍 僅看 LINE 密語待稽核</option>
               <option value="已開通">已開通</option>
               <option value="已過期">已過期</option>
               <option value="已停權">已停權</option>
@@ -1017,6 +1031,17 @@
     }
 
     // ==================== 4. 影音連結庫 ====================
+    function extractYtIdForAdmin(url) {
+      if (!url) return "";
+      const s = String(url).trim();
+      const patterns = [/[?&]v=([a-zA-Z0-9_-]{11})/, /youtu\.be\/([a-zA-Z0-9_-]{11})/, /youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/];
+      for (const p of patterns) {
+        const m = s.match(p);
+        if (m && m[1]) return m[1];
+      }
+      return "";
+    }
+
     function loadVideoLibrary() {
       fetch(`${document.getElementById("gasEndpoint").value}?action=getVideos`)
         .then(r => r.json())
@@ -1025,10 +1050,18 @@
           const tbody = document.getElementById("videoTableBody");
           if (!tbody) return;
           tbody.innerHTML = "";
+          if (cachedVideos.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:1.2rem;">尚未新增影片（官網首頁目前顯示 3 格預留版位，新增公開影片後即自動顯示）</td></tr>`;
+            return;
+          }
           cachedVideos.forEach((v, idx) => {
+            const vid = extractYtIdForAdmin(v.url);
+            const thumbHtml = vid
+              ? `<img src="https://img.youtube.com/vi/${vid}/mqdefault.jpg" alt="縮圖" style="width:96px;height:54px;object-fit:cover;border-radius:6px;border:1px solid var(--border);">`
+              : `<span style="font-size:0.78rem;color:var(--text-muted);">無縮圖</span>`;
             const tr = document.createElement("tr");
-            tr.innerHTML = `<td>${idx + 1}</td><td></td><td>${v.access === "student" ? "高階學員專屬" : "公開"}</td><td><a href="${encodeURI(v.url || '#')}" target="_blank">開啟影片</a></td><td><button class="btn btn-danger btn-sm" onclick="deleteVideoEntry('${String(v.id).replace(/'/g, '')}')">刪除</button></td>`;
-            tr.children[1].textContent = v.title || "";
+            tr.innerHTML = `<td>${idx + 1}</td><td>${thumbHtml}</td><td></td><td>${v.access === "student" ? '<span class="badge-pill badge-role-student">高階學員專屬</span>' : '<span class="badge-pill badge-status-ok">公開（首頁顯示）</span>'}</td><td><a href="${encodeURI(v.url || '#')}" target="_blank" style="color:var(--primary);font-weight:600;">開啟影片</a></td><td><button class="btn btn-danger btn-sm" onclick="deleteVideoEntry('${String(v.id).replace(/'/g, '')}')">刪除</button></td>`;
+            tr.children[2].textContent = v.title || "";
             tbody.appendChild(tr);
           });
         });
@@ -1355,21 +1388,29 @@
       }
     }
 
+    function isLineAuditPending(m) {
+      return Boolean(m && m.status === "已開通" && String(m.note || "").includes("待人工稽核"));
+    }
+
     function updateMemberStats() {
       const activePending = cachedPendingApplicants.filter(x => x.status !== "不批准").length;
+      const lineAuditCount = cachedMembers.filter(isLineAuditPending).length;
       const students = cachedMembers.filter(x => x.role === "高階學員").length;
       const members = cachedMembers.filter(x => x.role === "網站會員").length;
       const visitors = cachedMembers.filter(x => x.role === "網站訪客").length;
 
+      const elAudit = document.getElementById("statLineAudit");
+      if (elAudit) elAudit.innerText = lineAuditCount;
       document.getElementById("statPending").innerText = activePending;
       document.getElementById("statStudent").innerText = students;
       document.getElementById("statMember").innerText = members;
       document.getElementById("statVisitor").innerText = visitors;
 
+      const totalAttention = activePending + lineAuditCount;
       const badge = document.getElementById("memberPendingBadge");
       if (badge) {
-        badge.innerText = activePending;
-        badge.classList.toggle("hidden", activePending === 0);
+        badge.innerText = totalAttention;
+        badge.classList.toggle("hidden", totalAttention === 0);
       }
     }
 
@@ -1453,7 +1494,9 @@
 
       const filtered = cachedMembers.filter(m => {
         if (roleFilter !== "all" && m.role !== roleFilter) return false;
-        if (statusFilter === "locked") {
+        if (statusFilter === "line_audit") {
+          if (!isLineAuditPending(m)) return false;
+        } else if (statusFilter === "locked") {
           if (!m.isLocked && m.errCount === 0) return false;
         } else if (statusFilter !== "all" && m.status !== statusFilter) {
           return false;
@@ -1490,7 +1533,11 @@
             <td style="font-size:0.8rem;white-space:nowrap;">${escapeHtml(m.openTime)}</td>
             <td style="font-size:0.8rem;color:var(--text-muted);max-width:200px;">${escapeHtml(m.note)}</td>
             <td style="white-space:nowrap;">
-              <button class="btn btn-secondary btn-sm" onclick="openEditMemberModal(${origIdx})">✏️ 編輯 / 升降級</button>
+              ${isLineAuditPending(m) ? `
+                <button class="btn btn-success btn-sm" onclick="auditLineLead(${origIdx}, 'verify')" title="確認此人已加入官方 LINE@">✅ 確認已加LINE</button>
+                <button class="btn btn-danger btn-sm" style="margin-left:0.25rem;" onclick="auditLineLead(${origIdx}, 'revoke')" title="未加入官方 LINE@，立即停權並撤銷進階閱讀">🚫 停權</button>
+              ` : ""}
+              <button class="btn btn-secondary btn-sm" style="margin-left:0.25rem;" onclick="openEditMemberModal(${origIdx})">✏️ 編輯</button>
             </td>
           </tr>
         `;
@@ -1614,6 +1661,35 @@
       } finally {
         btn.disabled = false;
         btn.innerText = "確認建檔開通";
+      }
+    }
+
+    async function auditLineLead(idx, auditAction) {
+      const m = cachedMembers[idx];
+      if (!m) return;
+      const msg = auditAction === "verify"
+        ? `確認「${m.name}」已加入官方 LINE@，並標記為【LINE已稽核確認】？`
+        : `確定要將「${m.name}」標記為【已停權】並立即撤銷其進階解析閱讀權限嗎？`;
+      if (!confirm(msg)) return;
+
+      showToast("正在更新稽核狀態...");
+      try {
+        const res = await fetch(getAuthApiUrl(), {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({
+            action: "adminAuditLineLead",
+            adminKey: ACTIVE_ADMIN_KEY,
+            sheetName: m.sheetName,
+            rowIndex: m.rowIndex,
+            auditAction
+          })
+        });
+        const data = await res.json();
+        showToast((data && data.message) || (data && data.success ? "稽核已更新！" : "更新失敗"));
+        loadMembersData();
+      } catch (err) {
+        showToast("連線逾時，請稍後再試");
       }
     }
   </script>
