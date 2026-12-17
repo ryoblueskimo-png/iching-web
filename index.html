@@ -227,7 +227,28 @@
     <section id="view-divine" class="view-panel space-y-8">
 
       <!-- 階段 A：首頁第一屏 — 選擇問題領域 + 案例影片預留區 -->
-      <div id="stage-pick" class="space-y-8">
+      <div id="stage-pick" class="space-y-6">
+
+        <!-- 從 LINE 返回／誤關分頁時的自動續看提醒卡（僅在 24 小時內有起過卦時出現） -->
+        <div id="resume-last-banner" class="hidden rounded-3xl p-5 sm:p-6 bg-gradient-to-r from-neo-amberSoft via-white to-neo-amberSoft border-2 border-neo-amber shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-neo-indigo text-neo-amber text-xs font-serif font-bold tracking-wider">接續剛才的占卜</span>
+            <p class="font-serif font-bold text-lg sm:text-xl text-neo-indigo">
+              您剛才抽到：<span id="resume-gua-name" class="text-neo-cinnabar">--</span>
+              <span id="resume-domain-label" class="text-sm sm:text-base text-neo-muted font-sans font-normal">（--）</span>
+            </p>
+            <p id="resume-hint-text" class="text-sm text-neo-indigoLight font-sans">點右邊按鈕即可直接回到這支卦，繼續看解析或點選通關句。</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto flex-shrink-0">
+            <button type="button" onclick="resumeLastOracle(false)" class="flex-grow sm:flex-grow-0 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-neo-amber to-amber-500 hover:from-neo-amberHover hover:to-amber-600 text-neo-indigo font-serif font-black text-base shadow-sm active:scale-95 transition cursor-pointer flex items-center justify-center gap-2">
+              <span>繼續看這支卦</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+            <button type="button" onclick="dismissResumeBanner()" class="px-3.5 py-3 rounded-2xl bg-white hover:bg-neo-paper border border-neo-border text-sm font-bold text-neo-muted cursor-pointer">
+              重選領域
+            </button>
+          </div>
+        </div>
 
         <!-- 簡潔標題與四大問題領域大按鈕 -->
         <div class="bg-neo-paper rounded-3xl p-6 sm:p-8 border border-neo-border shadow-sm space-y-6">
@@ -543,6 +564,10 @@
                 <i class="fa-brands fa-line text-2xl"></i>
                 <span>點此加入官方 LINE@ (@129uiadu)</span>
               </a>
+              <p class="text-xs sm:text-sm text-emerald-900 font-sans leading-relaxed bg-white/80 rounded-xl px-3.5 py-2.5 border border-emerald-200">
+                <i class="fa-solid fa-circle-info text-[#06c755] mr-1"></i>
+                <strong>加入後怎麼回來？</strong>按手機「返回」切換回瀏覽器就能接著看；若不小心關掉網頁，點 LINE 選單左格<strong>「回到占卜網頁」</strong>也會自動帶您回到這支卦！
+              </p>
             </div>
 
             <!-- 步驟 2 & 3：基本資料 + 免打字點擊通關句 -->
@@ -971,7 +996,10 @@
       updateHeaderStatusUI();
       renderCoinTrayInitial();
       renderPasskeyChoices();
+      initUnlockDraftPersistence();
       renderHomeRecentHistory();
+      renderResumeBanner();
+      checkAutoResumeFromUrl();
       loadPublicVideos();
       loadFeaturedHandnotes();
       loadColumnsFrontEnd();
@@ -1070,6 +1098,9 @@
       document.getElementById(`stage-${stageName}`).classList.remove("hidden");
       if (stageName === "toss" && resetBoard) {
         resetTossBoard();
+      }
+      if (stageName === "pick") {
+        renderResumeBanner();
       }
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -1209,7 +1240,7 @@
       return { success: false };
     }
 
-    async function openResultStage(upperCode, lowerCode, guaName, domainLabel, prefetchPromise) {
+    async function openResultStage(upperCode, lowerCode, guaName, domainLabel, prefetchPromise, isResume = false) {
       const upTri = TRIGRAMS[upperCode];
       const lowTri = TRIGRAMS[lowerCode];
       const localClassic = DEFAULT_CLASSIC_CACHE[guaName] || { xiangyi: "", panyue: "", guaci: "", daxiang: "" };
@@ -1258,7 +1289,18 @@
         isRichText: true
       };
 
-      saveHomeRecentHistory({ guaName: `${guaName} 卦`, domain: domainLabel });
+      if (!isResume) {
+        saveHomeRecentHistory({ guaName: `${guaName} 卦`, domain: domainLabel });
+      }
+      saveLastOracleState({
+        upperCode,
+        lowerCode,
+        lines: currentYaoLines.slice(),
+        domainKey: selectedDomainKey,
+        domainLabel,
+        guaName,
+        visitorRevealed: false
+      });
       showDivineStage("result");
 
       // 等待背景預抓結果並更新最新試算表內容
@@ -1293,9 +1335,18 @@
       }
     }
 
-    function revealVisitorAnswer() {
+    function revealVisitorAnswer(scrollTarget = "visitor-answer-section") {
       if (!currentResultData) return;
       currentResultData.visitorRevealed = true;
+      saveLastOracleState({
+        upperCode: currentResultData.upperCode,
+        lowerCode: currentResultData.lowerCode,
+        lines: currentYaoLines.slice(),
+        domainKey: selectedDomainKey,
+        domainLabel: currentResultData.domainLabel,
+        guaName: currentResultData.guaName,
+        visitorRevealed: true
+      });
       document.getElementById("btn-reveal-visitor-wrap").classList.add("hidden");
       document.getElementById("visitor-answer-section").classList.remove("hidden");
       document.getElementById("visitor-answer-badge").innerText = `【${currentResultData.domainLabel}・白話實戰解析】`;
@@ -1314,8 +1365,9 @@
       }
 
       setTimeout(() => {
-        document.getElementById("visitor-answer-section").scrollIntoView({ behavior: "smooth", block: "start" });
-      }, 100);
+        const el = document.getElementById(scrollTarget || "visitor-answer-section") || document.getElementById("visitor-answer-section");
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 120);
     }
 
     function formatParagraphsHtml(text) {
@@ -1444,6 +1496,7 @@
             isAdvanced: Boolean(data.user && data.user.role === "高階學員")
           };
           localStorage.setItem("iching_auth_user", JSON.stringify(currentUser));
+          clearUnlockDraft();
           updateHeaderStatusUI();
           document.getElementById("line-unlock-card").classList.add("hidden");
           document.getElementById("advanced-unlocked-card").classList.remove("hidden");
@@ -1705,6 +1758,133 @@
       } catch (e) {
         container.innerHTML = `<div class="py-6 text-center text-neo-cinnabar text-sm">連線逾時，請稍後重試。</div>`;
       }
+    }
+
+    // 記住剛才抽到的那一卦（24 小時內有效）與解鎖表單草稿
+    // ============================================================
+    const LAST_ORACLE_KEY = "iching_last_oracle";
+    const UNLOCK_DRAFT_KEY = "iching_unlock_draft";
+    const LAST_ORACLE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+    function saveLastOracleState(state) {
+      try {
+        const payload = {
+          upperCode: state.upperCode,
+          lowerCode: state.lowerCode,
+          lines: state.lines,
+          domainKey: state.domainKey || selectedDomainKey,
+          domainLabel: state.domainLabel,
+          guaName: state.guaName,
+          visitorRevealed: Boolean(state.visitorRevealed),
+          timestamp: Date.now()
+        };
+        localStorage.setItem(LAST_ORACLE_KEY, JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function getLastOracleState() {
+      try {
+        const raw = localStorage.getItem(LAST_ORACLE_KEY);
+        if (!raw) return null;
+        const st = JSON.parse(raw);
+        if (!st || !st.guaName || !Array.isArray(st.lines) || st.lines.length !== 6) return null;
+        if (!st.timestamp || Date.now() - st.timestamp > LAST_ORACLE_MAX_AGE_MS) {
+          localStorage.removeItem(LAST_ORACLE_KEY);
+          return null;
+        }
+        return st;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function renderResumeBanner() {
+      const banner = document.getElementById("resume-last-banner");
+      if (!banner) return;
+      const st = getLastOracleState();
+      if (!st) {
+        banner.classList.add("hidden");
+        return;
+      }
+      document.getElementById("resume-gua-name").innerText = `${st.guaName} 卦`;
+      document.getElementById("resume-domain-label").innerText = `（${st.domainLabel || "人生決策"}）`;
+      document.getElementById("resume-hint-text").innerText = hasAdvancedUnlock()
+        ? "點右邊按鈕即可直接回到這支卦與已解鎖的進階解析。"
+        : "點右邊按鈕即可直接回到這支卦，繼續看白話解析或點選通關句。";
+      banner.classList.remove("hidden");
+    }
+
+    function dismissResumeBanner() {
+      try { localStorage.removeItem(LAST_ORACLE_KEY); } catch (e) {}
+      const banner = document.getElementById("resume-last-banner");
+      if (banner) banner.classList.add("hidden");
+    }
+
+    async function resumeLastOracle(scrollToUnlock = false) {
+      const st = getLastOracleState();
+      if (!st) return;
+      selectedDomainKey = st.domainKey || "career";
+      currentYaoLines = st.lines.slice();
+      const prefetchPromise = fetchPublicOracleData(st.guaName, st.domainLabel);
+      await openResultStage(st.upperCode, st.lowerCode, st.guaName, st.domainLabel, prefetchPromise, true);
+      if (st.visitorRevealed || scrollToUnlock) {
+        const targetId = (!hasAdvancedUnlock() && scrollToUnlock) ? "line-unlock-card" : "visitor-answer-section";
+        revealVisitorAnswer(targetId);
+      }
+    }
+
+    function checkAutoResumeFromUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("resume") === "1") {
+          const st = getLastOracleState();
+          // 移除網址上的 resume 參數，保留 teacher 等其他參數
+          params.delete("resume");
+          const newQs = params.toString();
+          const newUrl = window.location.pathname + (newQs ? "?" + newQs : "") + window.location.hash;
+          try { window.history.replaceState({}, "", newUrl); } catch (e) {}
+          if (st) {
+            resumeLastOracle(true);
+            showToast(`已為您回到剛才的【${st.guaName} 卦】！`);
+          }
+        }
+      } catch (e) {}
+    }
+
+    function initUnlockDraftPersistence() {
+      const fields = [
+        { id: "unlock-name", key: "name" },
+        { id: "unlock-phone", key: "phone" },
+        { id: "unlock-email", key: "email" }
+      ];
+      try {
+        const raw = localStorage.getItem(UNLOCK_DRAFT_KEY);
+        if (raw) {
+          const draft = JSON.parse(raw);
+          fields.forEach(f => {
+            const el = document.getElementById(f.id);
+            if (el && draft && draft[f.key]) el.value = draft[f.key];
+          });
+        }
+      } catch (e) {}
+      fields.forEach(f => {
+        const el = document.getElementById(f.id);
+        if (!el) return;
+        el.addEventListener("input", () => {
+          try {
+            const d = {};
+            fields.forEach(x => {
+              const xel = document.getElementById(x.id);
+              d[x.key] = xel ? xel.value : "";
+            });
+            localStorage.setItem(UNLOCK_DRAFT_KEY, JSON.stringify(d));
+          } catch (e) {}
+        });
+      });
+    }
+
+    function clearUnlockDraft() {
+      try { localStorage.removeItem(UNLOCK_DRAFT_KEY); } catch (e) {}
     }
 
     // ============================================================
