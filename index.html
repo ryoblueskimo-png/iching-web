@@ -4,14 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=3.0, user-scalable=yes, viewport-fit=cover">
 
-  <title>陳亮老師易經占卜教室｜陳亮易經互動網・六枚硬幣略筮法線上起卦</title>
-  <meta name="description" content="陳亮老師易經占卜教室（新北市鶯歌區）官方互動網。臺大機械、政治、人類學三學院背景與三十年實戰經驗，六枚一元硬幣正統略筮法、純論本卦不看變爻，幫您看懂局勢與人心。">
+  <title>陳亮老師易經占卜教室｜陳亮易經互動網・線上易經占卜與解易邏輯</title>
+  <meta name="description" content="陳亮老師易經占卜教室（新北市鶯歌區）官方互動網。臺大機械、政治、人類學三學院背景與三十年實戰經驗，方法單純的易經占卜：一個卦回答當下問題，多卦串聯拆解大局，核心在於解易的邏輯，幫您看懂局勢與人心。">
   <meta name="robots" content="index, follow">
   <meta name="author" content="陳亮老師">
 
   <meta property="og:site_name" content="陳亮老師易經占卜教室">
   <meta property="og:title" content="陳亮老師易經占卜教室｜陳亮易經互動網">
-  <meta property="og:description" content="一次取卦，讀懂局勢與人心。六枚一元硬幣正統略筮法，免登入體驗卦名、判曰古文與白話實戰解析。">
+  <meta property="og:description" content="一卦回答當下，多卦串聯解大局。方法單純的易經占卜，免登入體驗卦名、判曰古文與白話實戰解析，帶您看見解易的邏輯。">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="zh_TW">
   <meta property="og:url" content="https://ryoblueskimo-png.github.io/iching-web/">
@@ -23,7 +23,7 @@
     "@type": "LocalBusiness",
     "name": "陳亮老師易經占卜教室",
     "alternateName": "陳亮易經互動網",
-    "description": "位於新北市鶯歌區的陳亮老師易經占卜教室官方互動網，結合臺大機械、政治、人類學跨領域思維與三十年實戰經驗，提供六枚一元硬幣正統略筮法線上起卦、周易六十四卦解析、一對一決策諮詢與系統課程教學。",
+    "description": "位於新北市鶯歌區的陳亮老師易經占卜教室官方互動網，結合臺大機械、政治、人類學跨領域思維與三十年實戰經驗，提供線上易經占卜、周易六十四卦解析、一對一決策諮詢與解易邏輯教學。",
     "url": "https://ryoblueskimo-png.github.io/iching-web/",
     "telephone": "+886-961-411-357",
     "email": "ryoblueskimo@gmail.com",
@@ -126,7 +126,7 @@
       box-shadow: 0 2px 6px rgba(22, 50, 79, 0.2);
     }
 
-    /* 六枚一元硬幣樣式與翻轉動畫 */
+    /* 起卦圓盤樣式與翻轉動畫 */
     .coin-disc {
       width: 56px;
       height: 56px;
@@ -197,7 +197,7 @@
         </svg>
         <div class="leading-tight">
           <span class="font-serif font-bold text-lg sm:text-xl tracking-wider text-neo-indigo block">陳亮易經互動網</span>
-          <span class="text-xs text-neo-muted tracking-wider block">正統略筮法・純論本卦</span>
+          <span class="text-xs text-neo-muted tracking-wider block">易經占卜・解易邏輯</span>
         </div>
       </div>
 
@@ -222,7 +222,7 @@
   <main class="max-w-4xl mx-auto px-4 sm:px-6 pt-6 pb-28 sm:pb-16 space-y-8">
 
     <!-- ============================================================
-         分頁 1：線上占卜（首頁即入口，三階段無縫切換：選領域 ➔ 擲硬幣 ➔ 兩段式結果）
+         分頁 1：線上占卜（首頁即入口，三階段無縫切換：選領域 ➔ 起卦 ➔ 兩段式結果）
          ============================================================ -->
     <section id="view-divine" class="view-panel space-y-8">
 
@@ -250,6 +250,22 @@
           </div>
         </div>
 
+        <!-- 精簡「陳亮老師」跨領域定位條（不佔版面，一眼看懂是誰） -->
+        <div class="bg-white/95 rounded-2xl px-5 py-4 sm:px-6 sm:py-5 border border-neo-border shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-neo-indigo text-neo-amber font-serif font-bold text-xs tracking-wider">陳亮老師</span>
+              <span class="text-xs sm:text-sm font-serif font-bold text-neo-indigo">臺大 機械 × 政治 × 人類 三學院背景 · 三十餘年實戰</span>
+            </div>
+            <p class="text-xs sm:text-sm text-neo-muted leading-relaxed">
+              兼具理工的結構邏輯、政治視角的局勢判斷，以及人類學對人性的觀察——不談怪力亂神，帶您用「解易的邏輯」釐清當下與大局。
+            </p>
+          </div>
+          <button type="button" onclick="openAboutCasesShortcut()" class="self-start sm:self-center flex-shrink-0 px-3.5 py-2 rounded-xl bg-neo-paper hover:bg-neo-amberSoft border border-neo-border text-xs sm:text-sm font-serif font-bold text-neo-indigo transition cursor-pointer whitespace-nowrap">
+            老師簡介與 15 組群組案例 ➔
+          </button>
+        </div>
+
         <!-- 簡潔標題與四大問題領域大按鈕 -->
         <div class="bg-neo-paper rounded-3xl p-6 sm:p-8 border border-neo-border shadow-sm space-y-6">
           <div class="text-center space-y-2.5 max-w-2xl mx-auto">
@@ -258,7 +274,7 @@
               一次取卦，讀懂局勢與人心
             </h1>
             <p class="text-base text-neo-indigoLight font-serif leading-relaxed">
-              六枚一元硬幣略筮法，<strong>純論本卦、不看變爻</strong>。<br class="hidden sm:inline">
+              方法單純的易經占卜：<strong>一個卦回答當下問題，多卦串聯拆解複雜大局</strong>，核心在於解易的邏輯。<br class="hidden sm:inline">
               先在心裡默念一件具體的事，點選下方對應領域即可直接起卦：
             </p>
           </div>
@@ -354,7 +370,7 @@
 
       </div>
 
-      <!-- 階段 B：六枚一元硬幣起卦台 -->
+      <!-- 階段 B：線上起卦台 -->
       <div id="stage-toss" class="hidden space-y-5">
         <div class="flex items-center justify-between">
           <button type="button" onclick="showDivineStage('pick')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-neo-indigoSoft border border-neo-border text-sm font-serif font-bold text-neo-indigo transition cursor-pointer">
@@ -367,14 +383,14 @@
 
         <div class="bg-neo-paper rounded-3xl p-6 sm:p-8 border border-neo-border shadow-sm space-y-6 text-center">
           <div class="space-y-1.5">
-            <h2 class="text-xl sm:text-2xl font-serif font-bold text-neo-indigo">靜心默念問題・擲出六枚一元硬幣</h2>
-            <p class="text-sm sm:text-base text-neo-muted font-serif">一問一卦，由下（初爻）往上（上爻）一次成卦，純論本卦、不看變爻。</p>
+            <h2 class="text-xl sm:text-2xl font-serif font-bold text-neo-indigo">靜心默念問題・點擊起卦</h2>
+            <p class="text-sm sm:text-base text-neo-muted font-serif">一問一卦，方法單純直觀；起出卦象後，重點在於讀懂背後的解易邏輯。</p>
           </div>
 
-          <!-- 六枚硬幣視覺區 -->
+          <!-- 六爻起卦視覺區 -->
           <div class="bg-white rounded-2xl p-5 border border-neo-border/80 space-y-4">
             <div class="grid grid-cols-3 sm:grid-cols-6 gap-3 justify-items-center" id="coin-tray">
-              <!-- JS 動態生成 6 枚硬幣 -->
+              <!-- JS 動態生成六爻起卦視覺 -->
             </div>
             <p id="toss-progress-text" class="text-sm font-serif text-neo-indigoLight font-bold">
               心念專一後，按下下方按鈕開始起卦
@@ -402,7 +418,7 @@
           <div class="max-w-md mx-auto pt-1">
             <button type="button" id="btn-toss-coins" onclick="runCoinToss()" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-neo-amber to-amber-500 hover:from-neo-amberHover hover:to-amber-600 text-neo-indigo font-serif font-black text-lg sm:text-xl tracking-wider shadow-md active:scale-95 transition flex items-center justify-center gap-3 cursor-pointer">
               <i class="fa-solid fa-coins text-xl"></i>
-              <span id="btn-toss-label">擲出六枚一元硬幣起卦</span>
+              <span id="btn-toss-label">開始起卦</span>
             </button>
           </div>
         </div>
@@ -440,7 +456,7 @@
           <div class="px-6 pt-8 pb-6 sm:px-10 border-b border-neo-border/80 flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-12">
             <div class="flex flex-col items-center gap-2">
               <div id="result-mini-hexagram" class="w-36 space-y-2 py-1"></div>
-              <span class="text-xs font-serif text-neo-muted tracking-widest">正統略筮・純論本卦</span>
+              <span class="text-xs font-serif text-neo-muted tracking-widest">易經占卜・解易邏輯</span>
             </div>
 
             <div class="text-center sm:text-left space-y-2">
@@ -566,7 +582,7 @@
               </a>
               <p class="text-xs sm:text-sm text-emerald-900 font-sans leading-relaxed bg-white/80 rounded-xl px-3.5 py-2.5 border border-emerald-200">
                 <i class="fa-solid fa-circle-info text-[#06c755] mr-1"></i>
-                <strong>加入後怎麼回來？</strong>按手機「返回」切換回瀏覽器就能接著看；若不小心關掉網頁，點 LINE 選單左格<strong>「回到占卜網頁」</strong>也會自動帶您回到這支卦！
+                <strong>加入後怎麼回來？</strong>按手機「返回」切換回瀏覽器就能接著看；若不小心關掉網頁，點 LINE 底部按鈕左格<strong>「回到占卜網頁」</strong>也會自動帶您回到這支卦！
               </p>
             </div>
 
@@ -634,7 +650,7 @@
             <div class="bg-neo-paper rounded-3xl p-6 border border-neo-border flex flex-col sm:flex-row items-center justify-between gap-4">
               <div class="space-y-1 text-center sm:text-left">
                 <h4 class="font-bold text-lg text-neo-indigo">局勢複雜，需要針對現實處境深入討論？</h4>
-                <p class="text-sm text-neo-muted font-sans">一對一付費決策諮詢，或想系統化學會正統略筮法，歡迎與陳亮老師聯繫。</p>
+                <p class="text-sm text-neo-muted font-sans">單一問題看單卦，複雜局勢需要多卦串聯與完整脈絡推演。一對一付費決策諮詢，或想系統化學會解易的邏輯，歡迎與陳亮老師聯繫。</p>
               </div>
               <div class="flex flex-wrap justify-center gap-2.5 flex-shrink-0 font-sans">
                 <a href="https://line.me/R/ti/p/@129uiadu" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-xl bg-[#06c755] hover:bg-[#05b34c] text-white font-bold text-sm shadow-xs transition flex items-center gap-1.5">
@@ -681,11 +697,17 @@
         </div>
       </div>
 
-      <!-- 研究與專欄庫 -->
+      <!-- 研究與專欄庫（持續連載長文，支援單篇直達連結） -->
       <div class="bg-neo-paper rounded-3xl p-6 sm:p-7 border border-neo-border shadow-xs space-y-5">
-        <div class="border-b border-neo-border pb-3">
-          <span class="text-xs font-mono font-bold text-neo-amberHover tracking-widest">ARTICLES</span>
-          <h2 class="text-xl sm:text-2xl font-serif font-bold text-neo-indigo mt-0.5">易學研究專欄</h2>
+        <div class="flex flex-wrap items-end justify-between gap-2 border-b border-neo-border pb-3">
+          <div>
+            <span class="text-xs font-mono font-bold text-neo-amberHover tracking-widest">ARTICLES</span>
+            <h2 class="text-xl sm:text-2xl font-serif font-bold text-neo-indigo mt-0.5">易學研究專欄（長文連載）</h2>
+            <p class="text-sm text-neo-muted mt-0.5">不定期更新深度案例與解易長文，點選卡片即可展開全文閱讀</p>
+          </div>
+          <button type="button" onclick="loadColumnsFrontEnd()" class="px-3.5 py-1.5 rounded-xl bg-white border border-neo-border text-xs sm:text-sm font-bold text-neo-indigo hover:bg-neo-amberSoft transition cursor-pointer">
+            <i class="fa-solid fa-rotate mr-1"></i> 更新最新文章
+          </button>
         </div>
         <div id="columns-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="col-span-full py-8 text-center text-neo-muted text-base"><i class="fa-solid fa-spinner fa-spin text-neo-amber mr-2"></i>載入專欄文章中...</div>
@@ -711,7 +733,7 @@
         </div>
 
         <p class="text-base text-neo-indigoLight leading-relaxed">
-          不談怪力亂神，也不靠繁瑣的五行生剋公式鐵口直斷。採用「六枚一元硬幣」正統略筮法，一次取卦、純論本卦、不取變爻，把《周易》還原為看懂人性、釐清局勢與輔助現實決策的思考工具。
+          不談怪力亂神，也不靠繁瑣的公式套路鐵口直斷。起卦方法單純，重點不只在卦象，更在「解易的邏輯」——一個卦就能回答當下的問題，把多個卦串聯起來，就能拆解複雜的大局，把《周易》還原為看懂人性、釐清局勢與輔助現實決策的思考工具。
         </p>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
@@ -750,17 +772,91 @@
         </div>
       </div>
 
-      <!-- 課程大綱 -->
-      <div class="bg-neo-paper rounded-3xl p-6 sm:p-8 border border-neo-border shadow-xs space-y-4 font-serif">
-        <div class="border-b border-neo-border pb-3 flex items-center justify-between">
-          <h3 class="text-xl font-bold text-neo-indigo flex items-center gap-2">
-            <i class="fa-solid fa-graduation-cap text-neo-amber"></i> 系統教學課程介紹
+      <!-- 精簡系統課程摘要（不想上課者不被長課綱干擾，有興趣再點開完整課綱） -->
+      <div class="bg-neo-paper rounded-3xl p-6 sm:p-8 border border-neo-border shadow-xs space-y-5 font-serif">
+        <div class="border-b border-neo-border pb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-mono font-bold text-neo-amberHover tracking-widest">ONLINE COURSE</span>
+            <h3 class="text-xl sm:text-2xl font-bold text-neo-indigo mt-0.5 flex items-center gap-2">
+              <i class="fa-solid fa-graduation-cap text-neo-amber"></i> 系統教學課程簡介
+            </h3>
+          </div>
+          <a href="https://line.me/R/ti/p/@129uiadu" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-[#06c755] hover:bg-[#05b34c] text-white font-sans font-bold text-xs sm:text-sm transition flex items-center gap-1.5">
+            <i class="fa-brands fa-line text-base"></i> 洽詢報名方式
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 font-sans">
+          <div class="p-4 rounded-2xl bg-white border border-neo-border space-y-1.5">
+            <div class="font-serif font-bold text-base text-neo-indigo flex items-center gap-1.5">
+              <i class="fa-solid fa-clock text-neo-amber"></i> 課程時數
+            </div>
+            <p class="text-sm text-neo-indigoLight leading-relaxed">
+              總計 <strong>60 小時</strong>完整線上錄影課程，架構扎實。
+            </p>
+          </div>
+          <div class="p-4 rounded-2xl bg-white border border-neo-border space-y-1.5 md:col-span-2">
+            <div class="font-serif font-bold text-base text-neo-indigo flex items-center gap-1.5">
+              <i class="fa-solid fa-infinity text-neo-amber"></i> 觀看權限與社群權益
+            </div>
+            <p class="text-sm text-neo-indigoLight leading-relaxed">
+              報名上課後即可<strong>終身免費觀看</strong>課程影音，不限次數反覆複習；僅自<strong>第三年起</strong>，每兩年酌收新臺幣 1,000 元網路平台維護與社群經營費用。
+            </p>
+          </div>
+        </div>
+
+        <p class="text-sm sm:text-base text-neo-muted font-sans leading-relaxed">
+          <strong class="text-neo-indigo">教學重點：</strong>不只教看卦，更透過學員 LINE 群組的真實案件討論，幫大家建立獨立拆解問題的「解易邏輯」（下方可直接試讀 15 組教學群組實戰對照）。
+        </p>
+
+        <!-- 完整課綱：預設收合，真正想了解細項的人點進去再展開 -->
+        <details id="full-syllabus-details" class="bg-white rounded-2xl border border-neo-border overflow-hidden group">
+          <summary class="px-5 py-4 cursor-pointer flex items-center justify-between hover:bg-neo-amberSoft/40 transition select-none">
+            <span class="font-serif font-bold text-sm sm:text-base text-neo-indigo flex items-center gap-2">
+              <i class="fa-solid fa-list-ul text-neo-amber"></i>
+              <span>展開完整 60 小時課程大綱（想了解各單元細項再點開）</span>
+            </span>
+            <i class="fa-solid fa-chevron-down text-neo-muted group-open:rotate-180 transition-transform"></i>
+          </summary>
+          <div class="p-5 pt-3 border-t border-neo-border space-y-3.5">
+            <div class="flex justify-end">
+              <button type="button" onclick="loadCoursesFrontEnd()" class="text-xs font-sans font-bold text-neo-indigoLight hover:underline cursor-pointer">
+                <i class="fa-solid fa-rotate mr-1"></i> 重新載入雲端課綱
+              </button>
+            </div>
+            <div id="courses-list-container" class="space-y-3">
+              <div class="py-6 text-center text-neo-muted text-sm"><i class="fa-solid fa-spinner fa-spin text-neo-amber mr-2"></i>載入課程大綱中...</div>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- 教學 LINE 群組實戰解卦案例（15 組去識別化精選，含專欄長文版） -->
+      <div id="group-cases-section" class="bg-neo-paper rounded-3xl p-6 sm:p-8 border border-neo-border shadow-xs space-y-5">
+        <div class="border-b border-neo-border pb-4 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-mono font-bold text-neo-amberHover tracking-widest">STUDENT LINE GROUP CASES</span>
+            <span class="text-xs font-sans font-bold px-2.5 py-1 rounded-full bg-neo-amberSoft text-neo-indigo border border-neo-amber/50">15 組去識別化實戰問答 ＋ 專欄長文版</span>
+          </div>
+          <h3 class="text-xl sm:text-2xl font-serif font-bold text-neo-indigo">
+            學員群組平常怎麼練？15 組真實解卦對照
           </h3>
-          <button type="button" onclick="loadCoursesFrontEnd()" class="text-xs sm:text-sm font-sans font-bold text-neo-indigoLight hover:underline cursor-pointer">重新載入</button>
+          <p class="text-sm text-neo-muted leading-relaxed">
+            節錄自陳亮老師教學 LINE 群組的實戰紀錄。點開任一案例，可同時看<strong>「學員原本判讀盲點 vs. 老師實戰點評」</strong>以及完整的<strong>「專欄長文深度解析」</strong>。
+          </p>
         </div>
-        <div id="courses-list-container" class="space-y-3.5">
-          <div class="py-6 text-center text-neo-muted text-base"><i class="fa-solid fa-spinner fa-spin text-neo-amber mr-2"></i>載入課程大綱中...</div>
+
+        <!-- 四大分類篩選鈕 -->
+        <div id="group-cases-filter-bar" class="flex flex-wrap gap-2 font-sans text-xs sm:text-sm">
+          <button type="button" onclick="filterGroupCases('all')" data-cat="all" class="case-filter-btn px-3.5 py-2 rounded-xl font-bold bg-neo-indigo text-white transition cursor-pointer">全部（15）</button>
+          <button type="button" onclick="filterGroupCases('invest')" data-cat="invest" class="case-filter-btn px-3.5 py-2 rounded-xl font-bold bg-white text-neo-indigo border border-neo-border hover:bg-neo-amberSoft transition cursor-pointer">商業與投資（6）</button>
+          <button type="button" onclick="filterGroupCases('biz')" data-cat="biz" class="case-filter-btn px-3.5 py-2 rounded-xl font-bold bg-white text-neo-indigo border border-neo-border hover:bg-neo-amberSoft transition cursor-pointer">合作創業與法務（4）</button>
+          <button type="button" onclick="filterGroupCases('career')" data-cat="career" class="case-filter-btn px-3.5 py-2 rounded-xl font-bold bg-white text-neo-indigo border border-neo-border hover:bg-neo-amberSoft transition cursor-pointer">職場與轉職（3）</button>
+          <button type="button" onclick="filterGroupCases('life')" data-cat="life" class="case-filter-btn px-3.5 py-2 rounded-xl font-bold bg-white text-neo-indigo border border-neo-border hover:bg-neo-amberSoft transition cursor-pointer">家庭醫療與婚姻（2）</button>
         </div>
+
+        <!-- 案例卡片列表 -->
+        <div id="group-cases-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </div>
     </section>
 
@@ -793,8 +889,13 @@
         </button>
       </div>
       <div id="drawer-body" class="flex-grow p-5 sm:p-6 overflow-y-auto space-y-4 font-serif text-neo-indigo protected-text-zone" style="font-size: 17px; line-height: 1.85;"></div>
-      <div class="p-4 bg-white border-t border-neo-border flex justify-end">
-        <button type="button" onclick="closeSlideDrawer()" class="px-5 py-2.5 rounded-xl bg-neo-indigo text-white font-bold text-sm cursor-pointer">關閉視窗</button>
+      <div class="p-3.5 sm:p-4 bg-white border-t border-neo-border flex flex-wrap items-center justify-between gap-2 font-sans">
+        <div id="drawer-share-actions" class="hidden flex flex-wrap items-center gap-2">
+          <button type="button" onclick="copyCurrentArticleDirectLink()" class="px-3.5 py-2 rounded-xl bg-neo-amberSoft hover:bg-neo-amber text-neo-indigo border border-neo-amber/60 font-bold text-xs sm:text-sm transition cursor-pointer flex items-center gap-1.5">
+            <i class="fa-solid fa-link"></i> <span>複製本篇網址</span>
+          </button>
+        </div>
+        <button type="button" onclick="closeSlideDrawer()" class="ml-auto px-5 py-2 rounded-xl bg-neo-indigo hover:bg-neo-indigoLight text-white font-bold text-xs sm:text-sm cursor-pointer">關閉視窗</button>
       </div>
     </div>
   </div>
@@ -1000,10 +1101,12 @@
       renderHomeRecentHistory();
       renderResumeBanner();
       checkAutoResumeFromUrl();
+      renderGroupCasesGrid("all");
       loadPublicVideos();
-      loadFeaturedHandnotes();
-      loadColumnsFrontEnd();
+      const handnotesPromise = loadFeaturedHandnotes();
+      const columnsPromise = loadColumnsFrontEnd();
       loadCoursesFrontEnd();
+      checkDeepLinkFromUrl(columnsPromise, handnotesPromise);
 
       const qrBox = document.getElementById("qrcode-box");
       if (qrBox && typeof QRCode !== "undefined") {
@@ -1113,7 +1216,7 @@
     }
 
     // ============================================================
-    // 六枚一元硬幣動畫與成卦邏輯
+    // 線上起卦動畫與成卦邏輯
     // ============================================================
     function renderCoinTrayInitial() {
       const tray = document.getElementById("coin-tray");
@@ -1122,7 +1225,7 @@
       tray.innerHTML = labels.map((lb, idx) => `
         <div class="flex flex-col items-center gap-1.5">
           <div id="coin-disc-${idx}" class="coin-disc">
-            <span class="text-base leading-none">壹圓</span>
+            <span class="text-base leading-none">爻</span>
             <span class="text-[10px] font-sans opacity-75 mt-0.5">${lb}</span>
           </div>
         </div>
@@ -1140,7 +1243,7 @@
       document.getElementById("toss-progress-text").innerText = "心念專一後，按下下方按鈕開始起卦";
       const btn = document.getElementById("btn-toss-coins");
       btn.disabled = false;
-      document.getElementById("btn-toss-label").innerText = "擲出六枚一元硬幣起卦";
+      document.getElementById("btn-toss-label").innerText = "開始起卦";
     }
 
     function runCoinToss() {
@@ -1149,7 +1252,7 @@
 
       const btn = document.getElementById("btn-toss-coins");
       btn.disabled = true;
-      document.getElementById("btn-toss-label").innerText = "硬幣落定排卦中...";
+      document.getElementById("btn-toss-label").innerText = "排卦中...";
 
       // 先產生六爻結果（由下而上：初爻~上爻）
       const generatedLines = Array.from({ length: 6 }, () => (Math.random() >= 0.5 ? 1 : 0));
@@ -1267,7 +1370,7 @@
       document.getElementById("result-gua-name").innerText = `${guaName} 卦`;
       document.getElementById("result-gua-nature").innerText = currentResultData.nature;
       document.getElementById("result-gua-xiangyi").innerText = localClassic.xiangyi ? `象意：${localClassic.xiangyi}` : "";
-      document.getElementById("result-panyue-text").innerText = localClassic.panyue || "正統略筮本卦解析";
+      document.getElementById("result-panyue-text").innerText = localClassic.panyue || "易經本卦解析";
       document.getElementById("ref-guaci-text").innerText = localClassic.guaci || "--";
       document.getElementById("ref-daxiang-text").innerText = localClassic.daxiang || "--";
 
@@ -1684,6 +1787,226 @@
     // ============================================================
     // 精選解卦手記、專欄文章與課程大綱
     // ============================================================
+    // ============================================================
+    // 教學 LINE 群組 15 組實戰解卦案例（含專欄長文版）與文章直達分享
+    // ============================================================
+    const GROUP_CASES_DATA = [{"id": 1, "code": "案例 01", "catKey": "invest", "catLabel": "商業與投資", "title": "三家科技併購標的評估（電源、無人機伺服馬達、機器視覺）", "hexagrams": ["震為雷", "地火明夷", "澤山咸"], "oneliner": "聲勢浩大者防退燒，受困蹲伏者給時間，互感交好者從小股權合作開始。", "question": "企業評估併購三家不同領域的科技公司，該如何排序投資優先順序與資源配置？", "result": "電源公司得「震為雷」；無人機伺服馬達公司得「地火明夷」；機器視覺公司得「澤山咸」。", "studentView": "學員認為「震為雷」聲勢浩大應優先併購，「地火明夷」光明受損不宜投資，「澤山咸」感應良好可直接大舉入股。", "teacherComment": "必須納入產業週期與翻身時間差來解析。「震為雷」是虛張聲勢、易退燒且競爭白熱化；「地火明夷」代表飛控晶片受制於歐洲供應鏈，技術雖佳但需長期蹲伏，短期難獲利；「澤山咸」是少男少女互感，適合先以少數股權建立交誼與合作，聚焦特定垂直領域，切忌盲目全資併購。", "articleTitle": "併購評估別被聲勢誤導：從易卦結構看三家科技標的之時間差與資源配置", "articleBody": "企業在進行股權投資或併購時，常被市場熱度與財務表象掩蓋真實風險。以教學群組討論過的三家科技標的為例，透過卦象結構能清楚還原各自的產業實情與翻身時程。\n\n評估電源公司得「震為雷」，卦象雙震重疊，聲勢雖大但來得快、去得也快。電源產業已處於成熟期，毛利受擠壓且熱度退燒迅速，盲目重金投入容易陷入產能過剩的窘境。\n\n無人機伺服馬達公司得「地火明夷」，明入地中，象徵技術雖強但外在環境受阻。實務上該企業卡在歐洲飛控晶片供應與法規限制，必須耐住寂寞長期蹲伏，短期內難以交出帳面獲利。\n\n機器視覺公司則得「澤山咸」，咸卦主感應與互動，少男少女相感，宜循序漸進。這支卦提醒決策者不宜一次性大舉併購，而應透過少量持股先建立策略交誼，聚焦特定垂直領域深化合作。", "takeaway": "併購的精髓不在於追逐當下的聲勢，而在於掌握時間差與資源配置。聲勢浩大者防退燒，受困蹲伏者給時間，互感交好者從小股權合作開始。"}, {"id": 2, "code": "案例 02", "catKey": "invest", "catLabel": "商業與投資", "title": "前東家未上市員工配股之去留決策", "hexagrams": ["水風井", "乾為天"], "oneliner": "企業體質未變即是「改邑不改井」，切勿在黎明前夕低價賤賣資本。", "question": "離職多年後，前東家詢問是否要低價賣回手中持有的未上市員工股票，還是繼續持有等待上市？", "result": "低價賣出得「水風井」；繼續等待得「乾為天」（氣象占得白天無雨）。", "studentView": "學員認為井卦困頓且變現慢，傾向低價賣出換現金；乾為天見「白天無雨」，誤以為毫無希望。", "teacherComment": "井卦講「改邑不改井」，基本盤與核心價值並未改變，低價賤賣等於白白把資產送還對方；乾為天是六純卦，剛健中正，氣象占得「白天無雨」代表當下雖尚未見利多，但天體運轉不息，時間到了自然收成上市。應堅守地盤，絕不可低價賣出。", "articleTitle": "未上市股票該賤賣還是苦守？從「水風井」與「乾為天」看資產價值", "articleBody": "離職員工面對前東家提出低價買回未上市股票的要求，常因資訊不對稱而陷入焦慮。究竟該落袋為安，還是繼續等待公開發行？\n\n求占低價賣出得「水風井」。井卦的精髓在於「改邑不改井」，城邑可以改換，但井水源頭與供給結構並未改變。這代表公司的基礎價值依然穩固，此時低價賣出，無異於將原本屬於自己的水井資源拱手讓人，屬於不理性的割肉。\n\n選擇繼續持有等待則得「乾為天」。乾卦六爻皆陽，剛健自強。雖然氣象占顯示「白天無雨」，意指短期內尚未見到資金雨水或立即上市的利多，但乾卦天道運轉不息，代表公司體質正處於持續積蓄能量的階段。只要時間到位，終將迎來順利上市的收成期。", "takeaway": "資產處置最忌心浮氣躁。企業體質未變，即是「改邑不改井」；乾天剛健，時間在於耐力。守住底線，切勿在黎明前夕賤賣資本。"}, {"id": 3, "code": "案例 03", "catKey": "invest", "catLabel": "商業與投資", "title": "臺股大盤急殺跌跌不休之抄底時機評估", "hexagrams": ["雷地豫"], "oneliner": "烏雲未下雨代表利空尚未出盡，空頭急殺切忌憑感覺開槓桿抄底。", "question": "臺股大盤連續急殺、市場哀鴻遍野，是否可於近期開槓桿進場抄底？", "result": "問大盤止跌抄底時機得「雷地豫」（氣象占得烏雲無雨）。", "studentView": "學員看到「豫」卦字面以為代表歡愉樂觀，認為底部已現，可以大舉進場抄底。", "teacherComment": "豫卦雖有預備、歡愉之意，但「雷出地奮」極重時機。氣象占得「烏雲無雨」，代表空頭陰霾尚未散盡，雨未下足、賣壓能量還沒釋放完畢，短線跌幅尚未到底。此時切忌提前盲目樂觀抄底；不過豫卦坤順震動，底部修正時間不會拖太久，應靜待落雷下雨（利空出盡）後再佈局。", "articleTitle": "大盤急殺何時見底？解讀「雷地豫」烏雲無雨的市場訊號", "articleBody": "當股票市場出現連續急殺時，投資人往往急於尋找底部，甚至企圖開槓桿博取反彈。然而，盲目的樂觀往往正是資金虧損的開始。\n\n針對臺股大盤止跌時機求占得「雷地豫」。許多人單看字面以為豫卦代表喜悅歡樂，便認定反彈在即。實則豫卦為雷出地中，強調的是順時而動與事前預備。配合氣象占呈現「烏雲無雨」之象，說明市場上空雖然烏雲密布、空頭氛圍濃厚，但關鍵的「沛然下雨」（也就是最後的盤跌拋售潮與利空徹底釋放）尚未完成。\n\n「烏雲無雨」意味著短線下修空間仍未完全宣洩，提前進場抄底極易徒手接下墜落的刀子。但從豫卦的結構來看，坤順於前、震動於後，一旦利空徹底出盡，底部修正的時間不會拖太長。", "takeaway": "空頭急殺切忌憑感覺抄底。烏雲未下雨，代表利空未出盡。留住現金流，靜待市場完成最後的結構修正，才是理性投資人的底線。"}, {"id": 4, "code": "案例 04", "catKey": "invest", "catLabel": "商業與投資", "title": "熟人借款周轉與純出資當股東之風控評估", "hexagrams": ["澤山咸", "澤火革"], "oneliner": "拿他人支票擔保代表信用已破口；純出資不經營必遭內部利益衝突消耗。", "question": "熟人開口借款 1,000 萬周轉，並提供他人開立的支票擔保；另一案則是純出資、不參與經營當股東，該如何評估？", "result": "借款周轉得「澤山咸」；純出資當股東得「澤火革」。", "studentView": "學員認為「咸」卦感應良好，對方又有票據擔保應可借出；「革」卦代表改革創新，純出資股東可坐享轉型紅利。", "teacherComment": "「澤山咸」是人情使然，基於私交終究容易借出，但對方自己不能開票而得拿第三人支票擔保，代表其銀行信用已有嚴重破口，風險極高；「澤火革」與「火澤睽」都屬水火不容之象，純出資卻不參與經營，股東間各懷鬼胎、利益衝突加劇，資金必遭內部糾紛嚴重消耗。", "articleTitle": "千萬周轉與純出資股東：從「澤山咸」與「澤火革」看商業風控底線", "articleBody": "商業場上，人情借貸與股權合夥是最容易引發財務危機的兩大陷阱。面對熟人周轉與投資邀約，必須回歸風險控管的客觀本質。\n\n熟人借款 1,000 萬求占得「澤山咸」。咸卦主感情與人情互動，此卦顯示出於私交與人情壓力，當事人最後多半會把錢借出去。然而，對方無法開立本人票據，必須拿他人支票作擔保，這在財務風控上是極危險的訊號——代表其個人或公司在金融體系的信用早已出現破口，票據擔保形同虛設。\n\n另一案評估純出資當股東則得「澤火革」。革卦澤中有火，水火相剋。合夥關係中，若一方僅出資而不參與實際經營，在革卦與睽卦的結構下，極易演變為股東意見分歧、利益衝突。水火不容的內部消耗，將使純出資者的資金陷入被動蠶食的困境。", "takeaway": "借錢看信用底線，合夥看治理結構。拿第三人支票代表信用已破；純出資不參與經營易遭內耗。人情不能替代風控，理性才是資金的最佳防線。"}, {"id": 5, "code": "案例 05", "catKey": "invest", "catLabel": "商業與投資", "title": "親友解約儲蓄險轉投臺股之風險評估", "hexagrams": ["水地比"], "oneliner": "保單解約是確定的本金折損，外行人衝股市賺快錢要防「後夫凶」。", "question": "親友打算提前解約尚未到期的儲蓄險，把解約金全部投入股市賺快錢，這樣做可行嗎？", "result": "解約投入股市得「水地比」。", "studentView": "學員見「比」卦為吉卦、親比相輔，認為運勢順暢，支持解約衝刺股市。", "teacherComment": "比卦水在地上，融合迅速，確實代表順風時具備速效、短期有機會賺到快錢。然而比卦後續有「後夫凶」之戒：提前解約儲蓄險必然產生本金折損的確定性損失；股市極度考驗心理素質與專業能力，外行人盲目跟風，初期縱有微利，最終容易因貪念與心態失衡陷入虧損。", "articleTitle": "解約保單賺股市快錢？解讀「水地比」的速效與隱藏代價", "articleBody": "近年臺股熱絡，不少人萌生解約低利儲蓄險、把資金轉進股市賺快錢的想法。然而，資產配置的調整必須先算清楚確定性損失與市場波動風險。\n\n針對解約儲蓄險投入股市求占得「水地比」。比卦水在地上，水乳交融，象徵親比與快速結合。在市場順風時，這支卦確實反映出資金進場能迅速看到短期的帳面收益，滿足投資人對「賺快錢」的期待。\n\n但從易理結構觀察，比卦卦辭警示「後夫凶」，意味著缺乏長遠規劃、後知後覺或盲目跟風者最終將面臨凶險。提前解約保單是「確定發生的本金折損」；股市則是「不確定的風險市場」。外行人若缺乏心理素質與風險承受力，僅憑一時衝動解約炒股，極易在市場波動中把初期微利吐回，甚至賠上本金。", "takeaway": "追求投資速效的同時，不能忽視防守底線。保單解約是實質虧損，股市操作考驗心性。切勿為了未知的快錢，拋棄既有的安全邊界。"}, {"id": 6, "code": "案例 06", "catKey": "invest", "catLabel": "商業與投資", "title": "個股逼近目標價之獲利了結評估", "hexagrams": ["雷地豫"], "oneliner": "同一支卦放進不同位置解讀完全不同：有低價成本墊底者，見烏雲不必急著洗出場。", "question": "手中持有的股票價格已逼近預定目標價，該現在立刻賣出，還是繼續持有觀察？", "result": "繼續觀察持股得「雷地豫」（氣象占得烏雲無雨）。", "studentView": "學員一看到「烏雲無雨」就大驚失色，以為個股即將大跌，主張立刻清倉離場。", "teacherComment": "這裡的「烏雲無雨」與案例 03 的空頭抄底脈絡完全不同。當事人手中已有長期低點佈局的部位，具備很深的獲利防守底氣。豫卦為順動，雖見烏雲但未下雨，代表市場只是短期籌碼震盪與小幅修正，並非轉空崩盤。有獲利墊底者完全不急於一時賣出，可安心再觀察一段時間。", "articleTitle": "持股逼近目標價該賣嗎？從「雷地豫」看獲利者的應變底氣", "articleBody": "投資最難的往往不是買進，而是賣出。當手中持股價格接近預期目標價時，究竟該落袋為安，還是讓利潤繼續奔跑？\n\n評估繼續觀察持股求占得「雷地豫」，氣象占同樣呈現「烏雲無雨」。許多學員一看到烏雲無雨就產生恐慌，以為暴風雨將至而急於清倉。然而，解易的核心在於結合「當事人所處的位置」。\n\n這個案例與空手想抄底的情境完全不同：當事人已持有低價成本部位，享有豐厚的獲利安全墊。豫卦講求順勢而動，此時的「烏雲無雨」僅代表盤勢出現短期的雲層積聚與籌碼洗牌，並未形成實質暴雨（崩盤）。在擁有防守底氣的前提下，小幅波動不足為懼，完全不需要急著獲利離場，可繼續持有觀察一段時間。", "takeaway": "持股者的底氣來自成本優勢。見烏雲而不驚，是因為身上已有雨具。面對目標價，保持客觀觀察，不被短期震盪洗出場。"}, {"id": 7, "code": "案例 07", "catKey": "biz", "catLabel": "合作創業與法務", "title": "海外業務代表之人格特質與合作成效評估", "hexagrams": ["山水蒙", "水地比"], "oneliner": "內部管不動不等於不能用；用人重邊界與授權，防內部摩擦、享外部業績。", "question": "公司打算聘用一名海外業務代表拓展市場，評估對方的個人性格特質與未來合作成效。", "result": "個人性格特質得「山水蒙」；合作成效得「水地比」。", "studentView": "學員認為蒙卦代表愚昧無知、能力不足，主張直接放棄聘用。", "teacherComment": "蒙卦是山下有泉、啟蒙之象。在個人特質上，此人聰明過人但極度自信、自我意識強，很難被內部管理與溝通（啟蒙難）；但在合作成效上卻開出「水地比」，水地相融，代表雖然公司內部管不動他，但他具備強大的外聯能力與自己的一套方法，能牢牢搞定海外客戶、帶回業績。應用其所長，給予適當空間。", "articleTitle": "難管的員工就是壞員工？從「山水蒙」與「水地比」看海外人才選用", "articleBody": "企業拓展海外市場時，常會遇到極具個人風格、卻難以被常規體制管理的高薪人才。面對這類爭議性對象，管理者該如何抉擇？\n\n評估該海外業務代表的個人特質得「山水蒙」。蒙卦山下有泉，代表其人思想聰明靈活，但盲點在於過度自信、自視甚高，在內部溝通與組織管理上屬於「難以被啟蒙」的類型。若硬要求他順從公司傳統行政流程，必然產生摩擦。\n\n然而，評估實際合作成效卻得「水地比」。比卦水地親比，融洽無間。這說明雖然內部團隊搞不定他的個性，但他憑藉自身獨特的人際手腕與業務能力，卻能在海外第一線與客戶建立極佳的信任關係，順利為公司打通通路、帶回實質訂單。", "takeaway": "用人朝前，不用人朝後。高明的主管不求員工百依百順，而求其能解決問題。看清蒙的特質以防內部摩擦，善用比的成效拿下外部業績，授權與邊界才是關鍵。"}, {"id": 8, "code": "案例 08", "catKey": "biz", "catLabel": "合作創業與法務", "title": "客戶端公司內部危機之應對策略", "hexagrams": ["澤雷隨"], "oneliner": "空亡不是沒事，而是有人犯錯在裝沒事；低調冷處理只會讓火燒回自己身上。", "question": "合作的客戶公司內部出現嚴重管理漏洞與危機，我方是否應該低調冷處理、裝作不知情？", "result": "應對策略得「澤雷隨」（起卦逢空亡卦）。", "studentView": "學員認為隨卦代表隨緣、順其自然，加上逢空亡卦，以為事不關己、沒自己的事，可以低調冷處理。", "teacherComment": "空亡卦絕不是「沒自己的事」或「可以裝作沒發生」。隨卦為澤中有雷，起頭必有人異想天開、犯下低級錯誤才引發危機。空亡代表事情正被遮蔽掩蓋，若採取冷處理放任不管，危機將持續擴大並波及我方。必須要求對方負責的關鍵人物站出來善後處理、把事實釐清，才能真正大事化小。", "articleTitle": "客戶內部出狀況能裝不知道嗎？拆解「澤雷隨」逢空亡的危機處理", "articleBody": "當重要合作夥伴或客戶公司爆發內部危機時，許多企業的第一反應是「低調冷處理」，希望火不要燒到自己身上。但消極躲避往往會讓損害持續擴大。\n\n針對應對策略求占得「澤雷隨」，且起卦逢「空亡卦」。許多人誤解空亡代表「沒事」或「真空狀態」，以為可以高枕無憂。實則隨卦澤中有雷，追隨與隨順的前提是事情已經發端。此處逢空亡，代表對方公司內部有人異想天開犯下管理過失，且目前正試圖掩蓋真相、裝聾作啞。\n\n若我方此時也選擇低調冷處理、裝作沒看到，只會讓漏洞持續潰爛，最終反噬雙方的合作業務。隨卦的正確做法，是必須讓真正負責的人出來面對問題、收拾殘局。把責任界定清楚、要求對方拿出善後方案，事情才能順利落幕。", "takeaway": "空亡不是沒事，而是有人在裝沒事。面對合作方的危機，消極冷處理是下策；要求權責相符、推動善後，才是保障自身權益的明智之舉。"}, {"id": 9, "code": "案例 09", "catKey": "biz", "catLabel": "合作創業與法務", "title": "公司查帳與訴訟需求之專業律師三選一", "hexagrams": ["水地比", "天澤履", "天水訟"], "oneliner": "選團隊如選武器：求和諧顧問選比、求嚴謹查帳選履、確定打官司必選訟。", "question": "公司因應內部查帳與潛在訴訟需求，有三位不同背景的專業律師／顧問方案，該如何遴選？", "result": "候選人 A 得「水地比」；候選人 B 得「天澤履」；候選人 C 得「天水訟」。", "studentView": "學員認為 A 得「比」卦最吉利，應該全盤委任 A 處理所有查帳與訴訟事務。", "teacherComment": "三支卦各有精確的適用場景，不能單看吉凶一概而論。若需求是長期顧問、日常溝通相處愉快，應選 A「水地比」（親比融洽）；若任務是內部嚴謹查帳、合規審查與按規矩辦事，應選 B「天澤履」（履虎尾，循規蹈矩、不踰矩）；若已確認要走法律途徑、上法院正面打官司，則必須選 C「天水訟」（專司訴訟爭辯）。", "articleTitle": "查帳、合規與打官司：從「比、履、訟」三卦精準遴選專業律師", "articleBody": "企業挑選法務顧問或律師團隊時，常陷入「哪一位名氣大或感覺親切」的迷思。事實上，不同的法律情境需要截然不同特質的專業人才。\n\n公司評估三位律師方案，得卦分別為：A 案「水地比」、B 案「天澤履」、C 案「天水訟」。\n\nA 案得「水地比」，水地相融，主親近與和諧。若公司的訴求是尋找長期法律顧問，希望溝通順暢、相處愉快且建立深厚信任，A 是最佳人選。\n\nB 案得「天澤履」，履卦為踩老虎尾巴，強調高度的禮節、規矩與程序正義。若當前的核心任務是公司內部查帳、制度審計與嚴格風控，選 B 能不折不扣按章程執行，確保萬無一失。\n\nC 案得「天水訟」，訟卦即為爭端與訴訟。若事情已無斡旋餘地，確定要對簿公堂、上法院打官司，則必須選擇具備「訟」卦強悍爭辯特質的 C 案。", "takeaway": "選專業團隊如選武器。求和諧選水地比，求規矩查帳選天澤履，求打贏官司選天水訟。根據實質訴求精準對位，才能發揮最大效益。"}, {"id": 10, "code": "案例 10", "catKey": "biz", "catLabel": "合作創業與法務", "title": "朋友邀約選品電商創業之可行性評估", "hexagrams": ["山火賁"], "oneliner": "賁卦好看不等於賺錢；進貨與管銷成本沒算清前，講義氣創業最易吃大虧。", "question": "朋友邀約共同創業成立選品電商，評估這門生意是否能做大做強？", "result": "事業前景得「山火賁」（艮宮）。", "studentView": "學員認為「賁」卦代表光彩、美麗包裝，預估電商視覺設計佳，一定能賺大錢做大。", "teacherComment": "賁卦為山下有火，飾也。優點在於審美眼光極佳、懂得行銷包裝與營造視覺質感；但艮宮賁卦的死穴在於「愛面子、務虛不務實」。實務上團隊在進貨成本、管銷費用與時間成本還沒精算清楚前就想盲目衝刺。做生意只講感情義氣、追求表面光鮮，極易在財務結構上吃大虧，很難真正做大。", "articleTitle": "好看的電商能賺錢嗎？拆解「山火賁」務虛不務實的創業死穴", "articleBody": "在這個重視視覺與品牌包裝的年代，選品電商成了許多人創業的首選。然而，華麗外表下若缺乏嚴謹的財務算計，創業往往淪為空中樓閣。\n\n評估朋友邀約選品電商創業得「山火賁」（艮宮）。賁卦山下有火，主文飾與裝扮。這說明團隊在選品眼光、包裝設計與行銷視覺上確實具備優異審美，能吸引消費者目光。\n\n然而，艮宮賁卦卻揭示了致命的商業死穴——「重外表而輕實質、愛面子且務虛不務實」。團隊在算盤還沒敲定前，就急著投入資源打造品牌形象，卻忽略了進貨成本、周轉率、金流手續費與時間成本等關鍵財務指標。做生意若單憑朋友義氣與對美感的執著，缺乏嚴格的成本控管，終究只是花錢買好看，難以真正規模化。", "takeaway": "商業的本質是獲利，而非藝術展覽。賁卦好看不等於好賺。創業切忌務虛，精算成本與管銷，才是經營生意的硬道理。"}, {"id": 11, "code": "案例 11", "catKey": "career", "catLabel": "職場與轉職", "title": "轉換跑道應徵科技大廠助理工程師", "hexagrams": ["地山謙"], "oneliner": "轉職先求站穩再求登頂；地山謙是踏實的辛苦錢，更是跨領域安身立命的好起點。", "question": "求職者打算轉換職涯跑道，應徵科技大廠助理工程師職缺，評估錄取機會與發展性。", "result": "求職應徵得「地山謙」。", "studentView": "學員覺得謙卦太卑微低調，擔心薪資不高或發展受限，猶豫是否該去面試。", "teacherComment": "謙卦地中有山，內高而外卑。這份職缺代表極度穩健的「辛苦錢」，初期雖需付出體力與基層積累，但對想轉換跑道、建立實務經驗的人來說，是安身立命、累積實力的優質選擇。面試時只要保持謙遜平實的心態，放輕鬆發揮即可順利錄取，不必過度緊張。", "articleTitle": "轉換跑道切忌好高騖遠：從「地山謙」看基層職缺的安身立命之道", "articleBody": "跨領域轉職時，許多人常在「追求高薪頭銜」與「扎實累積經驗」之間掙扎。面對陌生的新領域，踏實的步調往往比虛華的承諾更可靠。\n\n求職者應徵科技大廠助理工程師職缺求占得「地山謙」。謙卦地中有山，高山隱於大地之下，象徵內在有實質能量，外在表現則謙遜低調。\n\n這支卦用在職場求職，代表該職位屬於靠實力與時間換取的「穩健辛苦錢」。雖然初期工作內容繁重、需要從基層打好功底，但大廠的制度規範能為轉職者提供穩固的避風港與學習環境，是安身立命的好選擇。面試時不必過度包裝或緊張焦慮，展現謙虛肯學、踏實耐勞的態度，自然容易獲得青睞。", "takeaway": "轉職如登山，先求站穩再求登頂。地山謙代表扎實的累積。放下身段、踏實賺取辛苦錢，時間會給予應有的報酬。"}, {"id": 12, "code": "案例 12", "catKey": "career", "catLabel": "職場與轉職", "title": "現職發展、跳槽準備與下半年運勢整體評估", "hexagrams": ["天山遯", "山火賁", "火雷噬嗑"], "oneliner": "多卦串聯看局勢：現職觸頂宜撤退，求職先整門面，下半年嚴防口角與血光。", "question": "同時評估現職留任價值、未來跳槽發展機緣，以及個人下半年整體運勢。", "result": "現職狀況得「天山遯」；未來發展得「山火賁」；下半年運勢得「火雷噬嗑」。", "studentView": "學員以為現職「遯」卦只是暫時退讓，留著繼續等機會就好。", "teacherComment": "遯卦象徵退避、遠離，在這間公司已經到頂，管理層頂多畫大餅、沒有實質晉升空間，應果斷準備撤退；未來發展得「山火賁」，提醒求職前必須徹底整頓個人門面（履歷、專業形象）並拓展外部人脈；下半年運勢得「火雷噬嗑」，主咬碎硬物，警告將面臨嚴重的職場口角、官非與血光意外風險，務必謹言慎行。", "articleTitle": "該留任還是撤退？從「遯、賁、噬嗑」看職涯局勢與下半年風控", "articleBody": "職場人常陷入「食之無味、棄之可惜」的留任迷思，把多個相關問題串聯成一組卦來對照，往往能看清真正的進退節奏。\n\n針對現職、跳槽與下半年運勢分開求占。現職狀況得「天山遯」，遯者退也，代表當事人在目前公司的發展空間已經觸頂，高層給的承諾多半只是畫大餅，再留無益，必須及早規劃撤退路線。\n\n未來跳槽發展得「山火賁」。賁卦主包裝與修飾，提示在尋求新機會前，必須做好充分準備——包括重新精修履歷、打理專業形象，並主動經營外部人際關係。\n\n下半年運勢則得「火雷噬嗑」。噬嗑卦是口中有物、強行咬碎，預示下半年環境並不平靜，極易引發強烈口角爭執、人事衝突，甚至伴隨血光意外風險，處事必須格外收斂謹慎。", "takeaway": "遯卦提示果斷撤退，賁卦教你整頓門面，噬嗑警示防範口角與血光。看清職涯的進退節奏，才能在變局中保護自己。"}, {"id": 13, "code": "案例 13", "catKey": "career", "catLabel": "職場與轉職", "title": "主管升職面試錄取機會與職位實情評估", "hexagrams": ["雷火豐"], "oneliner": "百分之百會錄取，但「日中見斗」揭露真相：那是沒人敢接的部門爛攤子。", "question": "參與公司內部主管升職面試，評估是否能順利錄取？", "result": "升職面試得「雷火豐」（坎宮）。", "studentView": "學員先看到「豐」字以為是升官發財的大肥缺，後來又因坎宮意象混淆，誤以為不會錄取。", "teacherComment": "先糾正以為不會上的誤判。坎宮「雷火豐」含爻辭「日中見斗」（大白天卻看到北斗七星，象徵一片昏暗混亂）。這支卦絕不是不會錄取，而是必然錄取！但背後的真相是該部門內部亂成一團、問題成堆，正因為是個沒人敢接的爛攤子，上面才急著找她去收拾殘局。錄取後要有承接重擔的心理準備。", "articleTitle": "升官一定是喜事嗎？拆解「雷火豐」日中見斗的爛攤子真相", "articleBody": "許多人在職場上夢寐以求獲得升遷，但並非每一個主管職位背後都是光鮮亮麗的資源；有時候升職，承接的是前人留下的巨坑。\n\n當事人評估內部升職面試是否錄取，得「雷火豐」（坎宮）。一般人看到「豐」卦字面，容易直接聯想到豐收與盛大，以為是升官發財的好缺。\n\n然而，坎宮之豐卦蘊含著關鍵意象——「日中見斗」。在大太陽的正午時分卻看見夜晚的北斗七星，代表現場環境極度昏暗、內部管理混亂不堪。這支卦的真實訊息並不是「不會錄取」，而是「百分之百會錄取」；公司之所以把這個位置給她，是因為該部門目前是個徹頭徹尾的爛攤子，正缺一個扛得住的人進去收拾殘局。", "takeaway": "升遷錄取固然值得肯定，但必須先看清職位的真實代價。日中見斗代表挑戰嚴峻，入主爛攤子需要魄力與資源調配的心理準備。"}, {"id": 14, "code": "案例 14", "catKey": "life", "catLabel": "家庭醫療與婚姻", "title": "高齡長輩醫療決策與溝通心態評估", "hexagrams": ["山水蒙", "山天大畜"], "oneliner": "手術本身安全無虞，關鍵在人性：「老人家欠哄，不是欠人家跟他講道理。」", "question": "家中 80 多歲高齡長輩心臟功能衰退，醫師建議安裝心律調整器，但長輩極力抗拒，評估手術安全性與溝通方式。", "result": "長輩抗拒溝通得「山水蒙」；手術安全性得「山天大畜」。", "studentView": "學員覺得蒙卦代表老人家糊塗固執，試圖不斷用醫學數據與邏輯道理強行說服。", "teacherComment": "手術安全性得「山天大畜」，畜者積聚也，代表醫療團隊專業與資源充足，手術本身安全無虞。問題核心在「山水蒙」（童蒙）：長輩的抗拒並非無理取鬧，而是年老後心態退回如幼童般固執、缺乏安全感。「老人家欠哄，不是欠人家跟他講道理。」放棄說教，用順從與哄開心的態度安撫情緒，自然能順利完成手術。", "articleTitle": "高齡長輩抗拒裝心律調整器？從「山水蒙」與「山天大畜」看醫療溝通", "articleBody": "面對高齡長輩的重大醫療決策，家屬常因關心則亂，急著拿科學數據與邏輯道理去說服老人家，結果反而引發強烈的家庭對立。\n\n家屬諮詢 80 多歲長輩安裝心律調整器，求占手術安全得「山天大畜」。大畜卦山中有天，蘊含深厚積蓄與能量，代表醫療團隊專業經驗豐富、設備完善，手術安全無虞，家屬不必過度擔憂。\n\n然而，評估長輩抗拒心態卻得「山水蒙」。蒙卦為童蒙之象，許多晚輩誤以為老人家「頑固不靈」，於是不斷重複講大道理。其實人在高齡與病痛面前，心智常會退回如孩童般脆弱且需要安全感。「老人家欠哄，不是欠人家跟他講道理。」面對童蒙之象，理性說教全是無效溝通；唯有放下架子，用哄孩子般的溫柔順應情緒、給足安全感，才能真正卸下心防。", "takeaway": "醫療看客觀風險，溝通看人性心理。大畜代表手術安全，蒙卦提醒長輩欠哄。用理性處理事情，用感性安撫人心，才是有效的家庭溝通。"}, {"id": 15, "code": "案例 15", "catKey": "life", "catLabel": "家庭醫療與婚姻", "title": "伴侶突爆巨額借貸與婚姻危機處置", "hexagrams": ["山天大畜", "澤火革", "山澤損"], "oneliner": "別盲猜外遇、別找公婆介入（山澤損只會越幫越忙），直接追查實質金流與還款能力。", "question": "伴侶突然向銀行信用貸款數百萬且用途不明，懷疑有外遇，問是否該找公婆介入處理？", "result": "借款原因得「山天大畜」；外遇關聯得「澤火革」；公婆反應得「山澤損」。", "studentView": "學員陷入情緒恐慌，直覺認定伴侶在外包養對象，主張立刻找公婆主持公道。", "teacherComment": "切忌盲目猜測與訴諸情緒。「山天大畜」代表資金多半投入大型投資、資產積蓄或重大事務，而非花在輕浮消費；「澤火革」顯示兩人關係確實面臨變革與冷淡危機，但不能直接等同於外遇證據；問公婆反應得「山澤損」，找公婆介入只會損害關係、越幫越忙甚至護短。理性底線是停止盲猜，直接核對實質金流去向與還款能力。", "articleTitle": "伴侶背著借百萬、疑外遇？從「大畜、革、損」看婚姻財務危機的理性底線", "articleBody": "當發現伴侶背負巨額不明貸款時，猜忌與恐慌往往會瞬間摧毀婚姻的信任基礎。此時若處理失當，很容易讓財務問題演變成全面崩潰。\n\n面對伴侶突向銀行信貸數百萬，求占借款原因得「山天大畜」。大畜主大有積蓄或重大投入，說明這筆資金多半流向大型投資、商業周轉或資產配置，並非一般人直覺懷疑的揮霍或不當花費。\n\n問外遇關聯得「澤火革」，革卦代表變革與體制翻轉，反映出兩人目前的婚姻情感確實面臨嚴重降溫與結構危機，但絕不能因此直接扣上外遇的帽子。\n\n問公婆介入反應則得「山澤損」。損卦代表損害與減損，這給了當事人極明確的警告：搬出公婆主持公道不僅解決不了問題，反而容易引發長輩護短、損害家族關係，讓局面更加失控。", "takeaway": "面對危機，理性是唯一的底線。別盲猜原因，別指望長輩介入（山澤損）。抽離情緒，直接核對銀行帳目、追查實質金流去向與還款能力，才是解決問題的唯一途徑。"}];
+    let currentDrawerShareMeta = null;
+
+    function openAboutCasesShortcut() {
+      switchMainTab("view-about");
+      setTimeout(() => {
+        const sec = document.getElementById("group-cases-section");
+        if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 120);
+    }
+
+    function buildArticleDirectUrl(paramKey, paramValue) {
+      const base = getCanonicalSiteUrl();
+      return `${base}?${encodeURIComponent(paramKey)}=${encodeURIComponent(paramValue)}`;
+    }
+
+    function buildLineBroadcastText(title, summary, url) {
+      const rawSum = String(summary || "").replace(/\s+/g, " ").trim();
+      const cleanSum = rawSum.slice(0, 90);
+      return [
+        "【陳亮易經互動網・新文章上線】",
+        `《${title}》`,
+        "",
+        cleanSum ? `${cleanSum}${rawSum.length > 90 ? "……" : ""}` : "用解易的邏輯看清局勢與人心。",
+        "",
+        "點擊直接閱讀全文：",
+        url
+      ].join("\n");
+    }
+
+    function copyTextWithFallback(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(successMsg))
+          .catch(() => {
+            window.prompt("請複製以下內容：", text);
+          });
+      } else {
+        window.prompt("請複製以下內容：", text);
+      }
+    }
+
+    function filterGroupCases(catKey) {
+      document.querySelectorAll(".case-filter-btn").forEach(btn => {
+        if (btn.dataset.cat === catKey) {
+          btn.className = "case-filter-btn px-3.5 py-2 rounded-xl font-bold bg-neo-indigo text-white transition cursor-pointer";
+        } else {
+          btn.className = "case-filter-btn px-3.5 py-2 rounded-xl font-bold bg-white text-neo-indigo border border-neo-border hover:bg-neo-amberSoft transition cursor-pointer";
+        }
+      });
+      renderGroupCasesGrid(catKey);
+    }
+
+    function renderGroupCasesGrid(catKey = "all") {
+      const grid = document.getElementById("group-cases-grid");
+      if (!grid) return;
+      const list = catKey === "all" ? GROUP_CASES_DATA : GROUP_CASES_DATA.filter(c => c.catKey === catKey);
+      grid.innerHTML = list.map(c => `
+        <div onclick="openGroupCaseDrawer(${c.id})" class="p-5 bg-white hover:bg-neo-amberSoft/30 rounded-2xl border border-neo-border hover:border-neo-amber cursor-pointer transition flex flex-col justify-between space-y-3 group">
+          <div class="space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-1.5 text-xs">
+              <span class="bg-neo-indigo text-neo-amber px-2.5 py-0.5 rounded-lg font-bold">${escapeHtml(c.code)} · ${escapeHtml(c.catLabel)}</span>
+              <div class="flex flex-wrap gap-1">
+                ${c.hexagrams.map(h => `<span class="bg-neo-paper text-neo-indigoLight border border-neo-border px-2 py-0.5 rounded-md font-serif font-bold">${escapeHtml(h)}</span>`).join("")}
+              </div>
+            </div>
+            <h4 class="font-serif font-bold text-base sm:text-lg text-neo-indigo group-hover:text-neo-amberHover transition leading-snug">${escapeHtml(c.title)}</h4>
+            <p class="text-sm text-neo-muted leading-relaxed">${escapeHtml(c.oneliner)}</p>
+          </div>
+          <div class="pt-2 border-t border-neo-border/60 flex items-center justify-between gap-2 text-xs font-sans">
+            <span class="font-bold text-neo-indigoLight flex items-center gap-1">
+              <span>閱讀問答＋專欄長文</span>
+              <i class="fa-solid fa-arrow-right text-neo-amber group-hover:translate-x-1 transition-transform"></i>
+            </span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function quickShareGroupCase(caseId) {
+      const c = GROUP_CASES_DATA.find(x => x.id === Number(caseId));
+      if (!c) return;
+      const url = buildArticleDirectUrl("case", String(c.id));
+      const msg = buildLineBroadcastText(c.articleTitle || c.title, c.oneliner, url);
+      copyTextWithFallback(msg, "已複製 LINE 推播短文與直達網址，直接貼上 LINE 即可分享！");
+    }
+
+    function openGroupCaseDrawer(caseId) {
+      const c = GROUP_CASES_DATA.find(x => x.id === Number(caseId));
+      if (!c) return;
+      const hexBadges = c.hexagrams.map(h => `<span class="inline-block px-2.5 py-0.5 rounded-md bg-neo-indigo text-neo-amber text-xs font-bold mr-1.5">${escapeHtml(h)}</span>`).join("");
+      const html = `
+        <div class="space-y-3.5">
+          <div class="text-xs font-sans font-bold text-neo-amberHover tracking-widest uppercase">PART 1 · LINE 教學群組實戰問答對照</div>
+          <div class="p-4 rounded-2xl bg-white border border-neo-border space-y-2.5 text-sm sm:text-base font-sans">
+            <div><strong class="text-neo-indigo">【原始問題】</strong><span class="text-neo-indigoLight">${escapeHtml(c.question)}</span></div>
+            <div><strong class="text-neo-indigo">【起卦結果】</strong><span class="text-neo-indigoLight">${escapeHtml(c.result)}</span><div class="mt-1.5">${hexBadges}</div></div>
+            <div class="p-3 rounded-xl bg-red-50/70 border border-red-200/70">
+              <strong class="text-neo-cinnabar">【學員原本判讀盲點】</strong>
+              <p class="text-neo-indigoLight mt-1 leading-relaxed">${escapeHtml(c.studentView)}</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-neo-amberSoft/70 border border-neo-amber/60">
+              <strong class="text-neo-indigo">【陳亮老師實戰點評】</strong>
+              <p class="text-neo-indigo mt-1 leading-relaxed font-medium">${escapeHtml(c.teacherComment)}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="border-t-2 border-dashed border-neo-border pt-5 space-y-3.5">
+          <div class="text-xs font-sans font-bold text-neo-amberHover tracking-widest uppercase">PART 2 · 專欄長文深度解析版</div>
+          <h4 class="text-lg sm:text-xl font-serif font-black text-neo-indigo leading-snug">${escapeHtml(c.articleTitle)}</h4>
+          <div class="space-y-3 text-neo-indigo leading-relaxed">
+            ${formatParagraphsHtml(c.articleBody)}
+          </div>
+          <div class="p-4 rounded-2xl bg-neo-indigo text-white space-y-1.5">
+            <div class="text-xs font-sans font-bold text-neo-amber tracking-wider">陳亮老師決策心法</div>
+            <p class="text-sm sm:text-base leading-relaxed text-blue-50">${escapeHtml(c.takeaway)}</p>
+          </div>
+        </div>
+      `;
+      const directUrl = buildArticleDirectUrl("case", String(c.id));
+      openSlideDrawer({
+        tag: `${c.code} · ${c.catLabel}`,
+        title: c.title,
+        htmlContent: html,
+        shareMeta: {
+          title: c.articleTitle || c.title,
+          summary: c.oneliner,
+          url: directUrl
+        }
+      });
+    }
+
+    function quickShareColumn(idx) {
+      const col = cachedColumns[idx];
+      if (!col) return;
+      const url = buildArticleDirectUrl("col", col.title || String(idx));
+      const msg = buildLineBroadcastText(col.title, col.summary || "", url);
+      copyTextWithFallback(msg, "已複製 LINE 推播短文與本文直達網址！");
+    }
+
+    function quickShareHandnote(idx) {
+      const note = cachedHandnotes[idx];
+      if (!note) return;
+      const raw = note.summary || "";
+      const shortSum = raw.includes("===") ? raw.split("===")[0].trim() : raw;
+      const url = buildArticleDirectUrl("note", note.title || String(idx));
+      const msg = buildLineBroadcastText(note.title, shortSum, url);
+      copyTextWithFallback(msg, "已複製 LINE 推播短文與手記直達網址！");
+    }
+
+    function copyCurrentArticleDirectLink() {
+      if (!currentDrawerShareMeta || !currentDrawerShareMeta.url) return;
+      copyTextWithFallback(currentDrawerShareMeta.url, "已複製本文直達網址！");
+    }
+
+    function copyCurrentArticleLineBroadcast() {
+      if (!currentDrawerShareMeta || !currentDrawerShareMeta.url) return;
+      const msg = buildLineBroadcastText(currentDrawerShareMeta.title, currentDrawerShareMeta.summary, currentDrawerShareMeta.url);
+      copyTextWithFallback(msg, "已複製 LINE 推播短文與直達網址，直接貼到 LINE 群發即可！");
+    }
+
+    async function checkDeepLinkFromUrl(columnsPromise, handnotesPromise) {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const caseParam = params.get("case");
+        const colParam = params.get("col");
+        const noteParam = params.get("note");
+        const tabParam = params.get("tab");
+
+        if (caseParam) {
+          const cid = parseInt(caseParam, 10);
+          if (!isNaN(cid) && GROUP_CASES_DATA.some(c => c.id === cid)) {
+            switchMainTab("view-about");
+            setTimeout(() => openGroupCaseDrawer(cid), 150);
+            return;
+          }
+        }
+
+        if (colParam) {
+          switchMainTab("view-media");
+          await columnsPromise;
+          let targetIdx = cachedColumns.findIndex(c => c && c.title === colParam);
+          if (targetIdx < 0 && /^\d+$/.test(colParam)) {
+            const n = parseInt(colParam, 10);
+            if (n >= 0 && n < cachedColumns.length) targetIdx = n;
+          }
+          if (targetIdx >= 0) {
+            openColumnDrawer(targetIdx);
+          } else {
+            showToast("已切換至專欄文章區，請點選您想閱讀的文章");
+          }
+          return;
+        }
+
+        if (noteParam) {
+          switchMainTab("view-media");
+          await handnotesPromise;
+          let targetIdx = cachedHandnotes.findIndex(n => n && n.title === noteParam);
+          if (targetIdx < 0 && /^\d+$/.test(noteParam)) {
+            const n = parseInt(noteParam, 10);
+            if (n >= 0 && n < cachedHandnotes.length) targetIdx = n;
+          }
+          if (targetIdx >= 0) {
+            openHandnoteDrawer(targetIdx);
+          }
+          return;
+        }
+
+        if (tabParam === "media") {
+          switchMainTab("view-media");
+        } else if (tabParam === "about") {
+          switchMainTab("view-about");
+        }
+      } catch (e) {}
+    }
+
     async function loadFeaturedHandnotes() {
       const container = document.getElementById("handnotes-list-container");
       if (!container) return;
@@ -1702,8 +2025,10 @@
                   <span class="text-xs bg-red-50 text-neo-cinnabar border border-red-200 px-2.5 py-0.5 rounded-full font-bold">${escapeHtml(note.tag || "實戰案例")}</span>
                 </div>
                 <p class="text-sm sm:text-base text-neo-muted leading-relaxed">${escapeHtml(shortSum)}</p>
-                <div class="text-xs sm:text-sm font-bold text-neo-indigoLight pt-1 flex items-center gap-1.5">
-                  <span>閱讀完整拆解</span><i class="fa-solid fa-arrow-right text-neo-amber group-hover:translate-x-1 transition-transform"></i>
+                <div class="pt-1 flex items-center justify-between gap-2 text-xs sm:text-sm font-sans">
+                  <span class="font-bold text-neo-indigoLight flex items-center gap-1.5">
+                    <span>閱讀完整拆解</span><i class="fa-solid fa-arrow-right text-neo-amber group-hover:translate-x-1 transition-transform"></i>
+                  </span>
                 </div>
               </div>
             `;
@@ -1730,14 +2055,23 @@
         </div>
         ${detail ? `<div class="space-y-3 pt-2">${formatParagraphsHtml(detail)}</div>` : ""}
       `;
-      openSlideDrawer({ tag: note.tag || "解卦手記", title: note.title, htmlContent: html });
+      openSlideDrawer({
+        tag: note.tag || "解卦手記",
+        title: note.title,
+        htmlContent: html,
+        shareMeta: {
+          title: note.title,
+          summary: topSum,
+          url: buildArticleDirectUrl("note", note.title || String(idx))
+        }
+      });
     }
 
     async function loadColumnsFrontEnd() {
       const container = document.getElementById("columns-list-container");
       if (!container) return;
       try {
-        const res = await safeFetch(`${CLASSIC_API_URL}?action=getColumns`);
+        const res = await safeFetch(`${CLASSIC_API_URL}?action=getColumns&_t=${Date.now()}`);
         const data = await res.json();
         cachedColumns = Array.isArray(data) ? data : [];
         if (cachedColumns.length === 0) {
@@ -1747,15 +2081,20 @@
         container.innerHTML = cachedColumns.map((col, idx) => `
           <div onclick="openColumnDrawer(${idx})" class="p-5 bg-white hover:bg-neo-amberSoft/30 rounded-2xl border border-neo-border hover:border-neo-amber cursor-pointer transition flex flex-col justify-between space-y-3 group">
             <div class="space-y-2">
-              <div class="flex items-center justify-between text-xs">
-                <span class="bg-neo-indigo text-neo-amber px-2.5 py-0.5 rounded-lg font-bold">${escapeHtml(col.category || "易學研究")}</span>
+              <div class="flex flex-wrap items-center justify-between gap-1.5 text-xs">
+                <div class="flex items-center gap-1.5">
+                  <span class="bg-neo-indigo text-neo-amber px-2.5 py-0.5 rounded-lg font-bold">${escapeHtml(col.category || "易學研究")}</span>
+                  ${idx === 0 ? `<span class="bg-neo-cinnabar text-white px-2 py-0.5 rounded-lg font-bold">最新上架</span>` : ""}
+                </div>
                 <span class="text-neo-muted font-mono">${escapeHtml(col.date || "")}</span>
               </div>
               <h3 class="font-serif font-bold text-base sm:text-lg text-neo-indigo group-hover:text-neo-amberHover transition leading-snug">${escapeHtml(col.title)}</h3>
               <p class="text-sm text-neo-muted leading-relaxed line-clamp-3">${escapeHtml(col.summary || "")}</p>
             </div>
-            <div class="text-xs sm:text-sm font-bold text-neo-indigoLight flex items-center gap-1.5">
-              <span>閱讀全文</span><i class="fa-solid fa-arrow-right text-neo-amber"></i>
+            <div class="pt-2 border-t border-neo-border/60 flex items-center justify-between gap-2 text-xs font-sans">
+              <span class="font-bold text-neo-indigoLight flex items-center gap-1.5">
+                <span>閱讀全文</span><i class="fa-solid fa-arrow-right text-neo-amber"></i>
+              </span>
             </div>
           </div>
         `).join("");
@@ -1773,7 +2112,16 @@
         ${ytHtml}
         <div class="space-y-3 pt-2">${formatParagraphsHtml(col.content || "")}</div>
       `;
-      openSlideDrawer({ tag: col.category || "易學專欄", title: col.title, htmlContent: html });
+      openSlideDrawer({
+        tag: col.category || "易學專欄",
+        title: col.title,
+        htmlContent: html,
+        shareMeta: {
+          title: col.title,
+          summary: col.summary || "",
+          url: buildArticleDirectUrl("col", col.title || String(idx))
+        }
+      });
     }
 
     async function loadCoursesFrontEnd() {
@@ -1786,13 +2134,20 @@
           container.innerHTML = `<div class="py-6 text-center text-neo-muted text-sm">目前尚無課程大綱。</div>`;
           return;
         }
+        const normalizeCourseOutline = (rawText) => {
+          const text = String(rawText || "");
+          return text.replace(
+            /觀看權限[：:]\s*報名後享兩年內不限次數重複觀看[^\n]*/g,
+            "觀看權限：報名上課後即可終身免費觀看課程影音，不限次數反覆複習；僅自第三年起，每兩年酌收新臺幣 1,000 元網路平台維護與社群經營費用。"
+          );
+        };
         container.innerHTML = data.map(c => `
-          <details class="bg-white rounded-2xl border border-neo-border overflow-hidden group" open>
-            <summary class="p-4 sm:p-5 cursor-pointer flex items-center justify-between hover:bg-neo-amberSoft/30 transition select-none">
-              <h4 class="font-bold text-base sm:text-lg text-neo-indigo">${escapeHtml(c.id)} - ${escapeHtml(c.name)}</h4>
+          <details class="bg-neo-paper rounded-2xl border border-neo-border overflow-hidden group">
+            <summary class="p-4 cursor-pointer flex items-center justify-between hover:bg-neo-amberSoft/40 transition select-none">
+              <h4 class="font-bold text-sm sm:text-base text-neo-indigo">${escapeHtml(c.id)} - ${escapeHtml(c.name)}</h4>
               <i class="fa-solid fa-chevron-down text-neo-muted group-open:rotate-180 transition-transform"></i>
             </summary>
-            <div class="p-5 pt-3 border-t border-neo-border/60 text-neo-indigoLight whitespace-pre-wrap text-sm sm:text-base leading-relaxed font-sans">${escapeHtml(c.outline)}</div>
+            <div class="p-4 pt-3 bg-white border-t border-neo-border/60 text-neo-indigoLight whitespace-pre-wrap text-sm leading-relaxed font-sans">${escapeHtml(normalizeCourseOutline(c.outline))}</div>
           </details>
         `).join("");
       } catch (e) {
@@ -2040,12 +2395,25 @@
     // ============================================================
     // 側滑閱讀欄、QR Code、LINE 複製與 Toast
     // ============================================================
-    function openSlideDrawer({ tag, title, htmlContent }) {
+    function openSlideDrawer({ tag, title, htmlContent, shareMeta = null }) {
       const root = document.getElementById("slide-drawer-root");
       const backdrop = document.getElementById("slide-drawer-backdrop");
+      const shareBox = document.getElementById("drawer-share-actions");
+      const bodyEl = document.getElementById("drawer-body");
       document.getElementById("drawer-tag").innerText = tag || "專題";
       document.getElementById("drawer-title").innerText = title || "";
-      document.getElementById("drawer-body").innerHTML = htmlContent;
+      bodyEl.innerHTML = htmlContent;
+      bodyEl.scrollTop = 0;
+
+      currentDrawerShareMeta = shareMeta;
+      if (shareBox) {
+        if (shareMeta && shareMeta.url) {
+          shareBox.classList.remove("hidden");
+        } else {
+          shareBox.classList.add("hidden");
+        }
+      }
+
       root.classList.remove("hidden");
       requestAnimationFrame(() => {
         root.classList.remove("drawer-closed");
@@ -2062,6 +2430,17 @@
       root.classList.add("drawer-closed");
       backdrop.classList.remove("opacity-100");
       backdrop.classList.add("opacity-0");
+      try {
+        const params = new URLSearchParams(window.location.search);
+        let changed = false;
+        ["case", "col", "note"].forEach(k => {
+          if (params.has(k)) { params.delete(k); changed = true; }
+        });
+        if (changed) {
+          const qs = params.toString();
+          window.history.replaceState({}, "", window.location.pathname + (qs ? "?" + qs : "") + window.location.hash);
+        }
+      } catch (e) {}
       setTimeout(() => root.classList.add("hidden"), 300);
     }
 
@@ -2266,7 +2645,7 @@
       ctx.textAlign = "center";
       ctx.fillStyle = "#D99B26";
       ctx.font = 'bold 23px "Noto Serif TC", serif';
-      ctx.fillText("陳亮老師易經占卜教室｜正統略筮法推演", W / 2, H - 102);
+      ctx.fillText("陳亮老師易經占卜教室｜易經占卜・解易邏輯", W / 2, H - 102);
       ctx.fillStyle = "#FFFFFF";
       ctx.font = "18px sans-serif";
       ctx.fillText("官方 LINE：@129uiadu  ｜  搜尋：陳亮易經互動網", W / 2, H - 64);
