@@ -973,7 +973,7 @@
 
     async function safeFetch(url, options = {}) {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 15000);
+      const timer = setTimeout(() => controller.abort(), 30000);
       try {
         const res = await fetch(url, { ...options, signal: controller.signal });
         clearTimeout(timer);
@@ -1513,6 +1513,19 @@
       }
     }
 
+    async function fetchJsonWithRetry(url, retries = 1) {
+      let lastErr;
+      for (let attempt = 0; attempt <= retries; attempt++) {
+        try {
+          const res = await safeFetch(url);
+          return await res.json();
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr;
+    }
+
     async function loadAdvancedAndStudentContent() {
       if (!currentResultData || !hasAdvancedUnlock()) return;
       const advBody = document.getElementById("advanced-answer-body");
@@ -1521,10 +1534,45 @@
       document.getElementById("advanced-user-tag").innerText = currentUser.name ? `${currentUser.name}・進階已解鎖` : "進階已解鎖";
       advBody.innerHTML = `<div class="py-5 text-center text-neo-muted"><i class="fa-solid fa-spinner fa-spin text-neo-amber text-xl mb-2 block"></i>正在載入進階盲點與實戰對策...</div>`;
 
+      const advUrl = `${CLASSIC_API_URL}?action=getTierContent&gua=${encodeURIComponent(currentResultData.guaName)}&tier=${encodeURIComponent("進階_會員")}&category=${encodeURIComponent(currentResultData.domainLabel)}&token=${encodeURIComponent(currentUser.token)}&passkey=${encodeURIComponent(LINE_PASSKEY_ANSWER)}`;
+      const stuUrl = `${CLASSIC_API_URL}?action=getTierContent&gua=${encodeURIComponent(currentResultData.guaName)}&tier=${encodeURIComponent("高階_學員")}&category=${encodeURIComponent(currentResultData.domainLabel)}&token=${encodeURIComponent(currentUser.token)}`;
+
       try {
-        const advUrl = `${CLASSIC_API_URL}?action=getTierContent&gua=${encodeURIComponent(currentResultData.guaName)}&tier=${encodeURIComponent("進階_會員")}&category=${encodeURIComponent(currentResultData.domainLabel)}&token=${encodeURIComponent(currentUser.token)}&passkey=${encodeURIComponent(LINE_PASSKEY_ANSWER)}`;
-        const res = await safeFetch(advUrl);
-        const data = await res.json();
+        if (currentUser.isAdvanced) {
+          stuCard.classList.remove("hidden");
+          stuBody.innerHTML = `<div class="py-4 text-center text-neo-muted">載入高階學員心法中...</div>`;
+          const [data, dataStu] = await Promise.all([
+            fetchJsonWithRetry(advUrl, 1),
+            fetchJsonWithRetry(stuUrl, 1).catch(() => null)
+          ]);
+
+          if (data && data.revoked) {
+            logoutAccount(true);
+            showToast(data.message || "此帳號已停權，請確認已加入官方 LINE@ (@129uiadu)");
+            document.getElementById("advanced-unlocked-card").classList.add("hidden");
+            document.getElementById("line-unlock-card").classList.remove("hidden");
+            return;
+          }
+
+          if (data && data.content) {
+            currentResultData.advancedContent = data.content;
+            advBody.innerHTML = formatParagraphsHtml(data.content);
+          } else {
+            advBody.innerHTML = `<p class="text-neo-cinnabar">${escapeHtml((data && data.message) || "無法取得進階解析，請稍後再試。")}</p>`;
+          }
+
+          if (dataStu && dataStu.content) {
+            currentResultData.studentContent = dataStu.content;
+            stuBody.innerHTML = formatParagraphsHtml(dataStu.content);
+          } else {
+            stuBody.innerHTML = `<p class="text-neo-cinnabar">${escapeHtml((dataStu && dataStu.message) || "高階心法暫時無法載入，請稍後再試。")}</p>`;
+          }
+          applyReadingFontSize();
+          return;
+        }
+
+        stuCard.classList.add("hidden");
+        const data = await fetchJsonWithRetry(advUrl, 1);
 
         if (data && data.revoked) {
           logoutAccount(true);
@@ -1541,23 +1589,15 @@
         } else {
           advBody.innerHTML = `<p class="text-neo-cinnabar">${escapeHtml((data && data.message) || "無法取得進階解析，請稍後再試。")}</p>`;
         }
-
-        // 若為高階學員，同步顯示第三層老師心法
-        if (currentUser.isAdvanced) {
-          stuCard.classList.remove("hidden");
-          stuBody.innerHTML = `<div class="py-4 text-center text-neo-muted">載入高階學員心法中...</div>`;
-          const stuUrl = `${CLASSIC_API_URL}?action=getTierContent&gua=${encodeURIComponent(currentResultData.guaName)}&tier=${encodeURIComponent("高階_學員")}&category=${encodeURIComponent(currentResultData.domainLabel)}&token=${encodeURIComponent(currentUser.token)}`;
-          const resStu = await safeFetch(stuUrl);
-          const dataStu = await resStu.json();
-          if (dataStu && dataStu.content) {
-            stuBody.innerHTML = formatParagraphsHtml(dataStu.content);
-            applyReadingFontSize();
-          }
-        } else {
-          stuCard.classList.add("hidden");
-        }
       } catch (err) {
-        advBody.innerHTML = `<p class="text-neo-cinnabar">雲端連線逾時，請稍後重新嘗試。</p>`;
+        advBody.innerHTML = `
+          <div class="space-y-3">
+            <p class="text-neo-cinnabar">雲端連線逾時，請稍後重新嘗試。</p>
+            <button type="button" onclick="loadAdvancedAndStudentContent()" class="px-4 py-2 rounded-xl bg-neo-indigo text-white text-sm font-sans font-bold cursor-pointer">
+              點此重新載入進階解析
+            </button>
+          </div>
+        `;
       }
     }
 
