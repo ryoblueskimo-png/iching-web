@@ -63,7 +63,14 @@
               amber: '#D99B26',
               amberHover: '#C28619',
               amberSoft: '#FDF6E7',
-              cinnabar: '#B83B2B',
+              cinnabar: '#A83B2E',
+              terracotta: '#A83B2E',
+              terracottaSoft: '#F9ECEA',
+              sand: '#EFE8DA',
+              sandBorder: '#D8CCB6',
+              amberMain: '#C98A2B',
+              amberMainHover: '#B0741D',
+              resumeBg: '#F2EFE9',
               border: '#E4DCCB',
               muted: '#5A6775'
             }
@@ -181,6 +188,20 @@
 
     details > summary { list-style: none; }
     details > summary::-webkit-details-marker { display: none; }
+
+    /* 未登入白話重點預覽尾端微幅淡出遮罩 */
+    .teaser-fade-wrap {
+      position: relative;
+    }
+    .teaser-fade-mask {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3.1rem;
+      background: linear-gradient(180deg, rgba(253, 246, 231, 0) 0%, rgba(253, 246, 231, 0.85) 68%, rgba(253, 246, 231, 1) 100%);
+      pointer-events: none;
+    }
   </style>
 </head>
 <body class="min-h-screen bg-neo-paperDeep text-neo-indigo selection:bg-neo-amber selection:text-white">
@@ -229,39 +250,34 @@
       <!-- 階段 A：首頁第一屏 — 選擇問題領域 + 案例影片預留區 -->
       <div id="stage-pick" class="space-y-6">
 
-        <!-- 從 LINE 返回／誤關分頁時的自動續看提醒卡（僅在 24 小時內有起過卦時出現） -->
-        <div id="resume-last-banner" class="hidden rounded-3xl p-5 sm:p-6 bg-gradient-to-r from-neo-amberSoft via-white to-neo-amberSoft border-2 border-neo-amber shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div class="space-y-1">
-            <span class="inline-block px-2.5 py-0.5 rounded-full bg-neo-indigo text-neo-amber text-xs font-serif font-bold tracking-wider">接續剛才的占卜</span>
-            <p class="font-serif font-bold text-lg sm:text-xl text-neo-indigo">
-              您剛才抽到：<span id="resume-gua-name" class="text-neo-cinnabar">--</span>
-              <span id="resume-domain-label" class="text-sm sm:text-base text-neo-muted font-sans font-normal">（--）</span>
-            </p>
-            <p id="resume-hint-text" class="text-sm text-neo-indigoLight font-sans">點右邊按鈕即可直接回到這支卦，繼續看解析或點選通關句。</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto flex-shrink-0">
-            <button type="button" onclick="resumeLastOracle(false)" class="flex-grow sm:flex-grow-0 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-neo-amber to-amber-500 hover:from-neo-amberHover hover:to-amber-600 text-neo-indigo font-serif font-black text-base shadow-sm active:scale-95 transition cursor-pointer flex items-center justify-center gap-2">
-              <span>繼續看這支卦</span>
-              <i class="fa-solid fa-arrow-right"></i>
-            </button>
-            <button type="button" onclick="dismissResumeBanner()" class="px-3.5 py-3 rounded-2xl bg-white hover:bg-neo-paper border border-neo-border text-sm font-bold text-neo-muted cursor-pointer">
-              重選領域
-            </button>
-          </div>
+        <!-- 輕量續看提示條（僅在瀏覽器偵測到既有閱讀紀錄時顯示，縮小退位不搶焦點） -->
+        <div id="resume-last-banner" class="hidden rounded-xl px-3.5 py-2 bg-neo-resumeBg border border-[#DDD6C7] flex items-center justify-between gap-2 text-xs sm:text-sm">
+          <button type="button" onclick="resumeLastOracle(false)" class="flex items-center gap-2 text-left text-neo-indigo hover:text-neo-terracotta transition cursor-pointer min-w-0 truncate">
+            <span class="w-1.5 h-1.5 rounded-full bg-neo-terracotta flex-shrink-0"></span>
+            <span class="truncate font-serif">
+              上次看過：<strong id="resume-gua-name" class="text-neo-indigo">--</strong>
+              <span id="resume-domain-label" class="text-neo-muted font-sans">（--）</span>
+              <span class="text-neo-indigoLight font-sans font-bold ml-1">▸ 繼續閱讀</span>
+            </span>
+          </button>
+          <button type="button" onclick="dismissResumeBanner()" title="關閉此提示" class="px-2 py-0.5 rounded-lg text-neo-muted hover:text-neo-indigo hover:bg-white/80 text-xs flex-shrink-0 cursor-pointer transition">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
         </div>
 
-        <!-- 精簡「陳亮老師」跨領域定位條（不佔版面，一眼看懂是誰） -->
-        <div class="bg-white/95 rounded-2xl px-5 py-4 sm:px-6 sm:py-5 border border-neo-border shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+        <!-- 方案 A：「老師簡介與實務案例」獨立專欄（淡茶暖砂底 #EFE8DA ＋ 4px 低頻朱砂直條 #A83B2E ＋ 陶紅印章小標籤） -->
+        <div class="bg-neo-sand rounded-2xl px-5 py-4 sm:px-6 sm:py-5 border border-neo-sandBorder border-l-4 border-l-neo-terracotta shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
           <div class="space-y-1.5">
             <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-neo-terracottaSoft text-neo-terracotta border border-neo-terracotta/35 font-serif font-bold text-xs tracking-wider">實戰案例</span>
               <span class="px-2.5 py-0.5 rounded-full bg-neo-indigo text-neo-amber font-serif font-bold text-xs tracking-wider">陳亮老師</span>
               <span class="text-xs sm:text-sm font-serif font-bold text-neo-indigo">臺大 機械 × 政治 × 人類 三學院背景 · 三十餘年實戰</span>
             </div>
-            <p class="text-xs sm:text-sm text-neo-muted leading-relaxed">
+            <p class="text-xs sm:text-sm text-[#4A5560] leading-relaxed">
               兼具理工的結構邏輯、政治視角的局勢判斷，以及人類學對人性的觀察——不談怪力亂神，帶您用「解易的邏輯」釐清當下與大局。
             </p>
           </div>
-          <button type="button" onclick="openAboutCasesShortcut()" class="self-start sm:self-center flex-shrink-0 px-3.5 py-2 rounded-xl bg-neo-paper hover:bg-neo-amberSoft border border-neo-border text-xs sm:text-sm font-serif font-bold text-neo-indigo transition cursor-pointer whitespace-nowrap">
+          <button type="button" onclick="openAboutCasesShortcut()" class="self-start sm:self-center flex-shrink-0 px-4 py-2.5 rounded-xl bg-white/95 hover:bg-neo-amberSoft border border-neo-sandBorder hover:border-neo-amberMain text-xs sm:text-sm font-serif font-bold text-neo-indigo transition cursor-pointer whitespace-nowrap shadow-2xs">
             老師簡介與 15 組群組案例 ➔
           </button>
         </div>
@@ -275,13 +291,13 @@
             </h1>
             <p class="text-base text-neo-indigoLight font-serif leading-relaxed">
               方法單純的易經占卜：<strong>一個卦回答當下問題，多卦串聯拆解複雜大局</strong>，核心在於解易的邏輯。<br class="hidden sm:inline">
-              先在心裡默念一件具體的事，點選下方對應領域即可直接起卦：
+              先在心裡默念一件具體的事，點選下方領域，先看老師的<strong>解卦心法</strong>再起卦：
             </p>
           </div>
 
           <!-- 四大領域大按鈕（專為長輩與手機操作設計：大字、寬間距、一眼看懂） -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <button type="button" onclick="chooseDomainAndStart('career')" class="group text-left p-5 sm:p-6 rounded-2xl bg-white hover:bg-neo-amberSoft/60 border-2 border-neo-border hover:border-neo-amber shadow-xs transition active:scale-[0.98] flex items-center justify-between gap-4 cursor-pointer">
+            <button type="button" onclick="chooseDomainAndShowMindset('career')" class="group text-left p-5 sm:p-6 rounded-2xl bg-white hover:bg-neo-amberSoft/60 border-2 border-neo-border hover:border-neo-amber shadow-xs transition active:scale-[0.98] flex items-center justify-between gap-4 cursor-pointer">
               <div class="flex items-center gap-4">
                 <div class="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-neo-indigoSoft text-neo-indigo flex items-center justify-center text-2xl flex-shrink-0 group-hover:bg-neo-indigo group-hover:text-neo-amber transition">
                   <i class="fa-solid fa-briefcase"></i>
@@ -294,7 +310,7 @@
               <i class="fa-solid fa-chevron-right text-neo-amber text-lg group-hover:translate-x-1 transition-transform"></i>
             </button>
 
-            <button type="button" onclick="chooseDomainAndStart('romance')" class="group text-left p-5 sm:p-6 rounded-2xl bg-white hover:bg-neo-amberSoft/60 border-2 border-neo-border hover:border-neo-amber shadow-xs transition active:scale-[0.98] flex items-center justify-between gap-4 cursor-pointer">
+            <button type="button" onclick="chooseDomainAndShowMindset('romance')" class="group text-left p-5 sm:p-6 rounded-2xl bg-white hover:bg-neo-amberSoft/60 border-2 border-neo-border hover:border-neo-amber shadow-xs transition active:scale-[0.98] flex items-center justify-between gap-4 cursor-pointer">
               <div class="flex items-center gap-4">
                 <div class="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-red-50 text-neo-cinnabar flex items-center justify-center text-2xl flex-shrink-0 group-hover:bg-neo-cinnabar group-hover:text-white transition">
                   <i class="fa-solid fa-heart"></i>
@@ -307,7 +323,7 @@
               <i class="fa-solid fa-chevron-right text-neo-amber text-lg group-hover:translate-x-1 transition-transform"></i>
             </button>
 
-            <button type="button" onclick="chooseDomainAndStart('personality')" class="group text-left p-5 sm:p-6 rounded-2xl bg-white hover:bg-neo-amberSoft/60 border-2 border-neo-border hover:border-neo-amber shadow-xs transition active:scale-[0.98] flex items-center justify-between gap-4 cursor-pointer">
+            <button type="button" onclick="chooseDomainAndShowMindset('personality')" class="group text-left p-5 sm:p-6 rounded-2xl bg-white hover:bg-neo-amberSoft/60 border-2 border-neo-border hover:border-neo-amber shadow-xs transition active:scale-[0.98] flex items-center justify-between gap-4 cursor-pointer">
               <div class="flex items-center gap-4">
                 <div class="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-neo-amberSoft text-neo-amberHover flex items-center justify-center text-2xl flex-shrink-0 group-hover:bg-neo-amber group-hover:text-neo-indigo transition">
                   <i class="fa-solid fa-users"></i>
@@ -320,7 +336,7 @@
               <i class="fa-solid fa-chevron-right text-neo-amber text-lg group-hover:translate-x-1 transition-transform"></i>
             </button>
 
-            <button type="button" onclick="chooseDomainAndStart('health')" class="group text-left p-5 sm:p-6 rounded-2xl bg-white hover:bg-neo-amberSoft/60 border-2 border-neo-border hover:border-neo-amber shadow-xs transition active:scale-[0.98] flex items-center justify-between gap-4 cursor-pointer">
+            <button type="button" onclick="chooseDomainAndShowMindset('health')" class="group text-left p-5 sm:p-6 rounded-2xl bg-white hover:bg-neo-amberSoft/60 border-2 border-neo-border hover:border-neo-amber shadow-xs transition active:scale-[0.98] flex items-center justify-between gap-4 cursor-pointer">
               <div class="flex items-center gap-4">
                 <div class="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-2xl flex-shrink-0 group-hover:bg-emerald-700 group-hover:text-white transition">
                   <i class="fa-solid fa-notes-medical"></i>
@@ -335,7 +351,7 @@
           </div>
 
           <p class="text-center text-sm text-neo-muted font-serif pt-1">
-            免登入、免密碼即可體驗：起卦先看<strong>「卦名與判曰古文」</strong>，往下再點即展開<strong>「訪客版白話解析」</strong>。
+            免登入、免密碼即可體驗：點選領域先讀<strong>「會員等級解卦心法」</strong>，看懂拆解思路後立即起卦。
           </p>
         </div>
 
@@ -370,12 +386,70 @@
 
       </div>
 
-      <!-- 階段 B：線上起卦台 -->
-      <div id="stage-toss" class="hidden space-y-5">
-        <div class="flex items-center justify-between">
+      <!-- 階段 B：點選領域後先行展開「會員等級解卦心法」（免登入直接看懂老師思維，再進起卦） -->
+      <div id="stage-mindset" class="hidden space-y-5">
+        <div class="flex items-center justify-between gap-2">
           <button type="button" onclick="showDivineStage('pick')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-neo-indigoSoft border border-neo-border text-sm font-serif font-bold text-neo-indigo transition cursor-pointer">
-            <i class="fa-solid fa-arrow-left text-neo-amber"></i> 重選領域
+            <i class="fa-solid fa-arrow-left text-neo-amberMain"></i> 重選領域
           </button>
+          <span id="mindset-domain-badge" class="px-3.5 py-1.5 rounded-full bg-neo-indigo text-neo-amber text-sm font-serif font-bold">
+            事業與學業競爭
+          </span>
+        </div>
+
+        <div class="bg-neo-paper rounded-3xl p-6 sm:p-8 border border-neo-border shadow-sm space-y-6">
+          <!-- 左上角低頻朱砂／陶紅印章小標籤 -->
+          <div class="space-y-3 border-b border-neo-border pb-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-neo-terracottaSoft text-neo-terracotta border border-neo-terracotta/40 font-serif font-bold text-xs sm:text-sm tracking-wider">
+                <i class="fa-solid fa-stamp text-xs"></i> 陳亮老師解卦心法
+              </span>
+              <span class="text-xs font-sans text-neo-muted">會員等級思維・免登入先行公開</span>
+            </div>
+            <h2 id="mindset-title" class="text-xl sm:text-2xl font-serif font-black text-neo-indigo leading-snug">
+              --
+            </h2>
+            <p id="mindset-subtitle" class="text-sm sm:text-base text-neo-indigoLight font-serif leading-relaxed">
+              --
+            </p>
+          </div>
+
+          <!-- 三條實戰解卦心法卡片 -->
+          <div id="mindset-points-list" class="space-y-3.5">
+            <!-- JS 動態渲染該領域心法 -->
+          </div>
+
+          <!-- 起卦前釐清焦點提醒 -->
+          <div class="p-4 sm:p-5 rounded-2xl bg-neo-sand/75 border border-neo-sandBorder border-l-4 border-l-neo-amberMain space-y-1.5">
+            <div class="font-serif font-bold text-sm sm:text-base text-neo-indigo flex items-center gap-2">
+              <i class="fa-solid fa-compass text-neo-amberMain"></i>
+              <span>起卦前，先把這件事在心裡定清楚</span>
+            </div>
+            <p id="mindset-focus-note" class="text-sm sm:text-base text-[#3E4C59] leading-relaxed font-sans">--</p>
+          </div>
+
+          <!-- 琥珀金主按鈕：看懂心法，開始起卦 -->
+          <div class="max-w-md mx-auto pt-1 space-y-2 text-center">
+            <button type="button" onclick="proceedFromMindsetToToss()" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-neo-amberMain to-neo-amber hover:from-neo-amberMainHover hover:to-neo-amberHover text-white font-serif font-black text-lg sm:text-xl tracking-wider shadow-md active:scale-95 transition flex items-center justify-center gap-2.5 cursor-pointer">
+              <span>看懂心法，開始起卦</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+            <p class="text-xs text-neo-muted font-sans">已登入會員起卦後可直接查看完整答案；未登入訪客可先試看卦名、判曰與重點預覽。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 階段 C：線上起卦台 -->
+      <div id="stage-toss" class="hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="showDivineStage('mindset')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-neo-indigoSoft border border-neo-border text-sm font-serif font-bold text-neo-indigo transition cursor-pointer">
+              <i class="fa-solid fa-arrow-left text-neo-amberMain"></i> 重看本領域心法
+            </button>
+            <button type="button" onclick="showDivineStage('pick')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-neo-indigoSoft border border-neo-border text-sm font-serif font-bold text-neo-muted hover:text-neo-indigo transition cursor-pointer">
+              換領域
+            </button>
+          </div>
           <span id="toss-domain-badge" class="px-3.5 py-1.5 rounded-full bg-neo-indigo text-neo-amber text-sm font-serif font-bold">
             事業與學業競爭
           </span>
@@ -479,33 +553,34 @@
                 讀取中...
               </p>
               <p class="text-xs sm:text-sm text-neo-muted pt-1">
-                先讀一遍古文，感受一下這支卦給您的第一印象，再點下方展開白話實戰解析。
+                先靜心讀一遍判曰古文，再對照下方的白話核心解析。
               </p>
             </div>
 
-            <!-- 展開訪客版解答的大按鈕 -->
-            <div id="btn-reveal-visitor-wrap" class="text-center">
-              <button type="button" onclick="revealVisitorAnswer()" class="w-full sm:w-auto min-w-[280px] py-4 px-8 rounded-2xl bg-gradient-to-r from-neo-amber to-amber-500 hover:from-neo-amberHover hover:to-amber-600 text-neo-indigo font-serif font-black text-lg tracking-wider shadow-md active:scale-95 transition inline-flex items-center justify-center gap-2.5 cursor-pointer">
-                <span>往下展開：白話實戰解答（訪客版）</span>
-                <i class="fa-solid fa-chevron-down"></i>
-              </button>
-            </div>
-
-            <!-- 第二段：訪客版白話實戰解答（點按鈕後平滑展開） -->
-            <div id="visitor-answer-section" class="hidden space-y-5 pt-2">
-              <div class="p-5 sm:p-7 rounded-2xl bg-neo-amberSoft/60 border-2 border-neo-amber/70 space-y-3">
+            <!-- 第二段：白話實戰解析（已登入顯示完整版；未登入顯示前 2～3 行核心重點＋微幅淡出遮罩） -->
+            <div id="visitor-answer-section" class="space-y-5 pt-1">
+              <div class="p-5 sm:p-7 rounded-2xl bg-neo-amberSoft/70 border-2 border-neo-amber/70 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                  <span id="visitor-answer-badge" class="px-3 py-1 rounded-lg bg-neo-cinnabar text-white text-sm font-bold tracking-wider">
+                  <span id="visitor-answer-badge" class="px-3 py-1 rounded-md bg-neo-terracottaSoft text-neo-terracotta border border-neo-terracotta/40 text-sm font-bold tracking-wider">
                     【陳亮老師白話實戰解析】
                   </span>
-                  <span class="text-xs text-neo-muted font-sans">訪客公開版</span>
+                  <span id="visitor-tier-label" class="text-xs text-neo-muted font-sans">核心重點搶先看</span>
                 </div>
-                <div id="visitor-answer-body" class="reading-scalable text-neo-indigo leading-relaxed space-y-3 pt-1" style="font-size: 18px; line-height: 1.85;">
-                  <div class="py-6 text-center text-neo-muted">
-                    <i class="fa-solid fa-spinner fa-spin text-neo-amber text-xl mb-2 block"></i>
-                    正在載入白話實戰解析...
+
+                <!-- 內容區（未登入時套用 teaser-fade-wrap 與尾端淡出遮罩） -->
+                <div id="visitor-teaser-wrapper" class="teaser-fade-wrap">
+                  <div id="visitor-answer-body" class="reading-scalable text-neo-indigo leading-relaxed space-y-3 pt-1" style="font-size: 18px; line-height: 1.85;">
+                    <div class="py-6 text-center text-neo-muted">
+                      <i class="fa-solid fa-spinner fa-spin text-neo-amber text-xl mb-2 block"></i>
+                      正在載入白話實戰解析...
+                    </div>
                   </div>
+                  <div id="visitor-teaser-fade" class="teaser-fade-mask hidden"></div>
                 </div>
+
+                <p id="visitor-teaser-hint" class="hidden text-xs sm:text-sm text-neo-terracotta font-sans font-bold pt-1">
+                  <i class="fa-solid fa-lock text-xs mr-1"></i> 以上為前段核心重點；完整白話拆解、性格盲點與實戰對策請見下方解鎖方式。
+                </p>
               </div>
 
               <!-- 選看：周易卦辭與大象傳 -->
@@ -522,8 +597,8 @@
                 </div>
               </details>
 
-              <!-- 分享圖卡 & 帶卦象進 LINE@ -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 font-sans">
+              <!-- 分享圖卡 & 帶卦象進 LINE@（已登入時顯示雙鈕；未登入亦保留下載神諭圖卡） -->
+              <div id="result-action-buttons" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 font-sans">
                 <button type="button" onclick="generateAndOpenShareCard()" class="py-3.5 px-4 rounded-2xl bg-neo-indigo hover:bg-neo-indigoLight text-white font-serif font-bold text-base shadow-xs transition flex items-center justify-center gap-2 cursor-pointer">
                   <i class="fa-solid fa-image text-neo-amber"></i> <span>下載「神諭圖卡」保存分享</span>
                 </button>
@@ -542,84 +617,106 @@
         </div>
 
         <!-- ============================================================
-             第三段：進階解析（性格盲點與實戰見招拆招）
-             未解鎖：免打字 LINE@ 通關密語點擊解鎖表單（當場解鎖＋記錄名單供老師人工稽核）
-             已解鎖：直接展開進階解析（＋高階學員可另看第三層）
+             雙軌分流收口區：
+             未登入：純通關密語預帶直達 LINE@（避免幽靈好友）＋ 備用複製鈕 ＋ 舊生補登入口
+             已登入：直接展開完整進階解析（＋高階學員第三層）
              ============================================================ -->
-        <div id="advanced-section-wrapper" class="hidden space-y-5">
+        <div id="advanced-section-wrapper" class="space-y-5">
 
-          <!-- A. 尚未解鎖時顯示：LINE@ 通關密語免打字解鎖卡 -->
-          <div id="line-unlock-card" class="bg-white rounded-3xl border-2 border-neo-indigo/80 p-6 sm:p-8 shadow-md space-y-6 font-serif">
+          <!-- A. 未登入訪客顯示：LINE@ 預帶通關密語引導卡 -->
+          <div id="line-unlock-card" class="bg-white rounded-3xl border border-neo-border shadow-md p-6 sm:p-8 space-y-5 font-serif">
             <div class="space-y-2">
-              <span class="inline-block px-3 py-1 rounded-full bg-neo-amberSoft text-neo-indigo border border-neo-amber text-xs sm:text-sm font-bold">
-                <i class="fa-solid fa-lock-open text-neo-amberHover mr-1"></i> 想看更深入的「盲點提醒與實戰對策」？
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-neo-terracottaSoft text-neo-terracotta border border-neo-terracotta/35 text-xs sm:text-sm font-bold tracking-wider">
+                <i class="fa-brands fa-line text-sm"></i> 完整解答與一對一留底追蹤
               </span>
-              <h3 class="text-xl sm:text-2xl font-bold text-neo-indigo">
-                加入官方 LINE@，免打字點一下立即解鎖「進階版解析」
+              <h3 class="text-xl sm:text-2xl font-bold text-neo-indigo leading-snug">
+                想看完整白話解析與盲點對策？先加官方 LINE@ 送出通關密語
               </h3>
               <p class="text-sm sm:text-base text-neo-muted leading-relaxed font-sans">
-                進階版會進一步點破這支卦背後的<strong>性格盲點、現實風險與見招拆招做法</strong>。只需加入一次並填寫基本聯絡方式，之後用這支手機回來就能直接觀看，不用重複輸入。
+                以上是這支卦在這個領域的核心方向。若想解鎖完整解析，或日後收到老師的新文章與開課通知，請點下方按鈕開啟官方 LINE@（<strong>@129uiadu</strong>），系統會自動幫您帶好通關密語。
               </p>
             </div>
 
-            <!-- 半透明預覽 -->
-            <div class="p-4 rounded-2xl bg-neo-paper border border-neo-border space-y-1.5">
-              <div class="text-sm font-bold text-neo-indigo"><i class="fa-solid fa-eye-slash text-neo-amberHover mr-1.5"></i>【已鎖定】進階版：性格盲點與實戰見招拆招</div>
-              <p class="text-sm text-neo-muted blur-[2px] select-none">
-                這支卦在實際執行上最容易踩到的盲點與時間氣場差異，以及面對強勢對象或合夥風險時具體的進退分寸……
-              </p>
-            </div>
-
-            <!-- 步驟 1：加入 LINE@ -->
-            <div class="p-4 sm:p-5 rounded-2xl bg-emerald-50/70 border border-emerald-300 space-y-3">
-              <div class="font-bold text-base text-neo-indigo flex items-center gap-2">
-                <span class="w-7 h-7 rounded-full bg-[#06c755] text-white text-sm flex items-center justify-center font-sans">1</span>
-                <span>先加入陳亮老師官方 LINE@（歡迎訊息裡有通關句）</span>
-              </div>
-              <a href="https://line.me/R/ti/p/@129uiadu" target="_blank" rel="noopener noreferrer" class="w-full py-3.5 px-5 rounded-xl bg-[#06c755] hover:bg-[#05b34c] text-white font-bold text-base shadow-sm transition flex items-center justify-center gap-2">
+            <!-- 主要行動鈕（琥珀金）＋ 備用複製鈕 -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 font-sans">
+              <a id="btn-line-prefill-link" href="https://line.me/R/oaMessage/@129uiadu/?%E9%99%B3%E4%BA%AE%E8%80%81%E5%B8%AB%E6%88%91%E6%83%B3%E7%99%BC%E5%95%8F" target="_blank" rel="noopener noreferrer" class="sm:col-span-2 py-4 px-5 rounded-2xl bg-gradient-to-r from-neo-amberMain to-neo-amber hover:from-neo-amberMainHover hover:to-neo-amberHover text-white font-serif font-black text-base sm:text-lg shadow-md active:scale-[0.99] transition flex items-center justify-center gap-2.5 text-center">
                 <i class="fa-brands fa-line text-2xl"></i>
-                <span>點此加入官方 LINE@ (@129uiadu)</span>
+                <span>開啟 LINE@ 送出通關密語</span>
               </a>
-              <p class="text-xs sm:text-sm text-emerald-900 font-sans leading-relaxed bg-white/80 rounded-xl px-3.5 py-2.5 border border-emerald-200">
-                <i class="fa-solid fa-circle-info text-[#06c755] mr-1"></i>
-                <strong>加入後怎麼回來？</strong>按手機「返回」切換回瀏覽器就能接著看；若不小心關掉網頁，點 LINE 底部按鈕左格<strong>「回到占卜網頁」</strong>也會自動帶您回到這支卦！
+              <button type="button" onclick="copyPurePasskey()" class="py-3.5 px-4 rounded-2xl bg-neo-paper hover:bg-neo-amberSoft border border-neo-border hover:border-neo-amberMain text-neo-indigo font-serif font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 cursor-pointer">
+                <i class="fa-regular fa-copy text-neo-amberMain"></i>
+                <span>複製通關密語</span>
+              </button>
+            </div>
+
+            <!-- 低頻朱砂／陶紅防呆提醒（避免只加好友不開口變幽靈名單，且嚴禁更動密語字面） -->
+            <div class="p-3.5 sm:p-4 rounded-xl bg-neo-terracottaSoft/85 border border-neo-terracotta/25 border-l-4 border-l-neo-terracotta font-sans">
+              <p class="text-xs sm:text-sm text-neo-terracotta leading-relaxed font-bold">
+                <i class="fa-solid fa-circle-exclamation mr-1"></i>
+                開啟 LINE@ 後請記得按下「送出」（請勿修改「陳亮老師我想發問」字樣），老師後台才看得到您的訊息，也能為您解惑或發送新文章與課程通知。
               </p>
             </div>
 
-            <!-- 步驟 2 & 3：基本資料 + 免打字點擊通關句 -->
-            <form onsubmit="submitLineUnlock(event)" class="space-y-5 font-sans">
-              <div class="space-y-3">
-                <div class="font-serif font-bold text-base text-neo-indigo flex items-center gap-2">
-                  <span class="w-7 h-7 rounded-full bg-neo-indigo text-neo-amber text-sm flex items-center justify-center font-sans">2</span>
-                  <span>填寫您的聯絡資料（免設密碼，供後續講座與課程通知）</span>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <input type="text" id="unlock-name" required placeholder="您的姓名 *" class="w-full px-4 py-3 rounded-xl border border-neo-border bg-neo-paper text-base outline-none focus:border-neo-indigo focus:bg-white">
-                  <input type="tel" id="unlock-phone" required placeholder="手機號碼（如 0912345678）*" class="w-full px-4 py-3 rounded-xl border border-neo-border bg-neo-paper text-base outline-none focus:border-neo-indigo focus:bg-white">
-                  <input type="email" id="unlock-email" required placeholder="Email 電子信箱 *" class="w-full px-4 py-3 rounded-xl border border-neo-border bg-neo-paper text-base outline-none focus:border-neo-indigo focus:bg-white">
-                </div>
-              </div>
-
-              <div class="space-y-3">
-                <div class="font-serif font-bold text-base text-neo-indigo flex items-center gap-2">
-                  <span class="w-7 h-7 rounded-full bg-neo-indigo text-neo-amber text-sm flex items-center justify-center font-sans">3</span>
-                  <span>免打字！請點選 LINE@ 歡迎訊息裡看到的通關句：</span>
-                </div>
-                <div id="passkey-choice-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <!-- 由 JS 渲染四顆大按鈕，包含正確答案「陳亮老師我想發問」 -->
-                </div>
-              </div>
-
-              <button type="submit" id="btn-submit-unlock" class="w-full py-4 rounded-2xl bg-neo-indigo hover:bg-neo-indigoLight text-white font-serif font-bold text-lg tracking-wider shadow-md active:scale-95 transition cursor-pointer">
-                確認並立即展開進階解析 ➔
+            <!-- 輔助小鈕：複製本次卦象摘要（送出純淨密語後再貼第二則，避免干擾自動回覆） -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5 font-sans text-xs sm:text-sm">
+              <span class="text-neo-muted">想順便把剛才抽到的卦象貼給老師看？</span>
+              <button type="button" onclick="copyHexagramSummaryOnly()" class="px-3 py-1.5 rounded-lg bg-white hover:bg-neo-paper border border-neo-border text-neo-indigoLight font-bold transition cursor-pointer inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-clipboard-list text-neo-amberMain"></i>
+                <span>複製本次卦象摘要（第二則再貼）</span>
               </button>
-              <p class="text-xs text-neo-muted text-center">
-                ※ 系統採自動解鎖並由老師事後人工核對 LINE@ 名單；若尚未加入官方 LINE@，帳號可能於稽核時停用。
-              </p>
-            </form>
+            </div>
+
+            <!-- 折疊式即時解鎖表單（沿用既有 AUTH_WEBAPP_URL 後端驗證，不嚇跑剛進站的訪客） -->
+            <details id="guest-unlock-details" class="rounded-2xl bg-neo-paper border border-neo-border overflow-hidden group font-sans">
+              <summary class="px-5 py-3.5 cursor-pointer flex items-center justify-between hover:bg-neo-amberSoft/40 transition select-none">
+                <span class="font-serif font-bold text-sm sm:text-base text-neo-indigo flex items-center gap-2">
+                  <i class="fa-solid fa-key text-neo-amberMain"></i>
+                  <span>已在 LINE@ 送出通關密語？點此立即驗證展開本頁完整解答</span>
+                </span>
+                <i class="fa-solid fa-chevron-down text-neo-muted group-open:rotate-180 transition-transform"></i>
+              </summary>
+
+              <form onsubmit="submitLineUnlock(event)" class="p-5 pt-4 bg-white border-t border-neo-border space-y-5">
+                <div class="space-y-2.5">
+                  <div class="font-serif font-bold text-sm sm:text-base text-neo-indigo flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-neo-indigo text-neo-amber text-xs flex items-center justify-center font-sans">1</span>
+                    <span>留下您的對帳資料（免設密碼，方便老師核對 LINE@ 名單與發送通知）</span>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <input type="text" id="unlock-name" required placeholder="您的姓名或 LINE 稱呼 *" class="w-full px-4 py-3 rounded-xl border border-neo-border bg-neo-paper text-sm sm:text-base outline-none focus:border-neo-indigo focus:bg-white">
+                    <input type="tel" id="unlock-phone" required placeholder="手機號碼（如 0912345678）*" class="w-full px-4 py-3 rounded-xl border border-neo-border bg-neo-paper text-sm sm:text-base outline-none focus:border-neo-indigo focus:bg-white">
+                    <input type="email" id="unlock-email" required placeholder="Email 電子信箱 *" class="w-full px-4 py-3 rounded-xl border border-neo-border bg-neo-paper text-sm sm:text-base outline-none focus:border-neo-indigo focus:bg-white">
+                  </div>
+                </div>
+
+                <div class="space-y-2.5">
+                  <div class="font-serif font-bold text-sm sm:text-base text-neo-indigo flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-neo-indigo text-neo-amber text-xs flex items-center justify-center font-sans">2</span>
+                    <span>免打字！請點選官方 LINE@ 裡看到的通關句：</span>
+                  </div>
+                  <div id="passkey-choice-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- 由 JS 渲染四顆按鈕，正確答案「陳亮老師我想發問」 -->
+                  </div>
+                </div>
+
+                <button type="submit" id="btn-submit-unlock" class="w-full py-3.5 rounded-2xl bg-neo-indigo hover:bg-neo-indigoLight text-white font-serif font-bold text-base sm:text-lg tracking-wider shadow-sm active:scale-95 transition cursor-pointer">
+                  確認並立即展開完整解答 ➔
+                </button>
+                <p class="text-xs text-neo-muted text-center">
+                  ※ 送出後當場解鎖並記錄於對帳名冊；老師將人工核對 LINE@ 對話紀錄。
+                </p>
+              </form>
+            </details>
+
+            <!-- 舊會員／學員當場補登入口（免重頭起卦，登入後原地展開完整答案） -->
+            <div class="pt-3 border-t border-neo-border/80 text-center font-sans">
+              <button type="button" onclick="openAccountModal()" class="text-sm text-neo-indigoLight hover:text-neo-terracotta transition cursor-pointer">
+                已有會員／學員帳號？<span class="font-bold underline ml-1">點此登入看完整解答 ➔</span>
+              </button>
+            </div>
           </div>
 
-          <!-- B. 已解鎖時顯示：進階版解答內容（以及高階學員第三層） -->
+          <!-- B. 已登入／已解鎖顯示：完整進階解析（＋高階學員第三層） -->
           <div id="advanced-unlocked-card" class="hidden space-y-5 font-serif">
             <div class="bg-white rounded-3xl border-2 border-neo-indigo/30 p-6 sm:p-8 shadow-sm space-y-4 protected-text-zone">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-neo-border pb-3">
@@ -627,7 +724,7 @@
                   【進階解析：性格盲點與實戰見招拆招】
                 </span>
                 <span id="advanced-user-tag" class="text-xs font-sans bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full font-bold">
-                  LINE 進階已解鎖
+                  會員完整版已解鎖
                 </span>
               </div>
               <div id="advanced-answer-body" class="reading-scalable text-neo-indigo leading-relaxed space-y-3" style="font-size: 18px; line-height: 1.85;">
@@ -641,7 +738,7 @@
                 <span class="px-3.5 py-1 rounded-lg bg-neo-amber text-neo-indigo text-sm font-bold tracking-wider">
                   【高階學員專屬：判曰深解與老師心法】
                 </span>
-                <span class="text-xs font-sans text-neo-cinnabar font-bold">高階學員權限</span>
+                <span class="text-xs font-sans text-neo-terracotta font-bold">高階學員權限</span>
               </div>
               <div id="student-answer-body" class="reading-scalable text-neo-indigo leading-relaxed space-y-3" style="font-size: 18px; line-height: 1.85;"></div>
             </div>
@@ -653,8 +750,8 @@
                 <p class="text-sm text-neo-muted font-sans">單一問題看單卦，複雜局勢需要多卦串聯與完整脈絡推演。一對一付費決策諮詢，或想系統化學會解易的邏輯，歡迎與陳亮老師聯繫。</p>
               </div>
               <div class="flex flex-wrap justify-center gap-2.5 flex-shrink-0 font-sans">
-                <a href="https://line.me/R/ti/p/@129uiadu" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-xl bg-[#06c755] hover:bg-[#05b34c] text-white font-bold text-sm shadow-xs transition flex items-center gap-1.5">
-                  <i class="fa-brands fa-line text-lg"></i> 預約諮詢
+                <a href="https://line.me/R/oaMessage/@129uiadu/?%E9%99%B3%E4%BA%AE%E8%80%81%E5%B8%AB%E6%88%91%E6%83%B3%E7%99%BC%E5%95%8F" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-xl bg-[#06c755] hover:bg-[#05b34c] text-white font-bold text-sm shadow-xs transition flex items-center gap-1.5">
+                  <i class="fa-brands fa-line text-lg"></i> LINE 預約諮詢
                 </a>
                 <button type="button" onclick="switchMainTab('view-about')" class="px-5 py-3 rounded-xl bg-neo-indigo hover:bg-neo-indigoLight text-white font-bold text-sm shadow-xs transition cursor-pointer">
                   了解課程 ➔
@@ -921,7 +1018,7 @@
       <div id="account-login-view" class="space-y-4 pt-1">
         <div class="text-center space-y-1">
           <h3 class="text-lg font-bold text-neo-indigo">一般體驗免登入</h3>
-          <p class="text-xs sm:text-sm text-neo-muted font-sans">起卦看判曰與白話解析均免登入；如需觀看進階解析，請於結果頁點選 LINE@ 通關句解鎖。</p>
+          <p class="text-xs sm:text-sm text-neo-muted font-sans">點選領域看老師解卦心法與起卦均免登入；舊會員或高階學員可於下方登入，起卦後直接觀看完整解答。</p>
         </div>
         <div class="border-t border-neo-border pt-3 space-y-3 font-sans">
           <p class="text-xs font-bold text-neo-indigoLight text-center">原有網站會員／高階學員登入</p>
@@ -1028,6 +1125,86 @@
       romance: "感情與婚姻生活",
       personality: "個性與人情處理",
       health: "身體與健康"
+    };
+
+    // 四大領域「會員等級解卦心法」（免登入先行公開，讓訪客先看懂陳亮老師拆解局勢的邏輯）
+    const DOMAIN_MINDSETS = {
+      career: {
+        title: "事業與學業競爭：先看結構與時間差，再談進退",
+        subtitle: "多數人占問工作、合夥或投資，只想聽「會不會成功」；但實戰解易真正要看的，是這件事的底層結構撐不撐得住、籌碼在誰手上。",
+        points: [
+          {
+            head: "一、分辨「聲勢」與「底盤」",
+            body: "卦象熱鬧不代表一定賺錢（例如震為雷常是雷聲大雨點小，山火賁則容易重包裝卻忽略管銷成本）。判斷事業與合夥，先確認現金流、治理結構與真實門檻，才不會被表面熱度帶走。"
+          },
+          {
+            head: "二、把「自身所處的位置」帶進卦裡",
+            body: "同一支卦，空手想進場的人與手上有成本優勢的人，解讀完全不同。看卦之前先搞清楚自己是進攻方還是防守方、有沒有退路，才看得出該衝還是該守。"
+          },
+          {
+            head: "三、一卦看當下，多卦拆大局",
+            body: "單一選項（例如要不要接這份職缺、能不能合作）用一卦定方向；若牽涉多方角力或好幾個標的，就把每個對象分開取卦並排對照，優劣與風險立刻無所遁形。"
+          }
+        ],
+        focusNote: "起卦前請鎖定「單一具體標的或選項」，例如「我接下 A 公司這個職位發展如何？」或「與某甲合夥做這門生意的實質狀況？」，避免把兩三個問題混在同一支卦裡。"
+      },
+      romance: {
+        title: "感情與婚姻生活：看清互動結構，不靠一廂情願硬撐",
+        subtitle: "感情最容易當局者迷。解感情卦不是替你算「是不是正緣」，而是把雙方的真實性格、相處消耗與長期可行性攤在陽光下看清楚。",
+        points: [
+          {
+            head: "一、先看對方的真實狀態，而不是你想看到的樣子",
+            body: "很多人期待對方「以後會改」，但卦象反映的是當事人此刻的本性與行事慣性。把對方的優點與盲點一起看懂，才能評估這段關係你扛不扛得住。"
+          },
+          {
+            head: "二、區分「一時情緒摩擦」與「結構性不合」",
+            body: "有些困局只是溝通節奏不對、彼此缺安全感；有些卻是價值觀、財務或家族邊界出現破口（例如水火相剋之象）。看清問題屬於哪一層，才不會用錯力氣。"
+          },
+          {
+            head: "三、危機處理看底線，不隨便拉外人進場",
+            body: "遇到重大信任或財務危機時，盲目猜忌或急著找長輩親友介入，常會演變成越幫越忙的「損」象。先穩住情緒、核對事實與邊界，才是保護自己的第一步。"
+          }
+        ],
+        focusNote: "起卦前請明確設定「特定對象與時間範圍」，例如「我與這位對象未來半年的相處發展？」或「這段關係目前的真實狀況與我該注意什麼？」。"
+      },
+      personality: {
+        title: "個性與人情處理：對事講邏輯，對人看人性",
+        subtitle: "許多合作破局或家庭對立，問題往往不在道理誰對誰錯，而在沒看懂對方心裡的防線、面子與真實動機。",
+        points: [
+          {
+            head: "一、先讀懂對方的「性格盲點」與「在乎的事」",
+            body: "聰明強勢的人怕被管死、愛面子的人吃軟不吃硬、高齡長輩或缺乏安全感的人「欠哄不欠講道理」。看懂卦象呈現的性格原型，溝通成本會直接減半。"
+          },
+          {
+            head: "二、用人與交往，重點都在「邊界與分寸」",
+            body: "世上沒有完美無缺的夥伴。有人內部難管卻極會跑外部業務，有人適合當顧問卻不適合打官司——看清對方的長短處，在對的位置給適當授權與界線，就能少踩雷。"
+          },
+          {
+            head: "三、留意「空亡」與「表面和諧」背後的隱藏訊號",
+            body: "人情場上最怕有人出了事裝沒事、用客套話把問題蓋過去。解人情卦要看的是對方實際會怎麼做，而不是他嘴上說了什麼。"
+          }
+        ],
+        focusNote: "起卦前請在心裡鎖定「這一位特定的人」與「你們之間的具體關係」（例如主管、合夥人、客戶或家中長輩），默念想看懂對方的行事特質與應對分寸。"
+      },
+      health: {
+        title: "身體與健康：現代醫學為先，卦象用來檢視盲點與作息",
+        subtitle: "陳亮老師始終強調：看病找專業醫師、做客觀檢查永遠排在第一位；易經在健康領域的角色，是幫你檢視容易被忽略的身心耗損與溝通盲點。",
+        points: [
+          {
+            head: "一、任何實質不適，務必以現代醫學診斷為唯一依據",
+            body: "卦象不能取代抽血、影像檢查或醫師處方。若已經出現症狀或猶豫是否就醫，請優先安排正規醫療評估，絕不因卦象好壞延誤治療。"
+          },
+          {
+            head: "二、把卦象當成「生活壓力與耗損的提醒鏡」",
+            body: "許多慢性疲勞與反覆不適，根源往往來自長期硬撐、過度焦慮或作息失衡。透過卦象的進退節奏，回頭檢視自己是不是該放慢腳步、先把基本功養回來。"
+          },
+          {
+            head: "三、面對醫療決策與家屬溝通，把「安全」與「情緒」分開看",
+            body: "照護家人時，醫療團隊的客觀安全性是一回事，長輩或病患心裡的恐懼與抗拒是另一回事。理性評估醫療方案、感性安撫對方情緒，才能讓照護走得順。"
+          }
+        ],
+        focusNote: "起卦前請聚焦於具體的「調養方向、就醫溝通或近期身心狀態檢視」（例如「這段時間身體疲勞，生活作息上該優先調整什麼？」），並配合正規醫療建議。"
+      }
     };
 
     // 全域狀態
@@ -1195,10 +1372,12 @@
     }
 
     function showDivineStage(stageName, resetBoard = false) {
-      ["stage-pick", "stage-toss", "stage-result"].forEach(id => {
-        document.getElementById(id).classList.add("hidden");
+      ["stage-pick", "stage-mindset", "stage-toss", "stage-result"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("hidden");
       });
-      document.getElementById(`stage-${stageName}`).classList.remove("hidden");
+      const target = document.getElementById(`stage-${stageName}`);
+      if (target) target.classList.remove("hidden");
       if (stageName === "toss" && resetBoard) {
         resetTossBoard();
       }
@@ -1208,11 +1387,38 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function chooseDomainAndStart(domainKey) {
+    function renderDomainMindset(domainKey) {
+      const m = DOMAIN_MINDSETS[domainKey] || DOMAIN_MINDSETS.career;
+      const label = DOMAIN_LABELS[domainKey] || "事業與學業競爭";
+      document.getElementById("mindset-domain-badge").innerText = label;
+      document.getElementById("mindset-title").innerText = m.title;
+      document.getElementById("mindset-subtitle").innerText = m.subtitle;
+      document.getElementById("mindset-focus-note").innerText = m.focusNote;
+
+      const listEl = document.getElementById("mindset-points-list");
+      listEl.innerHTML = m.points.map(pt => `
+        <div class="p-4 sm:p-5 rounded-2xl bg-white border border-neo-border space-y-1.5 shadow-2xs">
+          <h3 class="font-serif font-bold text-base sm:text-lg text-neo-indigo">${escapeHtml(pt.head)}</h3>
+          <p class="text-sm sm:text-base text-neo-indigoLight leading-relaxed font-sans">${escapeHtml(pt.body)}</p>
+        </div>
+      `).join("");
+    }
+
+    function chooseDomainAndShowMindset(domainKey) {
       selectedDomainKey = domainKey;
-      document.getElementById("toss-domain-badge").innerText = DOMAIN_LABELS[domainKey] || "事業與學業競爭";
+      renderDomainMindset(domainKey);
+      showDivineStage("mindset");
+    }
+
+    function proceedFromMindsetToToss() {
+      document.getElementById("toss-domain-badge").innerText = DOMAIN_LABELS[selectedDomainKey] || "事業與學業競爭";
       resetTossBoard();
       showDivineStage("toss");
+    }
+
+    // 保留相容別名
+    function chooseDomainAndStart(domainKey) {
+      chooseDomainAndShowMindset(domainKey);
     }
 
     // ============================================================
@@ -1343,6 +1549,73 @@
       return { success: false };
     }
 
+    // 智慧截取前 2～3 行白話核心重點（依中文完整句號收尾，絕不硬生生切在半句）
+    function extractTeaserPreview(rawText) {
+      if (!rawText) return { preview: "", truncated: false };
+      const cleaned = String(rawText).replace(/
+/g, "
+").trim();
+      const lines = cleaned.split(/
++/).map(l => l.trim()).filter(Boolean);
+      if (lines.length === 0) return { preview: "", truncated: false };
+
+      let collected = [];
+      let charCount = 0;
+      const MIN_CHARS = 75;
+      const TARGET_CHARS = 125;
+      let truncated = false;
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        // 若是短小標題（例如【整體趨勢】），保留並繼續抓下一段內文
+        if (line.startsWith("【") && line.includes("】") && line.length <= 26 && charCount < MIN_CHARS) {
+          collected.push(line);
+          continue;
+        }
+        const sentences = line.match(/[^。！？；]+[。！？；]?/g) || [line];
+        let lineBuf = "";
+        for (let j = 0; j < sentences.length; j++) {
+          const s = sentences[j].trim();
+          if (!s) continue;
+          if (charCount >= MIN_CHARS && (charCount + s.length) > TARGET_CHARS) {
+            truncated = true;
+            break;
+          }
+          lineBuf += s;
+          charCount += s.length;
+          if (charCount >= TARGET_CHARS) {
+            if (j < sentences.length - 1 || i < lines.length - 1) {
+              truncated = true;
+            }
+            break;
+          }
+        }
+        if (lineBuf) collected.push(lineBuf);
+        if (truncated || charCount >= TARGET_CHARS) {
+          if (i < lines.length - 1) truncated = true;
+          break;
+        }
+      }
+
+      // 若原文偏短但仍需呈現預覽鉤子，確保不會空白
+      let previewText = collected.join("
+").trim();
+      if (!previewText) {
+        previewText = cleaned.slice(0, 110);
+        truncated = cleaned.length > 110;
+      }
+      // 若原文超長單句未含標點，於逗號或適當長度安全收尾
+      if (!truncated && cleaned.length > 150 && previewText.length > 150) {
+        const cutPos = previewText.indexOf("，", 85);
+        previewText = (cutPos > 0 && cutPos < 145) ? previewText.slice(0, cutPos + 1) : previewText.slice(0, 120);
+        truncated = true;
+      }
+      if (truncated && !previewText.endsWith("……")) {
+        previewText = previewText.replace(/[，、；：]+$/, "") + "……";
+      }
+      return { preview: previewText, truncated };
+    }
+
     async function openResultStage(upperCode, lowerCode, guaName, domainLabel, prefetchPromise, isResume = false) {
       const upTri = TRIGRAMS[upperCode];
       const lowTri = TRIGRAMS[lowerCode];
@@ -1359,9 +1632,11 @@
         guaci: localClassic.guaci,
         daxiang: localClassic.daxiang,
         visitorContent: "",
+        visitorLoaded: false,
+        visitorError: false,
         advancedContent: "",
         studentContent: "",
-        visitorRevealed: false
+        visitorRevealed: true
       };
 
       // 立即顯示卦名與判曰古文（0 毫秒）
@@ -1373,13 +1648,9 @@
       document.getElementById("result-panyue-text").innerText = localClassic.panyue || "易經本卦解析";
       document.getElementById("ref-guaci-text").innerText = localClassic.guaci || "--";
       document.getElementById("ref-daxiang-text").innerText = localClassic.daxiang || "--";
-
-      // 重設第二段與第三段為收合狀態，保留現場讀古文停頓感
-      document.getElementById("btn-reveal-visitor-wrap").classList.remove("hidden");
-      document.getElementById("visitor-answer-section").classList.add("hidden");
-      document.getElementById("advanced-section-wrapper").classList.add("hidden");
       document.getElementById("classic-ref-details").removeAttribute("open");
-      document.getElementById("visitor-answer-body").innerHTML = `<div class="py-5 text-center text-neo-muted"><i class="fa-solid fa-spinner fa-spin text-neo-amber text-xl mb-2 block"></i>正在載入白話實戰解析...</div>`;
+      const unlockDetails = document.getElementById("guest-unlock-details");
+      if (unlockDetails) unlockDetails.removeAttribute("open");
 
       lastDivinationSummary = {
         guaName: `${guaName} 卦`,
@@ -1388,7 +1659,7 @@
         intro: localClassic.panyue ? `【判曰】${localClassic.panyue}` : "",
         quote: localClassic.panyue || "",
         boxTitle: `【${domainLabel}・陳亮老師解析】`,
-        tierTag: "訪客版",
+        tierTag: hasAdvancedUnlock() ? "完整版" : "重點預覽",
         isRichText: true
       };
 
@@ -1402,12 +1673,16 @@
         domainKey: selectedDomainKey,
         domainLabel,
         guaName,
-        visitorRevealed: false
+        visitorRevealed: true
       });
+
+      // 先依目前登入狀態呈現畫面骨架（含載入中狀態）
+      renderResultByAuthState(false);
       showDivineStage("result");
 
       // 等待背景預抓結果並更新最新試算表內容
       const apiData = await prefetchPromise;
+      currentResultData.visitorLoaded = true;
       if (apiData && apiData.success) {
         if (apiData.panyue) {
           currentResultData.panyue = apiData.panyue;
@@ -1427,46 +1702,52 @@
           document.getElementById("ref-daxiang-text").innerText = apiData.daxiang;
         }
         currentResultData.visitorContent = apiData.visitorContent || "";
-        if (currentResultData.visitorContent) {
-          lastDivinationSummary.quote = currentResultData.visitorContent;
+      } else {
+        currentResultData.visitorError = true;
+      }
+
+      renderResultByAuthState(true);
+    }
+
+    // 依登入狀態切換結果頁：已登入顯示完整解答＋進階心法；未登入顯示 2～3 行白話重點＋淡出遮罩＋LINE@ 預帶密語卡
+    function renderResultByAuthState(shouldFetchAdvanced = true) {
+      if (!currentResultData) return;
+      const unlocked = hasAdvancedUnlock();
+      const badgeEl = document.getElementById("visitor-answer-badge");
+      const tierLabelEl = document.getElementById("visitor-tier-label");
+      const fadeEl = document.getElementById("visitor-teaser-fade");
+      const hintEl = document.getElementById("visitor-teaser-hint");
+      const lineCard = document.getElementById("line-unlock-card");
+      const advCard = document.getElementById("advanced-unlocked-card");
+
+      if (badgeEl) {
+        badgeEl.innerText = `【${currentResultData.domainLabel}・白話實戰解析】`;
+      }
+
+      if (unlocked) {
+        if (tierLabelEl) tierLabelEl.innerText = currentUser.isAdvanced ? "高階學員完整版" : "會員完整版";
+        if (fadeEl) fadeEl.classList.add("hidden");
+        if (hintEl) hintEl.classList.add("hidden");
+        if (lineCard) lineCard.classList.add("hidden");
+        if (advCard) advCard.classList.remove("hidden");
+        lastDivinationSummary.tierTag = currentUser.isAdvanced ? "高階完整版" : "會員完整版";
+        renderVisitorContentBody(false);
+        if (shouldFetchAdvanced) {
+          loadAdvancedAndStudentContent();
         }
-        if (currentResultData.visitorRevealed) {
-          renderVisitorContentBody();
-        }
-      } else if (currentResultData.visitorRevealed) {
-        document.getElementById("visitor-answer-body").innerHTML = `<p class="text-neo-cinnabar">雲端讀取逾時，請稍後再試或檢查網路連線。</p>`;
+      } else {
+        if (tierLabelEl) tierLabelEl.innerText = "核心重點預覽（2～3 行）";
+        if (lineCard) lineCard.classList.remove("hidden");
+        if (advCard) advCard.classList.add("hidden");
+        lastDivinationSummary.tierTag = "重點預覽";
+        renderVisitorContentBody(true);
       }
     }
 
+    // 保留相容函式（若從舊連結或 resume 呼叫，直接捲動至目標區塊）
     function revealVisitorAnswer(scrollTarget = "visitor-answer-section") {
       if (!currentResultData) return;
-      currentResultData.visitorRevealed = true;
-      saveLastOracleState({
-        upperCode: currentResultData.upperCode,
-        lowerCode: currentResultData.lowerCode,
-        lines: currentYaoLines.slice(),
-        domainKey: selectedDomainKey,
-        domainLabel: currentResultData.domainLabel,
-        guaName: currentResultData.guaName,
-        visitorRevealed: true
-      });
-      document.getElementById("btn-reveal-visitor-wrap").classList.add("hidden");
-      document.getElementById("visitor-answer-section").classList.remove("hidden");
-      document.getElementById("visitor-answer-badge").innerText = `【${currentResultData.domainLabel}・白話實戰解析】`;
-      renderVisitorContentBody();
-
-      // 同步顯露下方「進階解析」區塊（依解鎖狀態切換表單或內容）
-      const advWrap = document.getElementById("advanced-section-wrapper");
-      advWrap.classList.remove("hidden");
-      if (hasAdvancedUnlock()) {
-        document.getElementById("line-unlock-card").classList.add("hidden");
-        document.getElementById("advanced-unlocked-card").classList.remove("hidden");
-        loadAdvancedAndStudentContent();
-      } else {
-        document.getElementById("line-unlock-card").classList.remove("hidden");
-        document.getElementById("advanced-unlocked-card").classList.add("hidden");
-      }
-
+      renderResultByAuthState(true);
       setTimeout(() => {
         const el = document.getElementById(scrollTarget || "visitor-answer-section") || document.getElementById("visitor-answer-section");
         if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1476,7 +1757,8 @@
     function formatParagraphsHtml(text) {
       if (!text) return "<p class='text-neo-muted'>暫無對應解析內容。</p>";
       return escapeHtml(text.trim())
-        .split(/\n+/)
+        .split(/
++/)
         .map(line => line.trim())
         .filter(Boolean)
         .map(line => {
@@ -1488,12 +1770,59 @@
         .join("");
     }
 
-    function renderVisitorContentBody() {
+    function renderVisitorContentBody(isGuestPreview = !hasAdvancedUnlock()) {
       const box = document.getElementById("visitor-answer-body");
-      if (currentResultData && currentResultData.visitorContent) {
-        box.innerHTML = formatParagraphsHtml(currentResultData.visitorContent);
-        applyReadingFontSize();
+      const fadeEl = document.getElementById("visitor-teaser-fade");
+      const hintEl = document.getElementById("visitor-teaser-hint");
+      if (!box || !currentResultData) return;
+
+      if (!currentResultData.visitorLoaded) {
+        box.innerHTML = `<div class="py-5 text-center text-neo-muted"><i class="fa-solid fa-spinner fa-spin text-neo-amber text-xl mb-2 block"></i>正在載入白話實戰解析...</div>`;
+        if (fadeEl) fadeEl.classList.add("hidden");
+        if (hintEl) hintEl.classList.add("hidden");
+        return;
       }
+
+      if (currentResultData.visitorError || !currentResultData.visitorContent) {
+        box.innerHTML = `<p class="text-neo-terracotta">雲端讀取逾時，請稍後再試或直接點下方開啟 LINE@ 聯繫老師。</p>`;
+        if (fadeEl) fadeEl.classList.add("hidden");
+        if (hintEl) hintEl.classList.add("hidden");
+        return;
+      }
+
+      if (isGuestPreview) {
+        const { preview } = extractTeaserPreview(currentResultData.visitorContent);
+        box.innerHTML = formatParagraphsHtml(preview);
+        if (fadeEl) fadeEl.classList.remove("hidden");
+        if (hintEl) hintEl.classList.remove("hidden");
+        lastDivinationSummary.quote = preview;
+      } else {
+        box.innerHTML = formatParagraphsHtml(currentResultData.visitorContent);
+        if (fadeEl) fadeEl.classList.add("hidden");
+        if (hintEl) hintEl.classList.add("hidden");
+        lastDivinationSummary.quote = currentResultData.visitorContent;
+      }
+      applyReadingFontSize();
+    }
+
+    // 複製純淨通關密語（絕不拼接卦名或日期，確保 LINE@ 關鍵字完全比對自動回覆正常觸發）
+    function copyPurePasskey() {
+      copyTextWithFallback(
+        LINE_PASSKEY_ANSWER,
+        `已複製通關密語「${LINE_PASSKEY_ANSWER}」！請直接貼到 LINE@ 送出。`
+      );
+    }
+
+    // 另行複製本次卦象摘要，引導訪客在送出純淨通關密語後貼出第二則訊息
+    function copyHexagramSummaryOnly() {
+      const gua = currentResultData ? `${currentResultData.guaName} 卦` : (lastDivinationSummary.guaName || "本卦");
+      const dom = currentResultData ? currentResultData.domainLabel : (lastDivinationSummary.domain || "決策");
+      const nat = currentResultData ? currentResultData.nature : (lastDivinationSummary.nature || "");
+      const summaryMsg = `陳亮老師您好，我剛才在網站占問【${dom}】，抽到【${gua}】（${nat}），想再向老師請教！`;
+      copyTextWithFallback(
+        summaryMsg,
+        "已複製本次卦象摘要！請先送出通關密語，再把這段貼成第二則訊息給老師。"
+      );
     }
 
     function adjustReadingFont(delta) {
@@ -1601,10 +1930,10 @@
           localStorage.setItem("iching_auth_user", JSON.stringify(currentUser));
           clearUnlockDraft();
           updateHeaderStatusUI();
-          document.getElementById("line-unlock-card").classList.add("hidden");
-          document.getElementById("advanced-unlocked-card").classList.remove("hidden");
-          showToast(`驗證成功！已為 ${currentUser.name} 解鎖進階解析`);
-          loadAdvancedAndStudentContent();
+          showToast(`驗證成功！已為 ${currentUser.name} 展開完整解答與進階解析`);
+          if (currentResultData) {
+            renderResultByAuthState(true);
+          }
         } else {
           showToast((data && data.message) || "驗證未通過，請確認資料或洽官方 LINE@ (@129uiadu)");
         }
@@ -1612,7 +1941,7 @@
         showToast("連線逾時，請稍後再點一次確認！");
       } finally {
         btn.disabled = false;
-        btn.innerText = "確認並立即展開進階解析 ➔";
+        btn.innerText = "確認並立即展開完整解答 ➔";
       }
     }
 
@@ -2201,11 +2530,10 @@
         banner.classList.add("hidden");
         return;
       }
-      document.getElementById("resume-gua-name").innerText = `${st.guaName} 卦`;
-      document.getElementById("resume-domain-label").innerText = `（${st.domainLabel || "人生決策"}）`;
-      document.getElementById("resume-hint-text").innerText = hasAdvancedUnlock()
-        ? "點右邊按鈕即可直接回到這支卦與已解鎖的進階解析。"
-        : "點右邊按鈕即可直接回到這支卦，繼續看白話解析或點選通關句。";
+      const guaEl = document.getElementById("resume-gua-name");
+      const domEl = document.getElementById("resume-domain-label");
+      if (guaEl) guaEl.innerText = `${st.guaName} 卦`;
+      if (domEl) domEl.innerText = `（${st.domainLabel || "人生決策"}）`;
       banner.classList.remove("hidden");
     }
 
@@ -2371,10 +2699,8 @@
           updateHeaderStatusUI();
           closeAccountModal();
           showToast(`歡迎 ${currentUser.name}（${currentUser.role}）！`);
-          if (currentResultData && currentResultData.visitorRevealed) {
-            document.getElementById("line-unlock-card").classList.add("hidden");
-            document.getElementById("advanced-unlocked-card").classList.remove("hidden");
-            loadAdvancedAndStudentContent();
+          if (currentResultData) {
+            renderResultByAuthState(true);
           }
         } else {
           showToast((data && data.message) || "帳號或通行碼不正確");
@@ -2389,6 +2715,9 @@
       localStorage.removeItem("iching_auth_user");
       updateHeaderStatusUI();
       closeAccountModal();
+      if (currentResultData) {
+        renderResultByAuthState(false);
+      }
       if (!silent) showToast("已登出並恢復免登入體驗模式");
     }
 
