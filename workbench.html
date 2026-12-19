@@ -135,6 +135,7 @@
     <button class="tab-btn" onclick="switchTab('tab-messages')">💬 7. 留言審核 <span id="msgPendingBadge" class="pending-dot hidden">0</span></button>
     <button class="tab-btn" onclick="switchTab('tab-courses')">🎓 8. 課程大綱</button>
     <button class="tab-btn" onclick="switchTab('tab-members')">👥 9. 會員審批與管理 <span id="memberPendingBadge" class="pending-dot hidden">0</span></button>
+    <button class="tab-btn" onclick="switchTab('tab-groupcases')">🗂️ 10. 群組實戰案例</button>
   </nav>
 
   <main>
@@ -552,6 +553,113 @@
       </div>
     </section>
 
+    <!-- 【全新】頁籤 10: 群組實戰案例管理（直連「群組實戰案例」分頁） -->
+    <section id="tab-groupcases" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>🗂️ 教學 LINE 群組實戰案例管理（基礎班／進階班）</span>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button class="btn btn-secondary" onclick="resetGroupCaseToNew()">＋ 新增案例</button>
+            <button class="btn btn-secondary" onclick="loadGroupCasesList()">🔄 從雲端重新整理</button>
+            <button class="btn btn-primary" onclick="saveCurrentGroupCase()">💾 同步更新至試算表</button>
+            <button class="btn btn-fb" onclick="sendGroupCaseToBroadcast()">📣 送至 FB/IG 行銷助手</button>
+            <button class="btn btn-danger" onclick="deleteCurrentGroupCase()" id="btnDeleteGroupCase" style="display: none;">刪除案例</button>
+          </div>
+        </div>
+
+        <div style="background:#fdf6e7; border:1px solid #d99b26; border-radius:8px; padding:0.75rem 1rem; margin-bottom:1rem; font-size:0.86rem; color:#16324f; line-height:1.6;">
+          <strong>📌 排版說明：</strong>「對話原文」請直接照原本問答換行撰寫，每段開頭寫 <strong>學員問：</strong>、<strong>陳老師答：</strong>、<strong>學員追問：</strong>、<strong>學員回饋：</strong> 等字樣，網站前台就會原字原樣呈現並自動分色排版，不會更動您的任何一句話。
+        </div>
+
+        <div class="control-row" style="background: var(--primary-light); padding: 0.85rem 1rem; border-radius: var(--radius); border: 1px solid var(--border);">
+          <div style="flex: 0.8; min-width: 130px;">
+            <label>篩選班別：</label>
+            <select id="gcFilterClass" onchange="renderGroupCasesSelect()">
+              <option value="all">全部班別</option>
+              <option value="基礎班">基礎班</option>
+              <option value="進階班">進階班</option>
+            </select>
+          </div>
+          <div style="flex: 0.8; min-width: 130px;">
+            <label>公開狀態：</label>
+            <select id="gcFilterPublic" onchange="renderGroupCasesSelect()">
+              <option value="all">全部狀態</option>
+              <option value="Y">只看公開（Y）</option>
+              <option value="N">只看隱藏（N）</option>
+            </select>
+          </div>
+          <div style="flex: 2.2; min-width: 280px;">
+            <label style="color: var(--primary-dark); font-weight: bold;">📚 選擇欲編輯之群組實戰案例：</label>
+            <select id="groupCaseSelect" onchange="onGroupCaseSelectChange()">
+              <option value="new">＋ 新增群組實戰案例...</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="split-container" style="margin-top: 1.2rem;">
+          <div style="display: flex; flex-direction: column; gap: 0.9rem;">
+            <input type="hidden" id="gcOrigId" value="">
+            <div class="control-row" style="margin-bottom: 0;">
+              <div style="flex: 0.8; min-width: 90px;"><label>編號：</label><input type="text" id="gcId" placeholder="如 39" oninput="updateGroupCasePreview()"></div>
+              <div style="flex: 1; min-width: 110px;">
+                <label>班別：</label>
+                <select id="gcClassType" onchange="updateGroupCasePreview()">
+                  <option value="基礎班">基礎班</option>
+                  <option value="進階班">進階班</option>
+                </select>
+              </div>
+              <div style="flex: 1.2; min-width: 130px;">
+                <label>分類（可自訂）：</label>
+                <input type="text" id="gcCategory" list="gcCategoryOptions" placeholder="如 投資財經" oninput="updateGroupCasePreview()">
+                <datalist id="gcCategoryOptions">
+                  <option value="投資財經">
+                  <option value="職場創業">
+                  <option value="感情婚姻">
+                  <option value="健康醫療">
+                  <option value="生活與官司">
+                </datalist>
+              </div>
+              <div style="flex: 0.9; min-width: 110px;">
+                <label>前台公開：</label>
+                <select id="gcIsPublic" onchange="updateGroupCasePreview()">
+                  <option value="Y">公開（Y）</option>
+                  <option value="N">隱藏（N）</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label>案例標題：</label>
+              <input type="text" id="gcTitle" placeholder="例如：時事練習：黃仁勳會順利回鍋輝達（NV）嗎" oninput="updateGroupCasePreview()">
+            </div>
+
+            <div>
+              <label>卦名（多卦請用頓號「、」隔開）：</label>
+              <input type="text" id="gcHexagrams" placeholder="例如：震為雷、地火明夷、澤山咸" oninput="updateGroupCasePreview()">
+            </div>
+
+            <div class="text-box">
+              <label>對話原文（原字呈現，換行區分發言）：</label>
+              <textarea id="gcDialogue" style="min-height: 300px;" placeholder="學員問：……&#10;陳老師答：……&#10;學員追問：……&#10;陳老師答：……" oninput="updateGroupCasePreview()"></textarea>
+            </div>
+          </div>
+
+          <div>
+            <label style="display: block; margin-bottom: 0.6rem;">📱 前台對話排版即時預覽：</label>
+            <div style="background: #f5f2eb; border: 2px solid var(--border); border-radius: 14px; padding: 1rem; max-height: 620px; overflow-y: auto;">
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem; margin-bottom: 0.6rem;">
+                <span id="gcPrevMeta" class="badge-pill badge-role-member">案例 -- · 基礎班 · 分類</span>
+                <span id="gcPrevStatus" class="badge-pill badge-status-ok">公開中</span>
+              </div>
+              <h4 id="gcPrevTitle" style="font-family: var(--font-serif); font-size: 1.05rem; color: #16324f; margin-bottom: 0.5rem;">案例標題預覽</h4>
+              <div id="gcPrevHex" style="display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.85rem;"></div>
+              <div id="gcPrevBody" style="display: flex; flex-direction: column; gap: 0.6rem;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- 編輯現有會員／升降級彈窗 -->
@@ -704,6 +812,7 @@
     let cachedColumns = [];
     let cachedMessages = [];
     let cachedCourses = [];
+    let cachedGroupCases = [];
     let cachedPendingApplicants = [];
     let cachedMembers = [];
 
@@ -773,6 +882,7 @@
           loadColumnsList();
           loadMessagesList();
           loadCoursesList();
+          loadGroupCasesList();
           loadMembersData();
           if (!isAuto) showToast("解鎖成功，歡迎陳老師！");
         } else {
@@ -807,6 +917,7 @@
       const clickedBtn = Array.from(document.querySelectorAll(".tab-btn")).find(b => b.getAttribute("onclick").includes(tabId));
       if (clickedBtn) clickedBtn.classList.add("active");
       if (tabId === "tab-members") loadMembersData();
+      if (tabId === "tab-groupcases" && cachedGroupCases.length === 0) loadGroupCasesList();
     }
 
     let toastTimer = null;
@@ -1691,6 +1802,221 @@
       } catch (err) {
         showToast("連線逾時，請稍後再試");
       }
+    }
+
+    // ==================== 10. 群組實戰案例管理 ====================
+    function loadGroupCasesList(keepSelectId = "") {
+      fetch(`${document.getElementById("gasEndpoint").value}?action=getAllGroupCases&_t=${Date.now()}`)
+        .then(r => r.json())
+        .then(data => {
+          if (data && data.success && Array.isArray(data.cases)) {
+            cachedGroupCases = data.cases;
+            renderGroupCasesSelect(keepSelectId);
+          } else {
+            showToast((data && data.message) || "讀取群組實戰案例失敗，請確認已部署新版 Apps Script！");
+          }
+        })
+        .catch(() => showToast("讀取群組實戰案例逾時"));
+    }
+
+    function getNextGroupCaseId() {
+      let maxNum = 0;
+      cachedGroupCases.forEach(c => {
+        const n = parseInt(String(c.id || "").replace(/\D/g, ""), 10);
+        if (!isNaN(n) && n > maxNum) maxNum = n;
+      });
+      return String(maxNum + 1).padStart(2, "0");
+    }
+
+    function renderGroupCasesSelect(keepSelectId = "") {
+      const sel = document.getElementById("groupCaseSelect");
+      if (!sel) return;
+      const clsFilter = document.getElementById("gcFilterClass").value;
+      const pubFilter = document.getElementById("gcFilterPublic").value;
+      const prevVal = keepSelectId || sel.value;
+
+      sel.innerHTML = '<option value="new">＋ 新增群組實戰案例...</option>';
+      cachedGroupCases.forEach(c => {
+        if (clsFilter !== "all" && c.classType !== clsFilter) return;
+        const pubCode = c.isPublic ? "Y" : "N";
+        if (pubFilter !== "all" && pubCode !== pubFilter) return;
+        const o = document.createElement("option");
+        o.value = c.id;
+        o.innerText = `[${c.id}][${c.classType}][${c.isPublic ? "公開" : "隱藏"}] ${c.title}`;
+        sel.appendChild(o);
+      });
+
+      if (prevVal && prevVal !== "new" && Array.from(sel.options).some(o => o.value === prevVal)) {
+        sel.value = prevVal;
+        onGroupCaseSelectChange();
+      } else {
+        sel.value = "new";
+        resetGroupCaseFormToNew();
+      }
+    }
+
+    function onGroupCaseSelectChange() {
+      const selVal = document.getElementById("groupCaseSelect").value;
+      if (selVal === "new") {
+        resetGroupCaseFormToNew();
+        return;
+      }
+      const c = cachedGroupCases.find(x => String(x.id) === String(selVal));
+      if (!c) return;
+      document.getElementById("gcOrigId").value = c.id;
+      document.getElementById("gcId").value = c.id;
+      document.getElementById("gcClassType").value = c.classType || "基礎班";
+      document.getElementById("gcCategory").value = c.category || "職場創業";
+      document.getElementById("gcIsPublic").value = c.isPublic ? "Y" : "N";
+      document.getElementById("gcTitle").value = c.title || "";
+      document.getElementById("gcHexagrams").value = c.hexagrams || "";
+      document.getElementById("gcDialogue").value = c.dialogue || "";
+      document.getElementById("btnDeleteGroupCase").style.display = "inline-flex";
+      updateGroupCasePreview();
+    }
+
+    function resetGroupCaseFormToNew() {
+      document.getElementById("gcOrigId").value = "";
+      document.getElementById("gcId").value = getNextGroupCaseId();
+      document.getElementById("gcClassType").value = "基礎班";
+      document.getElementById("gcCategory").value = "職場創業";
+      document.getElementById("gcIsPublic").value = "Y";
+      document.getElementById("gcTitle").value = "";
+      document.getElementById("gcHexagrams").value = "";
+      document.getElementById("gcDialogue").value = "";
+      document.getElementById("btnDeleteGroupCase").style.display = "none";
+      updateGroupCasePreview();
+    }
+
+    function resetGroupCaseToNew() {
+      document.getElementById("groupCaseSelect").value = "new";
+      resetGroupCaseFormToNew();
+    }
+
+    function updateGroupCasePreview() {
+      const id = document.getElementById("gcId").value.trim() || "--";
+      const cls = document.getElementById("gcClassType").value || "基礎班";
+      const cat = document.getElementById("gcCategory").value.trim() || "未分類";
+      const pub = document.getElementById("gcIsPublic").value === "Y";
+      const title = document.getElementById("gcTitle").value.trim() || "案例標題預覽";
+      const hexStr = document.getElementById("gcHexagrams").value.trim();
+      const raw = document.getElementById("gcDialogue").value || "";
+
+      document.getElementById("gcPrevMeta").innerText = `案例 ${id} · ${cls} · ${cat}`;
+      const stEl = document.getElementById("gcPrevStatus");
+      stEl.innerText = pub ? "公開中（Y）" : "隱藏中（N）";
+      stEl.className = "badge-pill " + (pub ? "badge-status-ok" : "badge-status-exp");
+      document.getElementById("gcPrevTitle").innerText = title;
+
+      const hexList = hexStr ? hexStr.split(/[、,，/／\s]+/).map(s => s.trim()).filter(Boolean) : [];
+      document.getElementById("gcPrevHex").innerHTML = hexList
+        .map(h => `<span style="background:#16324f;color:#d99b26;padding:2px 8px;border-radius:6px;font-size:0.78rem;font-weight:700;font-family:var(--font-serif);">${escapeHtml(h)}</span>`)
+        .join("");
+
+      const lines = raw.replace(/\r\n/g, "\n").split("\n").map(l => l.trim()).filter(Boolean);
+      const speakerRe = /^(陳亮老師|陳老師(?:答|補充)?|老師(?:答|補充)?|學員(?:問|追問|補充|回覆|回饋|分享|改問|再問|再改問|續問|續占|查完回覆)?|其他學員(?:追問|問|補充)?)(（[^）]+）)?[：:](.*)$/;
+      const blocks = [];
+      lines.forEach(line => {
+        const m = line.match(speakerRe);
+        if (m) {
+          const sp = (m[1] || "") + (m[2] || "");
+          const isTeacher = sp.indexOf("老師") >= 0;
+          const rest = (m[3] || "").trim();
+          blocks.push({ speaker: sp, isTeacher, lines: rest ? [rest] : [] });
+        } else if (blocks.length > 0) {
+          blocks[blocks.length - 1].lines.push(line);
+        } else {
+          blocks.push({ speaker: "", isTeacher: false, lines: [line] });
+        }
+      });
+
+      const bodyEl = document.getElementById("gcPrevBody");
+      if (blocks.length === 0) {
+        bodyEl.innerHTML = `<div style="color:var(--text-muted);font-size:0.85rem;">在左側輸入對話原文，這裡會即時顯示排版效果……</div>`;
+        return;
+      }
+      bodyEl.innerHTML = blocks.map(b => {
+        const bg = b.isTeacher ? "#fdf6e7" : "#ffffff";
+        const bd = b.isTeacher ? "#d99b26" : "#dfd7cc";
+        const spColor = b.isTeacher ? "#8b261e" : "#244b73";
+        const textHtml = b.lines.map(l => `<div style="margin-top:0.2rem;line-height:1.65;">${escapeHtml(l)}</div>`).join("");
+        return `
+          <div style="background:${bg};border:1px solid ${bd};border-radius:10px;padding:0.75rem 0.9rem;font-size:0.88rem;color:#16324f;">
+            ${b.speaker ? `<div style="font-weight:700;color:${spColor};font-family:var(--font-serif);font-size:0.84rem;">${escapeHtml(b.speaker)}</div>` : ""}
+            ${textHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function saveCurrentGroupCase() {
+      const id = document.getElementById("gcId").value.trim();
+      const title = document.getElementById("gcTitle").value.trim();
+      const dialogue = document.getElementById("gcDialogue").value.trim();
+      if (!id || !title || !dialogue) {
+        alert("請填寫「編號」、「案例標題」與「對話原文」！");
+        return;
+      }
+      showToast("正在寫入試算表...");
+      fetch(document.getElementById("gasEndpoint").value, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          action: "saveGroupCase",
+          origId: document.getElementById("gcOrigId").value.trim(),
+          id,
+          classType: document.getElementById("gcClassType").value,
+          category: document.getElementById("gcCategory").value.trim() || "其他",
+          title,
+          hexagrams: document.getElementById("gcHexagrams").value.trim(),
+          dialogue,
+          isPublic: document.getElementById("gcIsPublic").value
+        })
+      })
+        .then(r => r.json())
+        .then(data => {
+          if (data && data.success) {
+            showToast(`案例 ${data.id || id} 已同步寫入試算表！`);
+            loadGroupCasesList(data.id || id);
+          } else {
+            showToast((data && data.message) || "寫入失敗，請確認已部署新版 Apps Script！");
+          }
+        })
+        .catch(() => showToast("寫入逾時，請稍後重試"));
+    }
+
+    function deleteCurrentGroupCase() {
+      const id = document.getElementById("gcOrigId").value.trim() || document.getElementById("gcId").value.trim();
+      if (!id || !confirm(`確定要刪除案例「${id}」嗎？（若只是不想公開，建議把前台公開改成 N 隱藏即可）`)) return;
+      fetch(document.getElementById("gasEndpoint").value, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ action: "deleteGroupCase", id })
+      })
+        .then(r => r.json())
+        .then(data => {
+          if (data && data.success) {
+            showToast("已刪除該筆案例");
+            resetGroupCaseToNew();
+            loadGroupCasesList();
+          } else {
+            showToast((data && data.message) || "刪除失敗");
+          }
+        })
+        .catch(() => showToast("刪除逾時"));
+    }
+
+    function sendGroupCaseToBroadcast() {
+      const id = document.getElementById("gcId").value.trim();
+      const title = document.getElementById("gcTitle").value.trim();
+      const dialogue = document.getElementById("gcDialogue").value.trim();
+      if (!title) { alert("請先選擇或輸入案例標題"); return; }
+      document.getElementById("fbTitle").value = title;
+      document.getElementById("fbContent").value = `分享一則教學群組的真實解卦問答：\n\n${dialogue}`;
+      document.getElementById("fbUrl").value = `https://ryoblueskimo-png.github.io/iching-web/?case=${encodeURIComponent(id)}`;
+      updateSocialPreview();
+      switchTab("tab-broadcast");
+      showToast("已將群組案例帶入 FB/IG 行銷助手！");
     }
   </script>
 </body>
