@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>陳亮老師｜雲端文本檢核與保格式修改工作台</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F8F5EE',
+            paperCard: '#FFFDF9',
+            paperBorder: '#E5DEC9',
+            ink: '#1B3B48',
+            inkLight: '#2B5364',
+            gold: '#B8860B',
+            goldLight: '#F3EAD3',
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', '"PingFang TC"', '"Microsoft JhengHei"', 'sans-serif'],
+            serif: ['"Noto Serif TC"', '"Songti TC"', '"PMingLiU"', 'serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background-color: #F8F5EE; color: #1B3B48; font-size: 15px; line-height: 1.75; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #F1ECE0; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: #C8BEA6; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #9E937B; }
+    .mark-cn { background-color: #DC2626; color: #FFF; padding: 1px 5px; border-radius: 4px; font-weight: 600; cursor: pointer; }
+    .mark-net { background-color: #EA580C; color: #FFF; padding: 1px 5px; border-radius: 4px; font-weight: 600; cursor: pointer; }
+    .mark-ai { background-color: #7C3AED; color: #FFF; padding: 1px 5px; border-radius: 4px; font-weight: 600; cursor: pointer; }
+    .mark-cn:hover, .mark-net:hover, .mark-ai:hover { opacity: 0.88; text-decoration: underline; }
+    .para-flash { animation: flashBorder 1.4s ease; }
+    @keyframes flashBorder {
+      0% { box-shadow: 0 0 0 3px #B8860B; background-color: #FEF3C7; }
+      100% { box-shadow: none; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- 頂部導覽列 -->
+  <header class="bg-ink text-paper shadow-md sticky top-0 z-30 border-b-2 border-gold">
+    <div class="max-w-[1520px] mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gold/20 border border-gold flex items-center justify-center text-2xl text-amber-300 shrink-0 select-none">☯</div>
+        <div>
+          <h1 class="font-serif text-lg sm:text-xl font-bold tracking-wide text-amber-50">
+            雲端文本檢核與保格式修改工作台
+          </h1>
+          <p class="text-xs text-slate-300">
+            多資料夾讀取・三色標記（中國用語／網路腔／AI渲染詞）・不跑格式存回 Google 文件
+          </p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnToggleSetup" type="button" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-inkLight hover:bg-slate-600 text-amber-100 border border-slate-500/50 transition cursor-pointer">
+          ⚙️ 雲端連線設定
+        </button>
+        <button id="btnOfflinePaste" type="button" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-inkLight hover:bg-slate-600 text-white border border-slate-500/50 transition cursor-pointer">
+          📋 離線貼上檢核
+        </button>
+        <span id="connBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-600 text-slate-200">尚未連線</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 雲端連線與資料夾讀取區 -->
+  <section class="max-w-[1520px] w-full mx-auto px-4 sm:px-6 pt-4">
+    <!-- 可折疊 API 設定條 -->
+    <div id="setupPanel" class="bg-paperCard rounded-2xl border border-gold/60 shadow-sm p-4 mb-3">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+        <div class="md:col-span-6">
+          <label class="block text-xs font-bold text-ink mb-1">Google Apps Script 網頁應用程式網址（/exec）</label>
+          <input id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-lg border border-paperBorder bg-white text-sm focus:outline-none focus:border-gold">
+        </div>
+        <div class="md:col-span-3">
+          <label class="block text-xs font-bold text-ink mb-1">管理金鑰（預設 CHENLIANG2026）</label>
+          <input id="apiKeyInput" type="password" value="CHENLIANG2026" class="w-full px-3 py-2 rounded-lg border border-paperBorder bg-white text-sm focus:outline-none focus:border-gold">
+        </div>
+        <div class="md:col-span-3 flex gap-2">
+          <button id="btnSaveApi" type="button" class="flex-1 px-3 py-2 rounded-lg bg-ink hover:bg-inkLight text-white text-sm font-semibold transition cursor-pointer">
+            儲存並測試連線
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 多用途資料夾與文件選擇列 -->
+    <div class="bg-paperCard rounded-2xl border border-paperBorder shadow-sm p-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
+        <div class="lg:col-span-5">
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-bold text-ink">📂 讀取 Google 雲端資料夾（貼上資料夾網址或 ID）</label>
+            <select id="folderBookmarks" class="text-xs px-2 py-0.5 rounded border border-paperBorder bg-paper text-ink cursor-pointer">
+              <option value="">常用資料夾書籤...</option>
+            </select>
+          </div>
+          <div class="flex gap-2">
+            <input id="folderInput" type="text" placeholder="貼上 https://drive.google.com/drive/folders/..." class="flex-1 px-3 py-2 rounded-lg border border-paperBorder bg-white text-sm focus:outline-none focus:border-gold">
+            <button id="btnLoadFolder" type="button" class="px-4 py-2 rounded-lg bg-gold hover:bg-amber-600 text-white text-sm font-semibold shrink-0 transition cursor-pointer">
+              讀取資料夾
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <label class="block text-xs font-bold text-ink mb-1">📄 選擇要檢核與修改的 Google 文件（<span id="folderNameLabel" class="text-gold">尚未載入</span>）</label>
+          <select id="docSelect" class="w-full px-3 py-2 rounded-lg border border-paperBorder bg-white text-sm focus:outline-none focus:border-gold">
+            <option value="">請先讀取資料夾...</option>
+          </select>
+        </div>
+
+        <div class="lg:col-span-2 flex gap-2">
+          <button id="btnLoadDoc" type="button" class="w-full px-3 py-2 rounded-lg bg-ink hover:bg-inkLight text-white text-sm font-semibold transition cursor-pointer">
+            載入文件
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 主工作區：左欄逐段檢修（7 欄）＋ 右欄存檔與儀表板（5 欄） -->
+  <main class="flex-1 max-w-[1520px] w-full mx-auto px-4 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+    <!-- 左欄：三色檢核與逐段修改區 -->
+    <section class="lg:col-span-7 flex flex-col bg-paperCard rounded-2xl border border-paperBorder shadow-sm overflow-hidden min-h-[560px] lg:h-[calc(100vh-230px)]">
+      <div class="px-4 py-2.5 bg-[#F3EFE4] border-b border-paperBorder flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-sm font-bold text-ink" id="currentDocTitle">尚未載入文件</span>
+          <a id="currentDocLink" href="#" target="_blank" class="hidden text-xs text-gold underline font-semibold">開啟原檔 ↗</a>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <span class="px-2 py-0.5 rounded bg-red-600 text-white font-semibold">紅：中國用語</span>
+          <span class="px-2 py-0.5 rounded bg-orange-600 text-white font-semibold">橘：網路腔</span>
+          <span class="px-2 py-0.5 rounded bg-violet-600 text-white font-semibold">紫：AI渲染詞</span>
+        </div>
+      </div>
+
+      <!-- 逐段卡片區 -->
+      <div id="paragraphsContainer" class="flex-1 overflow-y-auto p-4 space-y-3 bg-paper/40">
+        <div class="text-center text-slate-400 py-16 text-sm">
+          請由上方「讀取資料夾」並選擇一份 Google 文件，或點右上角「離線貼上檢核」立即試用。
+        </div>
+      </div>
+    </section>
+
+    <!-- 右欄：存檔控制、三色命中清單、可折疊字數看板與詞庫管理 -->
+    <aside class="lg:col-span-5 flex flex-col gap-4 lg:h-[calc(100vh-230px)] lg:overflow-y-auto pr-0.5">
+
+      <!-- 卡片 1：存檔與更改名稱（保格式回寫） -->
+      <div class="bg-paperCard rounded-2xl border-2 border-gold/60 shadow-sm p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-serif text-base font-bold text-ink flex items-center gap-2">
+            <span class="w-1.5 h-5 rounded-full bg-gold inline-block"></span>
+            存回 Google 文件（保格式不跑版）
+          </h2>
+          <span id="modifiedCountBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-600">已修改 0 段</span>
+        </div>
+
+        <div class="space-y-2.5">
+          <div>
+            <label class="block text-xs font-bold text-ink mb-1">存檔名稱（可直接改名）</label>
+            <input id="saveTitleInput" type="text" placeholder="載入文件後自動帶入原檔名..." class="w-full px-3 py-1.5 rounded-lg border border-paperBorder bg-white text-sm focus:outline-none focus:border-gold">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-ink mb-1">另存至指定資料夾（選填，留空則存於原資料夾）</label>
+            <input id="saveTargetFolderInput" type="text" placeholder="貼上目標資料夾網址或 ID（選填）" class="w-full px-3 py-1.5 rounded-lg border border-paperBorder bg-white text-xs focus:outline-none focus:border-gold">
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="btnSaveOverwrite" type="button" class="px-3 py-2 rounded-lg bg-ink hover:bg-inkLight text-white text-sm font-semibold transition cursor-pointer">
+              💾 覆寫原檔（保格式）
+            </button>
+            <button id="btnSaveCopy" type="button" class="px-3 py-2 rounded-lg bg-gold hover:bg-amber-600 text-white text-sm font-semibold transition cursor-pointer">
+              📄 改名另存新檔
+            </button>
+          </div>
+          <div id="saveResultBox" class="hidden text-xs p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900"></div>
+        </div>
+      </div>
+
+      <!-- 卡片 2：三色問題詞彙命中清單 -->
+      <div class="bg-paperCard rounded-2xl border border-paperBorder shadow-sm p-4">
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="font-serif text-base font-bold text-ink flex items-center gap-2">
+            <span class="w-1.5 h-5 rounded-full bg-gold inline-block"></span>
+            檢核命中清單（點選自動定位）
+          </h2>
+          <span id="totalHitsBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">0 處</span>
+        </div>
+        <div class="flex gap-1.5 mb-3 text-xs">
+          <button data-filter="all" class="filter-btn px-2.5 py-1 rounded-lg bg-ink text-white font-semibold cursor-pointer">全部</button>
+          <button data-filter="cn" class="filter-btn px-2.5 py-1 rounded-lg bg-paper border border-paperBorder text-red-700 font-semibold cursor-pointer">🔴 中國用語 (<span id="cntCn">0</span>)</button>
+          <button data-filter="net" class="filter-btn px-2.5 py-1 rounded-lg bg-paper border border-paperBorder text-orange-700 font-semibold cursor-pointer">🟠 網路腔 (<span id="cntNet">0</span>)</button>
+          <button data-filter="ai" class="filter-btn px-2.5 py-1 rounded-lg bg-paper border border-paperBorder text-violet-700 font-semibold cursor-pointer">🟣 AI渲染 (<span id="cntAi">0</span>)</button>
+        </div>
+        <div id="hitsListContainer" class="max-h-64 overflow-y-auto space-y-1.5 text-sm">
+          <div class="text-xs text-slate-400 p-2">載入文件後將自動顯示命中結果。</div>
+        </div>
+      </div>
+
+      <!-- 卡片 3：可折疊「總字數與五大區塊配額看板」（預設折疊收合） -->
+      <details class="group bg-paperCard rounded-2xl border border-paperBorder shadow-sm">
+        <summary class="px-4 py-3 font-serif text-base font-bold text-ink cursor-pointer select-none flex items-center justify-between">
+          <span class="flex items-center gap-2">
+            <span class="w-1.5 h-5 rounded-full bg-gold inline-block"></span>
+            總字數與五大區塊配額看板（備用）
+          </span>
+          <span class="text-xs font-sans font-semibold text-gold flex items-center gap-1.5">
+            <span id="miniTotalCount">0 字元</span>
+            <span class="group-open:rotate-180 transition-transform">▼</span>
+          </span>
+        </summary>
+        <div class="px-4 pb-4 pt-2 border-t border-paperBorder space-y-3">
+          <div class="flex items-center justify-between bg-paper p-3 rounded-xl border border-paperBorder">
+            <div>
+              <div class="text-xs text-slate-500">單卦總字元（目標 2,900～3,300）</div>
+              <div class="text-xl font-bold text-ink"><span id="totalCharCount">0</span> <span class="text-xs font-normal text-slate-500">字元</span></div>
+            </div>
+            <button id="btnCopyReport" type="button" class="px-2.5 py-1.5 rounded-lg bg-gold hover:bg-amber-600 text-white text-xs font-semibold cursor-pointer">
+              複製驗算報表
+            </button>
+          </div>
+          <div id="sectionsQuotaList" class="space-y-1.5 text-xs"></div>
+          <div id="outlinesQuotaList" class="grid grid-cols-2 gap-1.5 text-xs"></div>
+        </div>
+      </details>
+
+      <!-- 卡片 4：可折疊「自訂三色詞庫管理」 -->
+      <details class="group bg-paperCard rounded-2xl border border-paperBorder shadow-sm">
+        <summary class="px-4 py-3 font-serif text-base font-bold text-ink cursor-pointer select-none flex items-center justify-between">
+          <span class="flex items-center gap-2">
+            <span class="w-1.5 h-5 rounded-full bg-gold inline-block"></span>
+            自訂三色檢核詞庫（共 <span id="dictTotalCount">0</span> 詞）
+          </span>
+          <span class="text-xs text-gold group-open:rotate-180 transition-transform">▼</span>
+        </summary>
+        <div class="px-4 pb-4 pt-2 border-t border-paperBorder space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <select id="newTermCat" class="sm:col-span-3 px-2 py-1.5 rounded-lg border border-paperBorder bg-white text-xs">
+              <option value="cn">🔴 中國用語</option>
+              <option value="net">🟠 網路腔</option>
+              <option value="ai">🟣 AI渲染</option>
+            </select>
+            <input id="newTermWord" type="text" placeholder="詞彙（如：賦能）" class="sm:col-span-4 px-2.5 py-1.5 rounded-lg border border-paperBorder bg-white text-xs">
+            <input id="newTermSuggest" type="text" placeholder="建議改法" class="sm:col-span-3 px-2.5 py-1.5 rounded-lg border border-paperBorder bg-white text-xs">
+            <button id="btnAddDictTerm" type="button" class="sm:col-span-2 px-2 py-1.5 rounded-lg bg-ink text-white text-xs font-semibold cursor-pointer">新增</button>
+          </div>
+          <div id="dictTagsBox" class="max-h-44 overflow-y-auto flex flex-wrap gap-1.5 p-2 bg-paper rounded-lg border border-paperBorder"></div>
+          <div class="flex justify-between items-center text-xs">
+            <span class="text-slate-500">自動儲存在本機瀏覽器</span>
+            <button id="btnResetDict" type="button" class="text-red-700 font-semibold hover:underline cursor-pointer">重設預設詞庫</button>
+          </div>
+        </div>
+      </details>
+
+    </aside>
+  </main>
+
+  <!-- 點擊標記彈出替換氣泡 -->
+  <div id="replacePopover" class="hidden fixed z-50 bg-ink text-paper border border-gold rounded-xl shadow-xl p-3 w-72 text-sm">
+    <div class="flex items-center justify-between mb-1">
+      <span id="popCatLabel" class="text-xs font-bold px-2 py-0.5 rounded bg-red-600 text-white">中國用語</span>
+      <button id="btnClosePop" type="button" class="text-slate-300 hover:text-white text-xs cursor-pointer">✕</button>
+    </div>
+    <div class="text-xs text-amber-200 mt-1">偵測到：<strong id="popOrigTerm" class="text-white"></strong></div>
+    <div class="text-xs text-slate-200 mt-1 mb-2">建議改法：<span id="popSuggestText" class="font-semibold text-amber-100"></span></div>
+    <div class="flex gap-1.5">
+      <input id="popCustomReplace" type="text" class="flex-1 px-2 py-1 rounded bg-white text-ink text-xs focus:outline-none" placeholder="輸入替換文字...">
+      <button id="btnConfirmReplace" type="button" class="px-2.5 py-1 rounded bg-gold hover:bg-amber-600 text-white text-xs font-bold cursor-pointer">替換</button>
+    </div>
+  </div>
+
+  <!-- 離線貼上檢核彈窗 -->
+  <div id="offlineModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-paperCard border-2 border-gold rounded-2xl max-w-2xl w-full p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-serif text-lg font-bold text-ink">📋 離線純文字貼上檢核</h3>
+        <button id="btnCloseOffline" type="button" class="text-slate-500 hover:text-ink font-bold cursor-pointer">✕</button>
+      </div>
+      <textarea id="offlineTextarea" class="w-full h-64 p-3 rounded-xl border border-paperBorder bg-white text-sm focus:outline-none focus:border-gold" placeholder="在此貼上任意文章或單卦文字..."></textarea>
+      <div class="flex justify-end gap-2 mt-3">
+        <button id="btnCancelOffline" type="button" class="px-4 py-2 rounded-lg bg-slate-200 text-ink text-sm font-semibold cursor-pointer">取消</button>
+        <button id="btnApplyOffline" type="button" class="px-4 py-2 rounded-lg bg-ink text-white text-sm font-semibold cursor-pointer">載入檢核</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 浮動 Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform transition-all duration-300 pointer-events-none translate-y-20 opacity-0">
+    <div class="px-4 py-2.5 rounded-xl bg-ink text-paper border border-gold shadow-lg text-sm font-medium flex items-center gap-2">
+      <span id="toastIcon">✅</span>
+      <span id="toastMsg"></span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const KEY_API_URL = 'iching_cloud_api_url_v1';
+      const KEY_API_KEY = 'iching_cloud_api_key_v1';
+      const KEY_BOOKMARKS = 'iching_cloud_folder_bookmarks_v1';
+      const KEY_DICT = 'iching_cloud_3color_dict_v1';
+
+      // 預設三色詞庫：cn(中國用語/教育部對照表/禁用稱呼)、net(網路腔/短影音詞)、ai(AI渲染詞)
+      const DEFAULT_DICT = [
+        // 🔴 中國用語與禁用稱呼
+        { cat: 'cn', term: '主理人', suggest: '老闆／負責人／老師' },
+        { cat: 'cn', term: '助理人', suggest: '老闆／負責人／老師' },
+        { cat: 'cn', term: '視頻', suggest: '影片' },
+        { cat: 'cn', term: '軟件', suggest: '軟體' },
+        { cat: 'cn', term: '硬件', suggest: '硬體' },
+        { cat: 'cn', term: '質量', suggest: '品質' },
+        { cat: 'cn', term: '項目', suggest: '專案' },
+        { cat: 'cn', term: '抓手', suggest: '著力點' },
+        { cat: 'cn', term: '賦能', suggest: '強化／助益' },
+        { cat: 'cn', term: '大概率', suggest: '十之八九／很可能' },
+        { cat: 'cn', term: '底層邏輯', suggest: '根本道理' },
+        { cat: 'cn', term: '閉環', suggest: '完整循環' },
+        { cat: 'cn', term: '打通', suggest: '串聯／整合' },
+        { cat: 'cn', term: '矩陣', suggest: '組合／陣容' },
+        { cat: 'cn', term: '內卷', suggest: '惡性競爭' },
+        { cat: 'cn', term: '小夥伴', suggest: '夥伴' },
+        { cat: 'cn', term: '給力', suggest: '夠力／有感' },
+        { cat: 'cn', term: '顏值', suggest: '外貌' },
+        { cat: 'cn', term: '性價比', suggest: 'CP 值' },
+        { cat: 'cn', term: '渠道', suggest: '管道' },
+        { cat: 'cn', term: '反饋', suggest: '回饋' },
+        { cat: 'cn', term: '優化', suggest: '改善／調整' },
+        { cat: 'cn', term: '水平', suggest: '水準' },
+        { cat: 'cn', term: '信息', suggest: '資訊' },
+        { cat: 'cn', term: '數據', suggest: '資料' },
+        { cat: 'cn', term: '默認', suggest: '預設' },
+        { cat: 'cn', term: '打印', suggest: '列印' },
+        { cat: 'cn', term: '激活', suggest: '啟用' },
+        { cat: 'cn', term: '點擊', suggest: '點選' },
+        { cat: 'cn', term: '鼠標', suggest: '滑鼠' },
+        { cat: 'cn', term: '屏幕', suggest: '螢幕' },
+        { cat: 'cn', term: '網絡', suggest: '網路' },
+        { cat: 'cn', term: '鏈接', suggest: '連結' },
+        { cat: 'cn', term: '博客', suggest: '部落格' },
+        { cat: 'cn', term: '乾貨', suggest: '實料／重點' },
+        { cat: 'cn', term: '硬核', suggest: '扎實／硬派' },
+        { cat: 'cn', term: '復盤', suggest: '覆盤' },
+        { cat: 'cn', term: '痛點', suggest: '困擾／瓶頸' },
+        { cat: 'cn', term: '賽道', suggest: '領域／市場' },
+        { cat: 'cn', term: '拉齊', suggest: '對齊／統一' },
+        { cat: 'cn', term: '顆粒度', suggest: '細緻度' },
+        { cat: 'cn', term: '心智', suggest: '認知／觀感' },
+        { cat: 'cn', term: '回報率', suggest: '報酬率' },
+        { cat: 'cn', term: '保修', suggest: '保固' },
+        { cat: 'cn', term: '一次性', suggest: '單次／免洗' },
+        { cat: 'cn', term: '端口', suggest: '連接埠' },
+        { cat: 'cn', term: '營銷號', suggest: '行銷帳號' },
+        // 🟠 網路用語／短影音渲染腔
+        { cat: 'net', term: '一點都不玄', suggest: '（刪去或改為平實敘述）' },
+        { cat: 'net', term: '說穿了就是', suggest: '其實就是／說白了就是' },
+        { cat: 'net', term: '補上一手', suggest: '進一步指出／留下餘地' },
+        { cat: 'net', term: '硬出頭', suggest: '強出頭／鋒芒過剩' },
+        { cat: 'net', term: '意思很乾脆', suggest: '意象很直覺／旨意明確' },
+        { cat: 'net', term: '最冷酷、也最清醒', suggest: '最寫實、也最發人深省' },
+        { cat: 'net', term: '最冷酷', suggest: '最嚴峻／最寫實' },
+        { cat: 'net', term: '一時爽快', suggest: '一時痛快／短暫爆發' },
+        { cat: 'net', term: '降維打擊', suggest: '跨界壓制' },
+        { cat: 'net', term: '神操作', suggest: '高明做法' },
+        { cat: 'net', term: '天花板', suggest: '最高水準' },
+        { cat: 'net', term: '踩雷', suggest: '觸礁／誤判' },
+        { cat: 'net', term: '翻車', suggest: '失策／挫敗' },
+        // 🟣 AI 腔高頻渲染詞（不誤傷正常起承轉合與因果）
+        { cat: 'ai', term: '核心張力', suggest: '核心考驗／關鍵處' },
+        { cat: 'ai', term: '脫險實錄', suggest: '脫險歷程' },
+        { cat: 'ai', term: '困鎖死局', suggest: '長期困頓' },
+        { cat: 'ai', term: '演進模型', suggest: '演進脈絡' },
+        { cat: 'ai', term: '攤開正反史實', suggest: '就史實正反來看' },
+        { cat: 'ai', term: '正反檢視史實', suggest: '檢視正反史實' },
+        { cat: 'ai', term: '破局重生', suggest: '轉危為安' },
+        { cat: 'ai', term: '拆解', suggest: '闡釋／剖析' },
+        { cat: 'ai', term: '綜上所述', suggest: '總結來說' },
+        { cat: 'ai', term: '總而言之', suggest: '簡言之' },
+        { cat: 'ai', term: '歸根究柢', suggest: '追根究底' }
+      ];
+
+      let dict = loadDict();
+      let bookmarks = loadBookmarks();
+      let currentDoc = null; // { docId, title, url, isOffline, paragraphs: [{ idx, origText, text, heading, replacements: [], isEditing: false }] }
+      let activeFilter = 'all';
+      let activePopTarget = null; // { pIdx, term, suggest, cat }
+      let latestReportText = '';
+      let toastTimer = null;
+
+      const $ = id => document.getElementById(id);
+
+      // 初始化
+      init();
+
+      function init() {
+        $('apiUrlInput').value = localStorage.getItem(KEY_API_URL) || '';
+        $('apiKeyInput').value = localStorage.getItem(KEY_API_KEY) || 'CHENLIANG2026';
+        if ($('apiUrlInput').value) {
+          $('setupPanel').classList.add('hidden');
+          testConnection(true);
+        }
+        renderBookmarks();
+        renderDictManager();
+        bindEvents();
+      }
+
+      function loadDict() {
+        try {
+          const s = localStorage.getItem(KEY_DICT);
+          if (s) {
+            const arr = JSON.parse(s);
+            if (Array.isArray(arr) && arr.length > 0) return arr;
+          }
+        } catch (e) {}
+        return DEFAULT_DICT.map(x => ({ ...x }));
+      }
+      function saveDict() {
+        try { localStorage.setItem(KEY_DICT, JSON.stringify(dict)); } catch (e) {}
+      }
+
+      function loadBookmarks() {
+        try {
+          const s = localStorage.getItem(KEY_BOOKMARKS);
+          if (s) return JSON.parse(s) || [];
+        } catch (e) {}
+        return [];
+      }
+      function saveBookmark(name, folderInput) {
+        if (!folderInput) return;
+        const idx = bookmarks.findIndex(b => b.folderInput === folderInput);
+        if (idx >= 0) bookmarks[idx].name = name;
+        else bookmarks.unshift({ name, folderInput });
+        if (bookmarks.length > 15) bookmarks.pop();
+        try { localStorage.setItem(KEY_BOOKMARKS, JSON.stringify(bookmarks)); } catch (e) {}
+        renderBookmarks();
+      }
+      function renderBookmarks() {
+        const sel = $('folderBookmarks');
+        sel.innerHTML = '<option value="">常用資料夾書籤...</option>' +
+          bookmarks.map(b => `<option value="${escapeHtml(b.folderInput)}">${escapeHtml(b.name)}</option>`).join('');
+      }
+
+      function getApiUrl() { return $('apiUrlInput').value.trim(); }
+      function getApiKey() { return $('apiKeyInput').value.trim(); }
+
+      async function apiCall(action, params = {}, isPost = false) {
+        const base = getApiUrl();
+        if (!base) {
+          showToast('請先點右上角「雲端連線設定」填入 Apps Script 網址', '⚠️');
+          $('setupPanel').classList.remove('hidden');
+          throw new Error('NO_API_URL');
+        }
+        const payload = Object.assign({ action, adminKey: getApiKey() }, params);
+        if (!isPost) {
+          const qs = new URLSearchParams(payload).toString();
+          const res = await fetch(`${base}?${qs}`);
+          return await res.json();
+        } else {
+          const res = await fetch(base, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          return await res.json();
+        }
+      }
+
+      async function testConnection(silent = false) {
+        try {
+          const data = await apiCall('ping');
+          if (data && data.success) {
+            $('connBadge').textContent = '已連線';
+            $('connBadge').className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-600 text-white';
+            if (!silent) {
+              showToast('雲端工作台連線成功！');
+              $('setupPanel').classList.add('hidden');
+            }
+          } else {
+            $('connBadge').textContent = '驗證失敗';
+            $('connBadge').className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-red-600 text-white';
+            if (!silent) showToast((data && data.message) || '連線失敗', '⚠️');
+          }
+        } catch (err) {
+          $('connBadge').textContent = '未連線';
+          $('connBadge').className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-slate-600 text-slate-200';
+          if (!silent && err.message !== 'NO_API_URL') showToast('連線失敗，請檢查網址與權限設定', '⚠️');
+        }
+      }
+
+      async function loadFolder() {
+        const folderInput = $('folderInput').value.trim();
+        if (!folderInput) {
+          showToast('請貼上 Google 雲端資料夾網址或 ID', '⚠️');
+          return;
+        }
+        $('btnLoadFolder').disabled = true;
+        $('btnLoadFolder').textContent = '讀取中...';
+        try {
+          const data = await apiCall('listFiles', { folderInput });
+          if (!data || !data.success) {
+            showToast((data && data.message) || '讀取資料夾失敗', '⚠️');
+            return;
+          }
+          $('folderNameLabel').textContent = `${data.folderName}（共 ${data.files.length} 份）`;
+          saveBookmark(data.folderName, folderInput);
+          const sel = $('docSelect');
+          if (data.files.length === 0) {
+            sel.innerHTML = '<option value="">此資料夾內沒有 Google 文件</option>';
+          } else {
+            sel.innerHTML = data.files.map(f => `<option value="${escapeHtml(f.id)}">${escapeHtml(f.name)}（更新：${escapeHtml(f.lastUpdated)}）</option>`).join('');
+          }
+          showToast(`已載入「${data.folderName}」，共 ${data.files.length} 份文件`);
+        } catch (err) {
+          if (err.message !== 'NO_API_URL') showToast('讀取失敗，請確認資料夾權限', '⚠️');
+        } finally {
+          $('btnLoadFolder').disabled = false;
+          $('btnLoadFolder').textContent = '讀取資料夾';
+        }
+      }
+
+      async function loadSelectedDoc() {
+        const docId = $('docSelect').value;
+        if (!docId) {
+          showToast('請先選擇一份文件', '⚠️');
+          return;
+        }
+        $('btnLoadDoc').disabled = true;
+        $('btnLoadDoc').textContent = '載入中...';
+        try {
+          const data = await apiCall('getDoc', { docId });
+          if (!data || !data.success) {
+            showToast((data && data.message) || '載入文件失敗', '⚠️');
+            return;
+          }
+          currentDoc = {
+            docId: data.docId,
+            title: data.title,
+            url: data.url,
+            isOffline: false,
+            paragraphs: data.paragraphs.map(p => ({
+              idx: p.idx,
+              origText: p.text,
+              text: p.text,
+              heading: p.heading,
+              replacements: [],
+              isEditing: false
+            }))
+          };
+          $('currentDocTitle').textContent = data.title;
+          $('currentDocLink').href = data.url;
+          $('currentDocLink').classList.remove('hidden');
+          $('saveTitleInput').value = data.title;
+          $('saveResultBox').classList.add('hidden');
+          renderAll();
+          showToast(`已載入「${data.title}」`);
+        } catch (err) {
+          if (err.message !== 'NO_API_URL') showToast('載入文件失敗', '⚠️');
+        } finally {
+          $('btnLoadDoc').disabled = false;
+          $('btnLoadDoc').textContent = '載入文件';
+        }
+      }
+
+      function loadOfflineText(raw) {
+        const lines = raw.split(/\r?\n/);
+        currentDoc = {
+          docId: '',
+          title: '離線貼上文稿',
+          url: '',
+          isOffline: true,
+          paragraphs: lines.map((line, i) => ({
+            idx: i,
+            origText: line,
+            text: line,
+            heading: 'NORMAL',
+            replacements: [],
+            isEditing: false
+          }))
+        };
+        $('currentDocTitle').textContent = '離線貼上文稿（僅檢核與複製）';
+        $('currentDocLink').classList.add('hidden');
+        $('saveTitleInput').value = '離線貼上文稿';
+        $('saveResultBox').classList.add('hidden');
+        renderAll();
+        showToast('已載入離線文稿進行三色檢核！');
+      }
+
+      async function saveDoc(mode) {
+        if (!currentDoc) {
+          showToast('尚未載入任何文件', '⚠️');
+          return;
+        }
+        if (currentDoc.isOffline) {
+          const fullText = currentDoc.paragraphs.map(p => p.text).join('\n');
+          copyToClipboard(fullText, '離線模式：已將修改後的完整文字複製到剪貼簿！');
+          return;
+        }
+        const edits = currentDoc.paragraphs
+          .filter(p => p.text !== p.origText)
+          .map(p => ({ idx: p.idx, newText: p.text, replacements: p.replacements }));
+
+        const newTitle = $('saveTitleInput').value.trim();
+        const targetFolderInput = $('saveTargetFolderInput').value.trim();
+
+        if (mode === 'overwrite' && edits.length === 0 && newTitle === currentDoc.title) {
+          showToast('目前沒有任何文字或檔名變動', '💡');
+          return;
+        }
+
+        const btn = mode === 'copy' ? $('btnSaveCopy') : $('btnSaveOverwrite');
+        const oldLabel = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = '存檔中...';
+        try {
+          const data = await apiCall('saveDoc', {
+            docId: currentDoc.docId,
+            mode,
+            newTitle,
+            targetFolderInput,
+            edits
+          }, true);
+          if (!data || !data.success) {
+            showToast((data && data.message) || '存檔失敗', '⚠️');
+            return;
+          }
+          if (mode === 'overwrite') {
+            currentDoc.title = data.title;
+            currentDoc.paragraphs.forEach(p => { p.origText = p.text; p.replacements = []; });
+            $('currentDocTitle').textContent = data.title;
+          }
+          $('saveResultBox').innerHTML = `✅ ${escapeHtml(data.message)} <a href="${escapeHtml(data.url)}" target="_blank" class="underline font-bold text-ink ml-1">開啟文件 ↗</a>`;
+          $('saveResultBox').classList.remove('hidden');
+          renderAll();
+          showToast(data.message);
+        } catch (err) {
+          if (err.message !== 'NO_API_URL') showToast('存檔發生錯誤', '⚠️');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = oldLabel;
+        }
+      }
+
+      // ==========================================
+      // 核心掃描與渲染
+      // ==========================================
+      function renderAll() {
+        hidePopover();
+        if (!currentDoc) return;
+
+        const sortedDict = [...dict].filter(d => d.term).sort((a, b) => b.term.length - a.term.length);
+        const dictMap = new Map();
+        sortedDict.forEach(d => dictMap.set(d.term, d));
+        const pattern = sortedDict.length > 0 ? sortedDict.map(d => escapeRegExp(d.term)).join('|') : null;
+        const regex = pattern ? new RegExp(`(${pattern})`, 'g') : null;
+
+        const allHits = [];
+        let modifiedCount = 0;
+
+        const htmlParts = currentDoc.paragraphs.map((p, pIdx) => {
+          const isMod = p.text !== p.origText;
+          if (isMod) modifiedCount++;
+          if (!p.text.trim() && !p.isEditing) return '';
+
+          // 掃描此段命中
+          let renderedText = escapeHtml(p.text);
+          if (regex && p.text) {
+            const parts = p.text.split(regex);
+            renderedText = parts.map((part, i) => {
+              if (i % 2 === 1 && dictMap.has(part)) {
+                const info = dictMap.get(part);
+                allHits.push({ pIdx, cat: info.cat, term: part, suggest: info.suggest });
+                const cls = info.cat === 'cn' ? 'mark-cn' : (info.cat === 'net' ? 'mark-net' : 'mark-ai');
+                return `<mark class="${cls}" data-pidx="${pIdx}" data-cat="${info.cat}" data-term="${escapeHtml(part)}" data-suggest="${escapeHtml(info.suggest)}">${escapeHtml(part)}</mark>`;
+              }
+              return escapeHtml(part);
+            }).join('');
+          }
+
+          const isHeading = p.heading && p.heading.includes('HEADING');
+          const textCls = isHeading ? 'font-serif font-bold text-base text-ink' : 'text-[15px] text-ink leading-relaxed';
+
+          if (p.isEditing) {
+            return `
+              <div id="para-${pIdx}" class="p-3.5 rounded-xl bg-amber-50 border-2 border-gold shadow-sm">
+                <div class="flex items-center justify-between mb-2 text-xs">
+                  <span class="font-bold text-gold">✏️ 正在手動編輯第 ${pIdx + 1} 段</span>
+                  <div class="flex gap-1.5">
+                    <button type="button" data-save-p="${pIdx}" class="px-2.5 py-1 rounded bg-ink text-white font-semibold cursor-pointer">完成</button>
+                    <button type="button" data-cancel-p="${pIdx}" class="px-2.5 py-1 rounded bg-slate-200 text-ink font-semibold cursor-pointer">取消</button>
+                  </div>
+                </div>
+                <textarea id="edit-ta-${pIdx}" class="w-full p-2.5 rounded-lg border border-paperBorder bg-white text-sm leading-relaxed focus:outline-none focus:border-gold" rows="${Math.max(3, Math.ceil(p.text.length / 36))}">${escapeHtml(p.text)}</textarea>
+              </div>
+            `;
+          }
+
+          return `
+            <div id="para-${pIdx}" class="p-3.5 rounded-xl bg-paperCard border ${isMod ? 'border-emerald-400 bg-emerald-50/30' : 'border-paperBorder'} hover:border-gold/60 transition">
+              <div class="flex items-center justify-between mb-1.5 text-xs">
+                <div class="flex items-center gap-2">
+                  <span class="text-slate-400 font-mono">#${pIdx + 1}</span>
+                  ${isMod ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">已修改</span>' : ''}
+                </div>
+                <div class="flex items-center gap-2">
+                  ${isMod ? `<button type="button" data-revert-p="${pIdx}" class="text-slate-500 hover:text-red-600 underline cursor-pointer">還原</button>` : ''}
+                  <button type="button" data-edit-p="${pIdx}" class="px-2 py-0.5 rounded bg-paper hover:bg-goldLight text-ink border border-paperBorder font-medium cursor-pointer">✏️ 編輯此段</button>
+                </div>
+              </div>
+              <div class="whitespace-pre-wrap ${textCls}">${renderedText}</div>
+            </div>
+          `;
+        }).filter(Boolean).join('');
+
+        $('paragraphsContainer').innerHTML = htmlParts || '<div class="text-center text-slate-400 py-10 text-sm">此文件目前沒有文字段落。</div>';
+
+        // 更新修改段數徽章
+        $('modifiedCountBadge').textContent = `已修改 ${modifiedCount} 段`;
+        $('modifiedCountBadge').className = modifiedCount > 0
+          ? 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300'
+          : 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-600';
+
+        // 更新右側命中清單
+        const cnHits = allHits.filter(h => h.cat === 'cn');
+        const netHits = allHits.filter(h => h.cat === 'net');
+        const aiHits = allHits.filter(h => h.cat === 'ai');
+        $('cntCn').textContent = cnHits.length;
+        $('cntNet').textContent = netHits.length;
+        $('cntAi').textContent = aiHits.length;
+        $('totalHitsBadge').textContent = `${allHits.length} 處`;
+        $('totalHitsBadge').className = allHits.length === 0
+          ? 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800'
+          : 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-red-800';
+
+        const filteredHits = activeFilter === 'all' ? allHits : allHits.filter(h => h.cat === activeFilter);
+        if (filteredHits.length === 0) {
+          $('hitsListContainer').innerHTML = '<div class="text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl p-3">✅ 目前分類無命中任何問題詞彙。</div>';
+        } else {
+          $('hitsListContainer').innerHTML = filteredHits.map(h => {
+            const badge = h.cat === 'cn' ? 'bg-red-600' : (h.cat === 'net' ? 'bg-orange-600' : 'bg-violet-600');
+            return `
+              <div data-jump-p="${h.pIdx}" class="flex items-center justify-between px-3 py-2 rounded-xl bg-paper hover:bg-goldLight/60 border border-paperBorder cursor-pointer transition">
+                <div class="min-w-0 pr-2">
+                  <span class="inline-block w-2 h-2 rounded-full ${badge} mr-1"></span>
+                  <strong class="text-ink">${escapeHtml(h.term)}</strong>
+                  <span class="text-slate-400 mx-1">→</span>
+                  <span class="text-xs text-slate-600">${escapeHtml(h.suggest)}</span>
+                </div>
+                <span class="text-[11px] font-mono text-slate-500 shrink-0">#${h.pIdx + 1} 段</span>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // 更新可折疊的字數與五大區塊看板
+        updateQuotaDashboard(currentDoc.paragraphs.map(p => p.text).join('\n'));
+      }
+
+      // ==========================================
+      // 可折疊字數與五大區塊配額精算（沿用原驗算器標準）
+      // ==========================================
+      function countChars(text) {
+        if (!text) return 0;
+        return text.split(/\r?\n/).map(l => l.trim()).join('').length;
+      }
+
+      function updateQuotaDashboard(rawText) {
+        const total = countChars(rawText);
+        $('totalCharCount').textContent = total.toLocaleString();
+        $('miniTotalCount').textContent = `${total.toLocaleString()} 字元`;
+
+        const idx1 = rawText.search(/^#*\s*\*{0,2}一、/m);
+        const idx2 = rawText.search(/^#*\s*\*{0,2}二、/m);
+        const idx3 = rawText.search(/^#*\s*\*{0,2}三、/m);
+        const idx4 = rawText.search(/^#*\s*\*{0,2}四、/m);
+        const idxSt1 = rawText.search(/^#*\s*\*{0,2}故事一[：:]/m);
+        const idxSt2 = rawText.search(/^#*\s*\*{0,2}故事二[：:]/m);
+
+        const getSlice = (start, ends) => {
+          if (start === -1) return '';
+          const valid = ends.filter(i => i > start);
+          const end = valid.length ? Math.min(...valid) : rawText.length;
+          return rawText.slice(start, end).trim();
+        };
+
+        const secs = [
+          { name: '一、卦辭', count: countChars(getSlice(idx1, [idx2, idx3, idx4, idxSt1, idxSt2])), min: 200, max: 240 },
+          { name: '二、六爻情境與演進', count: countChars(getSlice(idx2, [idx3, idx4, idxSt1, idxSt2])), min: 450, max: 500 },
+          { name: '三、六爻爻辭', count: countChars(getSlice(idx3, [idx4, idxSt1, idxSt2])), min: 850, max: 950 },
+          { name: '四、故事一', count: countChars(getSlice(idxSt1, [idxSt2])), min: 680, max: 780 },
+          { name: '四、故事二', count: countChars(getSlice(idxSt2, [])), min: 680, max: 780 }
+        ];
+
+        $('sectionsQuotaList').innerHTML = secs.map(s => {
+          const ok = s.count >= s.min && s.count <= s.max;
+          const cls = s.count === 0 ? 'text-slate-400' : (ok ? 'text-emerald-700' : (s.count > s.max ? 'text-red-700' : 'text-amber-700'));
+          return `
+            <div class="flex justify-between px-2.5 py-1.5 rounded-lg bg-paper border border-paperBorder">
+              <span class="font-medium text-ink">${s.name}</span>
+              <span class="font-bold ${cls}">${s.count} 字 <span class="font-normal text-slate-400">(${s.min}~${s.max})</span></span>
+            </div>
+          `;
+        }).join('');
+
+        latestReportText = `[字數驗算：總計 ${total.toLocaleString()} 字元（一、${secs[0].count}｜二、${secs[1].count}｜三、${secs[2].count}｜故事一、${secs[3].count}｜故事二、${secs[4].count}）]`;
+      }
+
+      // ==========================================
+      // 詞庫管理與彈出替換氣泡
+      // ==========================================
+      function renderDictManager() {
+        $('dictTotalCount').textContent = dict.length;
+        $('dictTagsBox').innerHTML = dict.map((d, idx) => {
+          const color = d.cat === 'cn' ? 'text-red-700' : (d.cat === 'net' ? 'text-orange-700' : 'text-violet-700');
+          return `
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-paperBorder text-xs">
+              <strong class="${color}">${escapeHtml(d.term)}</strong>
+              <span class="text-slate-400">→</span>
+              <span class="text-slate-600">${escapeHtml(d.suggest)}</span>
+              <button type="button" data-del-dict="${idx}" class="text-slate-400 hover:text-red-600 font-bold ml-0.5 cursor-pointer">×</button>
+            </span>
+          `;
+        }).join('');
+      }
+
+      function showPopover(markEl) {
+        const pIdx = Number(markEl.getAttribute('data-pidx'));
+        const cat = markEl.getAttribute('data-cat');
+        const term = markEl.getAttribute('data-term');
+        const suggest = markEl.getAttribute('data-suggest');
+        activePopTarget = { pIdx, cat, term, suggest };
+
+        $('popCatLabel').textContent = cat === 'cn' ? '🔴 中國用語' : (cat === 'net' ? '🟠 網路腔' : '🟣 AI渲染詞');
+        $('popCatLabel').className = `text-xs font-bold px-2 py-0.5 rounded text-white ${cat === 'cn' ? 'bg-red-600' : (cat === 'net' ? 'bg-orange-600' : 'bg-violet-600')}`;
+        $('popOrigTerm').textContent = term;
+        $('popSuggestText').textContent = suggest;
+        // 預填第一個建議詞（若有多個用／分隔，取第一個）
+        const firstSuggest = suggest.includes('（') ? '' : suggest.split('／')[0].trim();
+        $('popCustomReplace').value = firstSuggest;
+
+        const pop = $('replacePopover');
+        pop.classList.remove('hidden');
+        const rect = markEl.getBoundingClientRect();
+        let top = rect.bottom + 8;
+        if (top + 160 > window.innerHeight) top = rect.top - 155;
+        let left = Math.max(12, Math.min(window.innerWidth - 300, rect.left));
+        pop.style.top = `${top}px`;
+        pop.style.left = `${left}px`;
+        $('popCustomReplace').focus();
+      }
+
+      function hidePopover() {
+        $('replacePopover').classList.add('hidden');
+        activePopTarget = null;
+      }
+
+      function bindEvents() {
+        $('btnToggleSetup').addEventListener('click', () => $('setupPanel').classList.toggle('hidden'));
+        $('btnSaveApi').addEventListener('click', () => {
+          localStorage.setItem(KEY_API_URL, getApiUrl());
+          localStorage.setItem(KEY_API_KEY, getApiKey());
+          testConnection(false);
+        });
+        $('btnLoadFolder').addEventListener('click', loadFolder);
+        $('folderBookmarks').addEventListener('change', e => {
+          if (e.target.value) {
+            $('folderInput').value = e.target.value;
+            loadFolder();
+          }
+        });
+        $('btnLoadDoc').addEventListener('click', loadSelectedDoc);
+        $('btnSaveOverwrite').addEventListener('click', () => saveDoc('overwrite'));
+        $('btnSaveCopy').addEventListener('click', () => saveDoc('copy'));
+        $('btnCopyReport').addEventListener('click', () => copyToClipboard(latestReportText, '已複製字數驗算報表！'));
+
+        // 離線模式
+        $('btnOfflinePaste').addEventListener('click', () => $('offlineModal').classList.remove('hidden'));
+        $('btnCloseOffline').addEventListener('click', () => $('offlineModal').classList.add('hidden'));
+        $('btnCancelOffline').addEventListener('click', () => $('offlineModal').classList.add('hidden'));
+        $('btnApplyOffline').addEventListener('click', () => {
+          const txt = $('offlineTextarea').value;
+          if (!txt.trim()) { showToast('請先貼上文字', '⚠️'); return; }
+          $('offlineModal').classList.add('hidden');
+          loadOfflineText(txt);
+        });
+
+        // 篩選按鈕
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeFilter = btn.getAttribute('data-filter');
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('ring-2', 'ring-gold'));
+            btn.classList.add('ring-2', 'ring-gold');
+            renderAll();
+          });
+        });
+
+        // 右側清單點擊定位
+        $('hitsListContainer').addEventListener('click', e => {
+          const item = e.target.closest('[data-jump-p]');
+          if (!item) return;
+          const pEl = document.getElementById(`para-${item.getAttribute('data-jump-p')}`);
+          if (pEl) {
+            pEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            pEl.classList.remove('para-flash');
+            void pEl.offsetWidth;
+            pEl.classList.add('para-flash');
+          }
+        });
+
+        // 左側段落互動（點擊標記、編輯、儲存、還原）
+        $('paragraphsContainer').addEventListener('click', e => {
+          const mark = e.target.closest('mark[data-pidx]');
+          if (mark) { showPopover(mark); return; }
+
+          const editBtn = e.target.closest('[data-edit-p]');
+          if (editBtn) {
+            const idx = Number(editBtn.getAttribute('data-edit-p'));
+            currentDoc.paragraphs[idx].isEditing = true;
+            renderAll();
+            return;
+          }
+          const cancelBtn = e.target.closest('[data-cancel-p]');
+          if (cancelBtn) {
+            const idx = Number(cancelBtn.getAttribute('data-cancel-p'));
+            currentDoc.paragraphs[idx].isEditing = false;
+            renderAll();
+            return;
+          }
+          const saveBtn = e.target.closest('[data-save-p]');
+          if (saveBtn) {
+            const idx = Number(saveBtn.getAttribute('data-save-p'));
+            const ta = document.getElementById(`edit-ta-${idx}`);
+            if (ta) {
+              currentDoc.paragraphs[idx].text = ta.value;
+              currentDoc.paragraphs[idx].replacements = []; // 手動改寫整段
+            }
+            currentDoc.paragraphs[idx].isEditing = false;
+            renderAll();
+            return;
+          }
+          const revBtn = e.target.closest('[data-revert-p]');
+          if (revBtn) {
+            const idx = Number(revBtn.getAttribute('data-revert-p'));
+            currentDoc.paragraphs[idx].text = currentDoc.paragraphs[idx].origText;
+            currentDoc.paragraphs[idx].replacements = [];
+            renderAll();
+            return;
+          }
+        });
+
+        // 確認一鍵替換
+        $('btnClosePop').addEventListener('click', hidePopover);
+        $('btnConfirmReplace').addEventListener('click', () => {
+          if (!activePopTarget || !currentDoc) return;
+          const { pIdx, term } = activePopTarget;
+          const toText = $('popCustomReplace').value;
+          const p = currentDoc.paragraphs[pIdx];
+          if (p) {
+            p.text = p.text.split(term).join(toText);
+            p.replacements.push({ from: term, to: toText });
+            renderAll();
+            showToast(`已將「${term}」替換為「${toText || '（刪除）'}」`);
+          }
+        });
+
+        // 詞庫增刪
+        $('btnAddDictTerm').addEventListener('click', () => {
+          const cat = $('newTermCat').value;
+          const term = $('newTermWord').value.trim();
+          const suggest = $('newTermSuggest').value.trim() || '請改用自然臺灣用語';
+          if (!term) { showToast('請輸入詞彙', '⚠️'); return; }
+          if (dict.some(d => d.term === term)) { showToast('此詞彙已在詞庫中', '⚠️'); return; }
+          dict.unshift({ cat, term, suggest });
+          saveDict();
+          renderDictManager();
+          renderAll();
+          $('newTermWord').value = '';
+          $('newTermSuggest').value = '';
+          showToast(`已新增「${term}」`);
+        });
+
+        $('dictTagsBox').addEventListener('click', e => {
+          const btn = e.target.closest('[data-del-dict]');
+          if (!btn) return;
+          const idx = Number(btn.getAttribute('data-del-dict'));
+          if (!isNaN(idx) && dict[idx]) {
+            const removed = dict[idx].term;
+            dict.splice(idx, 1);
+            saveDict();
+            renderDictManager();
+            renderAll();
+            showToast(`已移除「${removed}」`, '🗑️');
+          }
+        });
+
+        $('btnResetDict').addEventListener('click', () => {
+          dict = DEFAULT_DICT.map(x => ({ ...x }));
+          saveDict();
+          renderDictManager();
+          renderAll();
+          showToast('已重設為預設三色詞庫！');
+        });
+      }
+
+      function showToast(msg, icon = '✅') {
+        $('toastIcon').textContent = icon;
+        $('toastMsg').textContent = msg;
+        $('toast').classList.remove('translate-y-20', 'opacity-0');
+        $('toast').classList.add('translate-y-0', 'opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          $('toast').classList.add('translate-y-20', 'opacity-0');
+          $('toast').classList.remove('translate-y-0', 'opacity-100');
+        }, 2800);
+      }
+
+      function copyToClipboard(text, msg) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(msg))
+          .catch(() => showToast('請手動複製', '⚠️'));
+      }
+
+      function escapeRegExp(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+      function escapeHtml(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+    })();
+  </script>
+</body>
+</html>
