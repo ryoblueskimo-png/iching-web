@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>陳亮老師｜雲端文本檢核與保格式修改工作台</title>
+  <title>陳亮老師｜雲端文本檢核與套路透視工作台 v2.0</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,10 +35,19 @@
     ::-webkit-scrollbar-track { background: #F1ECE0; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb { background: #C8BEA6; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #9E937B; }
-    .mark-cn { background-color: #DC2626; color: #FFF; padding: 1px 5px; border-radius: 4px; font-weight: 600; cursor: pointer; }
+
+    /* 五色標記樣式 */
+    .mark-cn  { background-color: #DC2626; color: #FFF; padding: 1px 5px; border-radius: 4px; font-weight: 600; cursor: pointer; }
     .mark-net { background-color: #EA580C; color: #FFF; padding: 1px 5px; border-radius: 4px; font-weight: 600; cursor: pointer; }
-    .mark-ai { background-color: #7C3AED; color: #FFF; padding: 1px 5px; border-radius: 4px; font-weight: 600; cursor: pointer; }
-    .mark-cn:hover, .mark-net:hover, .mark-ai:hover { opacity: 0.88; text-decoration: underline; }
+    .mark-ai  { background-color: #7C3AED; color: #FFF; padding: 1px 5px; border-radius: 4px; font-weight: 600; cursor: pointer; }
+    .mark-pat { background-color: #DBEAFE; color: #1E3A8A; border-bottom: 2px solid #2563EB; padding: 1px 4px; border-radius: 4px; font-weight: 600; cursor: pointer; }
+    .mark-fun { background-color: #FCE7F3; color: #9D174D; border-bottom: 2px solid #DB2777; padding: 1px 4px; border-radius: 4px; font-weight: 600; cursor: pointer; }
+
+    .mark-cn:hover, .mark-net:hover, .mark-ai:hover, .mark-pat:hover, .mark-fun:hover {
+      opacity: 0.88;
+      text-decoration: underline;
+    }
+
     .para-flash { animation: flashBorder 1.4s ease; }
     @keyframes flashBorder {
       0% { box-shadow: 0 0 0 3px #B8860B; background-color: #FEF3C7; }
@@ -54,11 +63,12 @@
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-gold/20 border border-gold flex items-center justify-center text-2xl text-amber-300 shrink-0 select-none">☯</div>
         <div>
-          <h1 class="font-serif text-lg sm:text-xl font-bold tracking-wide text-amber-50">
-            雲端文本檢核與保格式修改工作台
+          <h1 class="font-serif text-lg sm:text-xl font-bold tracking-wide text-amber-50 flex items-center gap-2">
+            雲端文本檢核與套路透視工作台
+            <span class="text-[11px] font-sans font-bold px-2 py-0.5 rounded-full bg-gold/30 border border-gold text-amber-200">v2.0</span>
           </h1>
           <p class="text-xs text-slate-300">
-            多資料夾讀取・三色標記（中國用語／網路腔／AI渲染詞）・不跑格式存回 Google 文件
+            五色標記（中國用語／網路腔／AI渲染詞／AI隱形句型／商業漏斗）・套路濃度剖析・保格式存回 Google 文件
           </p>
         </div>
       </div>
@@ -66,7 +76,7 @@
         <button id="btnToggleSetup" type="button" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-inkLight hover:bg-slate-600 text-amber-100 border border-slate-500/50 transition cursor-pointer">
           ⚙️ 雲端連線設定
         </button>
-        <button id="btnOfflinePaste" type="button" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-inkLight hover:bg-slate-600 text-white border border-slate-500/50 transition cursor-pointer">
+        <button id="btnOfflinePaste" type="button" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-gold hover:bg-amber-600 text-white border border-amber-400/50 transition cursor-pointer">
           📋 離線貼上檢核
         </button>
         <span id="connBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-600 text-slate-200">尚未連線</span>
@@ -129,35 +139,121 @@
     </div>
   </section>
 
-  <!-- 主工作區：左欄逐段檢修（7 欄）＋ 右欄存檔與儀表板（5 欄） -->
+  <!-- 主工作區：左欄逐段檢修（7 欄）＋ 右欄剖析儀表板與存檔（5 欄） -->
   <main class="flex-1 max-w-[1520px] w-full mx-auto px-4 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-5">
 
-    <!-- 左欄：三色檢核與逐段修改區 -->
+    <!-- 左欄：五色檢核與逐段修改區 -->
     <section class="lg:col-span-7 flex flex-col bg-paperCard rounded-2xl border border-paperBorder shadow-sm overflow-hidden min-h-[560px] lg:h-[calc(100vh-230px)]">
       <div class="px-4 py-2.5 bg-[#F3EFE4] border-b border-paperBorder flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2 flex-wrap">
           <span class="text-sm font-bold text-ink" id="currentDocTitle">尚未載入文件</span>
           <a id="currentDocLink" href="#" target="_blank" class="hidden text-xs text-gold underline font-semibold">開啟原檔 ↗</a>
         </div>
-        <div class="flex items-center gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
           <span class="px-2 py-0.5 rounded bg-red-600 text-white font-semibold">紅：中國用語</span>
           <span class="px-2 py-0.5 rounded bg-orange-600 text-white font-semibold">橘：網路腔</span>
-          <span class="px-2 py-0.5 rounded bg-violet-600 text-white font-semibold">紫：AI渲染詞</span>
+          <span class="px-2 py-0.5 rounded bg-violet-600 text-white font-semibold">紫：AI渲染</span>
+          <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-900 border border-blue-400 font-semibold">藍：AI句型</span>
+          <span class="px-2 py-0.5 rounded bg-pink-100 text-pink-900 border border-pink-400 font-semibold">桃：商業漏斗</span>
         </div>
       </div>
 
       <!-- 逐段卡片區 -->
       <div id="paragraphsContainer" class="flex-1 overflow-y-auto p-4 space-y-3 bg-paper/40">
-        <div class="text-center text-slate-400 py-16 text-sm">
-          請由上方「讀取資料夾」並選擇一份 Google 文件，或點右上角「離線貼上檢核」立即試用。
+        <div class="text-center text-slate-400 py-16 text-sm leading-relaxed">
+          請由上方「讀取資料夾」並選擇一份 Google 文件，<br>
+          或點右上角「📋 離線貼上檢核」貼上網路招生文案，立即剖析套路濃度與商業漏斗結構。
         </div>
       </div>
     </section>
 
-    <!-- 右欄：存檔控制、三色命中清單、可折疊字數看板與詞庫管理 -->
+    <!-- 右欄：套路濃度儀表板、五色命中清單、存檔控制、字數看板與詞庫管理 -->
     <aside class="lg:col-span-5 flex flex-col gap-4 lg:h-[calc(100vh-230px)] lg:overflow-y-auto pr-0.5">
 
-      <!-- 卡片 1：存檔與更改名稱（保格式回寫） -->
+      <!-- 卡片 1（NEW）：套路濃度與商業漏斗透視看板 -->
+      <div class="bg-paperCard rounded-2xl border-2 border-ink/80 shadow-sm p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-serif text-base font-bold text-ink flex items-center gap-2">
+            <span class="w-1.5 h-5 rounded-full bg-blue-700 inline-block"></span>
+            AI 句型與商業套路透視看板
+          </h2>
+          <button id="btnCopyAnalysis" type="button" class="px-2.5 py-1 rounded-lg bg-ink hover:bg-inkLight text-white text-xs font-semibold transition cursor-pointer">
+            📋 複製解剖報告
+          </button>
+        </div>
+
+        <!-- 綜合套路濃度分數 -->
+        <div class="bg-paper rounded-xl border border-paperBorder p-3 mb-3">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-slate-600">綜合套路濃度指數（AI 骨架＋行銷漏斗）</span>
+            <span id="clicheLevelBadge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">尚未分析</span>
+          </div>
+          <div class="flex items-baseline gap-2 mb-2">
+            <span id="clicheScoreNum" class="text-3xl font-extrabold text-ink font-mono">0</span>
+            <span class="text-xs text-slate-500">/ 100 分</span>
+            <span id="funnelPivotText" class="ml-auto text-xs font-semibold text-pink-800"></span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+            <div id="clicheScoreBar" class="h-full bg-emerald-500 transition-all duration-500" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- 商業漏斗三階段計數 -->
+        <div class="grid grid-cols-3 gap-2 mb-3 text-center">
+          <div class="p-2 rounded-xl bg-rose-50/70 border border-rose-200">
+            <div class="text-[11px] font-bold text-rose-800">1. 焦慮觸發</div>
+            <div id="funAnxCount" class="text-lg font-extrabold text-rose-700 font-mono">0</div>
+          </div>
+          <div class="p-2 rounded-xl bg-fuchsia-50/70 border border-fuchsia-200">
+            <div class="text-[11px] font-bold text-fuchsia-800">2. 速成承諾</div>
+            <div id="funProCount" class="text-lg font-extrabold text-fuchsia-700 font-mono">0</div>
+          </div>
+          <div class="p-2 rounded-xl bg-pink-50/70 border border-pink-200">
+            <div class="text-[11px] font-bold text-pink-800">3. 導購收網</div>
+            <div id="funCtaCount" class="text-lg font-extrabold text-pink-700 font-mono">0</div>
+          </div>
+        </div>
+
+        <!-- 實證骨肉 vs 情緒空話比例尺 -->
+        <div class="mb-3">
+          <div class="flex items-center justify-between text-xs mb-1">
+            <span class="font-bold text-emerald-800">實證細節訊號：<span id="concreteCount">0</span></span>
+            <span class="font-bold text-pink-800">情緒／空話訊號：<span id="fluffCount">0</span></span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden flex">
+            <div id="concreteBar" class="h-full bg-emerald-600 transition-all duration-500" style="width: 50%;"></div>
+            <div id="fluffBar" class="h-full bg-pink-500 transition-all duration-500" style="width: 50%;"></div>
+          </div>
+          <div id="ratioHint" class="text-[11px] text-slate-500 mt-1">載入文章後自動評估「具體案例／條件邊界」與「抽象情緒渲染」比例。</div>
+        </div>
+
+        <!-- 結構異常警訊（反問密度、Emoji牆、AI骨架數） -->
+        <div id="structureAlertsBox" class="space-y-1 text-xs"></div>
+      </div>
+
+      <!-- 卡片 2：五色檢核命中清單 -->
+      <div class="bg-paperCard rounded-2xl border border-paperBorder shadow-sm p-4">
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="font-serif text-base font-bold text-ink flex items-center gap-2">
+            <span class="w-1.5 h-5 rounded-full bg-gold inline-block"></span>
+            檢核命中清單（點選自動定位）
+          </h2>
+          <span id="totalHitsBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">0 處</span>
+        </div>
+        <div class="flex flex-wrap gap-1.5 mb-3 text-xs">
+          <button data-filter="all" class="filter-btn px-2 py-1 rounded-lg bg-ink text-white font-semibold cursor-pointer ring-2 ring-gold">全部</button>
+          <button data-filter="cn"  class="filter-btn px-2 py-1 rounded-lg bg-paper border border-paperBorder text-red-700 font-semibold cursor-pointer">🔴 中國 (<span id="cntCn">0</span>)</button>
+          <button data-filter="net" class="filter-btn px-2 py-1 rounded-lg bg-paper border border-paperBorder text-orange-700 font-semibold cursor-pointer">🟠 網路 (<span id="cntNet">0</span>)</button>
+          <button data-filter="ai"  class="filter-btn px-2 py-1 rounded-lg bg-paper border border-paperBorder text-violet-700 font-semibold cursor-pointer">🟣 AI詞 (<span id="cntAi">0</span>)</button>
+          <button data-filter="pat" class="filter-btn px-2 py-1 rounded-lg bg-paper border border-paperBorder text-blue-800 font-semibold cursor-pointer">🔵 AI句型 (<span id="cntPat">0</span>)</button>
+          <button data-filter="fun" class="filter-btn px-2 py-1 rounded-lg bg-paper border border-paperBorder text-pink-800 font-semibold cursor-pointer">🩷 漏斗 (<span id="cntFun">0</span>)</button>
+        </div>
+        <div id="hitsListContainer" class="max-h-64 overflow-y-auto space-y-1.5 text-sm">
+          <div class="text-xs text-slate-400 p-2">載入文件後將自動顯示命中結果。</div>
+        </div>
+      </div>
+
+      <!-- 卡片 3：存回 Google 文件（保格式不跑版） -->
       <div class="bg-paperCard rounded-2xl border-2 border-gold/60 shadow-sm p-4">
         <div class="flex items-center justify-between mb-3">
           <h2 class="font-serif text-base font-bold text-ink flex items-center gap-2">
@@ -188,27 +284,7 @@
         </div>
       </div>
 
-      <!-- 卡片 2：三色問題詞彙命中清單 -->
-      <div class="bg-paperCard rounded-2xl border border-paperBorder shadow-sm p-4">
-        <div class="flex items-center justify-between mb-2.5">
-          <h2 class="font-serif text-base font-bold text-ink flex items-center gap-2">
-            <span class="w-1.5 h-5 rounded-full bg-gold inline-block"></span>
-            檢核命中清單（點選自動定位）
-          </h2>
-          <span id="totalHitsBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">0 處</span>
-        </div>
-        <div class="flex gap-1.5 mb-3 text-xs">
-          <button data-filter="all" class="filter-btn px-2.5 py-1 rounded-lg bg-ink text-white font-semibold cursor-pointer">全部</button>
-          <button data-filter="cn" class="filter-btn px-2.5 py-1 rounded-lg bg-paper border border-paperBorder text-red-700 font-semibold cursor-pointer">🔴 中國用語 (<span id="cntCn">0</span>)</button>
-          <button data-filter="net" class="filter-btn px-2.5 py-1 rounded-lg bg-paper border border-paperBorder text-orange-700 font-semibold cursor-pointer">🟠 網路腔 (<span id="cntNet">0</span>)</button>
-          <button data-filter="ai" class="filter-btn px-2.5 py-1 rounded-lg bg-paper border border-paperBorder text-violet-700 font-semibold cursor-pointer">🟣 AI渲染 (<span id="cntAi">0</span>)</button>
-        </div>
-        <div id="hitsListContainer" class="max-h-64 overflow-y-auto space-y-1.5 text-sm">
-          <div class="text-xs text-slate-400 p-2">載入文件後將自動顯示命中結果。</div>
-        </div>
-      </div>
-
-      <!-- 卡片 3：可折疊「總字數與五大區塊配額看板」（預設折疊收合） -->
+      <!-- 卡片 4：可折疊「總字數與五大區塊配額看板」 -->
       <details class="group bg-paperCard rounded-2xl border border-paperBorder shadow-sm">
         <summary class="px-4 py-3 font-serif text-base font-bold text-ink cursor-pointer select-none flex items-center justify-between">
           <span class="flex items-center gap-2">
@@ -231,33 +307,35 @@
             </button>
           </div>
           <div id="sectionsQuotaList" class="space-y-1.5 text-xs"></div>
-          <div id="outlinesQuotaList" class="grid grid-cols-2 gap-1.5 text-xs"></div>
         </div>
       </details>
 
-      <!-- 卡片 4：可折疊「自訂三色詞庫管理」 -->
+      <!-- 卡片 5：可折疊「自訂詞庫管理（支援商業漏斗詞擴充）」 -->
       <details class="group bg-paperCard rounded-2xl border border-paperBorder shadow-sm">
         <summary class="px-4 py-3 font-serif text-base font-bold text-ink cursor-pointer select-none flex items-center justify-between">
           <span class="flex items-center gap-2">
             <span class="w-1.5 h-5 rounded-full bg-gold inline-block"></span>
-            自訂三色檢核詞庫（共 <span id="dictTotalCount">0</span> 詞）
+            自訂檢核詞庫（共 <span id="dictTotalCount">0</span> 詞）
           </span>
           <span class="text-xs text-gold group-open:rotate-180 transition-transform">▼</span>
         </summary>
         <div class="px-4 pb-4 pt-2 border-t border-paperBorder space-y-3">
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-            <select id="newTermCat" class="sm:col-span-3 px-2 py-1.5 rounded-lg border border-paperBorder bg-white text-xs">
+            <select id="newTermCat" class="sm:col-span-4 px-2 py-1.5 rounded-lg border border-paperBorder bg-white text-xs">
               <option value="cn">🔴 中國用語</option>
               <option value="net">🟠 網路腔</option>
               <option value="ai">🟣 AI渲染</option>
+              <option value="fun_anx">🩷 漏斗：焦慮觸發</option>
+              <option value="fun_pro">🩷 漏斗：速成承諾</option>
+              <option value="fun_cta">🩷 漏斗：導購收網</option>
             </select>
-            <input id="newTermWord" type="text" placeholder="詞彙（如：賦能）" class="sm:col-span-4 px-2.5 py-1.5 rounded-lg border border-paperBorder bg-white text-xs">
-            <input id="newTermSuggest" type="text" placeholder="建議改法" class="sm:col-span-3 px-2.5 py-1.5 rounded-lg border border-paperBorder bg-white text-xs">
+            <input id="newTermWord" type="text" placeholder="詞彙（如：人生羅盤）" class="sm:col-span-3 px-2.5 py-1.5 rounded-lg border border-paperBorder bg-white text-xs">
+            <input id="newTermSuggest" type="text" placeholder="建議改法／註記" class="sm:col-span-3 px-2.5 py-1.5 rounded-lg border border-paperBorder bg-white text-xs">
             <button id="btnAddDictTerm" type="button" class="sm:col-span-2 px-2 py-1.5 rounded-lg bg-ink text-white text-xs font-semibold cursor-pointer">新增</button>
           </div>
-          <div id="dictTagsBox" class="max-h-44 overflow-y-auto flex flex-wrap gap-1.5 p-2 bg-paper rounded-lg border border-paperBorder"></div>
+          <div id="dictTagsBox" class="max-h-48 overflow-y-auto flex flex-wrap gap-1.5 p-2 bg-paper rounded-lg border border-paperBorder"></div>
           <div class="flex justify-between items-center text-xs">
-            <span class="text-slate-500">自動儲存在本機瀏覽器</span>
+            <span class="text-slate-500">自動儲存在本機瀏覽器（已保留 v1 自訂詞）</span>
             <button id="btnResetDict" type="button" class="text-red-700 font-semibold hover:underline cursor-pointer">重設預設詞庫</button>
           </div>
         </div>
@@ -267,15 +345,15 @@
   </main>
 
   <!-- 點擊標記彈出替換氣泡 -->
-  <div id="replacePopover" class="hidden fixed z-50 bg-ink text-paper border border-gold rounded-xl shadow-xl p-3 w-72 text-sm">
+  <div id="replacePopover" class="hidden fixed z-50 bg-ink text-paper border border-gold rounded-xl shadow-xl p-3 w-80 text-sm">
     <div class="flex items-center justify-between mb-1">
       <span id="popCatLabel" class="text-xs font-bold px-2 py-0.5 rounded bg-red-600 text-white">中國用語</span>
       <button id="btnClosePop" type="button" class="text-slate-300 hover:text-white text-xs cursor-pointer">✕</button>
     </div>
-    <div class="text-xs text-amber-200 mt-1">偵測到：<strong id="popOrigTerm" class="text-white"></strong></div>
-    <div class="text-xs text-slate-200 mt-1 mb-2">建議改法：<span id="popSuggestText" class="font-semibold text-amber-100"></span></div>
+    <div class="text-xs text-amber-200 mt-1">偵測到：<strong id="popOrigTerm" class="text-white break-all"></strong></div>
+    <div class="text-xs text-slate-200 mt-1 mb-2">建議／剖析：<span id="popSuggestText" class="font-semibold text-amber-100"></span></div>
     <div class="flex gap-1.5">
-      <input id="popCustomReplace" type="text" class="flex-1 px-2 py-1 rounded bg-white text-ink text-xs focus:outline-none" placeholder="輸入替換文字...">
+      <input id="popCustomReplace" type="text" class="flex-1 px-2 py-1 rounded bg-white text-ink text-xs focus:outline-none" placeholder="輸入替換文字（留空即刪除）...">
       <button id="btnConfirmReplace" type="button" class="px-2.5 py-1 rounded bg-gold hover:bg-amber-600 text-white text-xs font-bold cursor-pointer">替換</button>
     </div>
   </div>
@@ -284,13 +362,13 @@
   <div id="offlineModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-paperCard border-2 border-gold rounded-2xl max-w-2xl w-full p-5 shadow-2xl">
       <div class="flex items-center justify-between mb-3">
-        <h3 class="font-serif text-lg font-bold text-ink">📋 離線純文字貼上檢核</h3>
+        <h3 class="font-serif text-lg font-bold text-ink">📋 離線純文字貼上檢核（支援招生文案套路剖析）</h3>
         <button id="btnCloseOffline" type="button" class="text-slate-500 hover:text-ink font-bold cursor-pointer">✕</button>
       </div>
-      <textarea id="offlineTextarea" class="w-full h-64 p-3 rounded-xl border border-paperBorder bg-white text-sm focus:outline-none focus:border-gold" placeholder="在此貼上任意文章或單卦文字..."></textarea>
+      <textarea id="offlineTextarea" class="w-full h-64 p-3 rounded-xl border border-paperBorder bg-white text-sm focus:outline-none focus:border-gold" placeholder="在此貼上任意網路命理招生文案、社群貼文或單卦講義文字..."></textarea>
       <div class="flex justify-end gap-2 mt-3">
         <button id="btnCancelOffline" type="button" class="px-4 py-2 rounded-lg bg-slate-200 text-ink text-sm font-semibold cursor-pointer">取消</button>
-        <button id="btnApplyOffline" type="button" class="px-4 py-2 rounded-lg bg-ink text-white text-sm font-semibold cursor-pointer">載入檢核</button>
+        <button id="btnApplyOffline" type="button" class="px-4 py-2 rounded-lg bg-ink text-white text-sm font-semibold cursor-pointer">載入並剖析</button>
       </div>
     </div>
   </div>
@@ -307,12 +385,15 @@
     (function () {
       'use strict';
 
-      const KEY_API_URL = 'iching_cloud_api_url_v1';
-      const KEY_API_KEY = 'iching_cloud_api_key_v1';
+      const KEY_API_URL   = 'iching_cloud_api_url_v1';
+      const KEY_API_KEY   = 'iching_cloud_api_key_v1';
       const KEY_BOOKMARKS = 'iching_cloud_folder_bookmarks_v1';
-      const KEY_DICT = 'iching_cloud_3color_dict_v1';
+      const KEY_DICT_V1   = 'iching_cloud_3color_dict_v1';
+      const KEY_DICT_V2   = 'iching_cloud_5color_dict_v2';
 
-      // 預設三色詞庫：cn(中國用語/教育部對照表/禁用稱呼)、net(網路腔/短影音詞)、ai(AI渲染詞)
+      // ==========================================
+      // 1. 預設詞庫：原三色（cn / net / ai）＋ 新增商業漏斗三階段（fun_anx / fun_pro / fun_cta）
+      // ==========================================
       const DEFAULT_DICT = [
         // 🔴 中國用語與禁用稱呼
         { cat: 'cn', term: '主理人', suggest: '老闆／負責人／老師' },
@@ -362,6 +443,7 @@
         { cat: 'cn', term: '一次性', suggest: '單次／免洗' },
         { cat: 'cn', term: '端口', suggest: '連接埠' },
         { cat: 'cn', term: '營銷號', suggest: '行銷帳號' },
+
         // 🟠 網路用語／短影音渲染腔
         { cat: 'net', term: '一點都不玄', suggest: '（刪去或改為平實敘述）' },
         { cat: 'net', term: '說穿了就是', suggest: '其實就是／說白了就是' },
@@ -376,7 +458,8 @@
         { cat: 'net', term: '天花板', suggest: '最高水準' },
         { cat: 'net', term: '踩雷', suggest: '觸礁／誤判' },
         { cat: 'net', term: '翻車', suggest: '失策／挫敗' },
-        // 🟣 AI 腔高頻渲染詞（不誤傷正常起承轉合與因果）
+
+        // 🟣 AI 腔高頻渲染詞
         { cat: 'ai', term: '核心張力', suggest: '核心考驗／關鍵處' },
         { cat: 'ai', term: '脫險實錄', suggest: '脫險歷程' },
         { cat: 'ai', term: '困鎖死局', suggest: '長期困頓' },
@@ -387,20 +470,121 @@
         { cat: 'ai', term: '拆解', suggest: '闡釋／剖析' },
         { cat: 'ai', term: '綜上所述', suggest: '總結來說' },
         { cat: 'ai', term: '總而言之', suggest: '簡言之' },
-        { cat: 'ai', term: '歸根究柢', suggest: '追根究底' }
+        { cat: 'ai', term: '歸根究柢', suggest: '追根究底' },
+
+        // 🩷 商業漏斗 1：焦慮觸發（製造痛點／歸因安撫）
+        { cat: 'fun_anx', term: '你是不是也', suggest: '【漏斗：焦慮破題】常見罐頭反問，改以具體現象切入' },
+        { cat: 'fun_anx', term: '你是不是', suggest: '【漏斗：焦慮破題】誘發對號入座的反問句' },
+        { cat: 'fun_anx', term: '你是否曾', suggest: '【漏斗：焦慮破題】誘發焦慮的制式開頭' },
+        { cat: 'fun_anx', term: '明明很努力', suggest: '【漏斗：焦慮破題】標準職場／運勢挫折話術' },
+        { cat: 'fun_anx', term: '懷才不遇', suggest: '【漏斗：焦慮破題】情緒放大詞' },
+        { cat: 'fun_anx', term: '總差臨門一腳', suggest: '【漏斗：焦慮破題】典型命理招生痛點句' },
+        { cat: 'fun_anx', term: '總是卡關', suggest: '【漏斗：焦慮破題】抽象焦慮詞，缺乏具體情境' },
+        { cat: 'fun_anx', term: '這不是你的錯', suggest: '【漏斗：歸因安撫】替讀者免責，鋪陳賣課理由' },
+        { cat: 'fun_anx', term: '少走彎路', suggest: '【漏斗：焦慮破題】暗示不買課就會浪費時間' },
+        { cat: 'fun_anx', term: '走彎路', suggest: '【漏斗：焦慮破題】製造決策恐懼' },
+        { cat: 'fun_anx', term: '內耗', suggest: '【漏斗：焦慮破題】高頻情緒標籤詞' },
+        { cat: 'fun_anx', term: '打破迷茫', suggest: '【漏斗：焦慮破題】空泛情緒詞' },
+        { cat: 'fun_anx', term: '為什麼別人', suggest: '【漏斗：焦慮破題】比較心理誘餌' },
+        { cat: 'fun_anx', term: '無力感', suggest: '【漏斗：焦慮破題】情緒鋪墊詞' },
+
+        // 🩷 商業漏斗 2：速成承諾（宏大包裝／淡化門檻）
+        { cat: 'fun_pro', term: '零基礎', suggest: '【漏斗：速成承諾】淡化學習門檻，建議改為說明實際先備條件' },
+        { cat: 'fun_pro', term: '輕鬆掌握', suggest: '【漏斗：速成承諾】過度承諾低成本回報' },
+        { cat: 'fun_pro', term: '一秒看懂', suggest: '【漏斗：速成承諾】誇張速成話術' },
+        { cat: 'fun_pro', term: '快速上手', suggest: '【漏斗：速成承諾】淡化實務練習門檻' },
+        { cat: 'fun_pro', term: '不用死背', suggest: '【漏斗：速成承諾】命理課程高頻賣點套話' },
+        { cat: 'fun_pro', term: '不費力', suggest: '【漏斗：速成承諾】捷徑誘餌' },
+        { cat: 'fun_pro', term: '徹底翻轉', suggest: '【漏斗：速成承諾】誇大轉變幅度的空泛承諾' },
+        { cat: 'fun_pro', term: '人生羅盤', suggest: '【漏斗：宏大包裝】AI 最愛用的命理空泛比喻' },
+        { cat: 'fun_pro', term: '人生導航', suggest: '【漏斗：宏大包裝】命理行銷罐頭比喻' },
+        { cat: 'fun_pro', term: '人生說明書', suggest: '【漏斗：宏大包裝】命理行銷罐頭比喻' },
+        { cat: 'fun_pro', term: '天賦密碼', suggest: '【漏斗：宏大包裝】缺乏推演細節的華麗空詞' },
+        { cat: 'fun_pro', term: '財富密碼', suggest: '【漏斗：宏大包裝】誇張利益誘餌' },
+        { cat: 'fun_pro', term: '千年智慧', suggest: '【漏斗：宏大包裝】AI 常用空泛權威修辭' },
+        { cat: 'fun_pro', term: '科學邏輯', suggest: '【漏斗：宏大包裝】未附推演細節的權威標籤' },
+        { cat: 'fun_pro', term: '逆天改命', suggest: '【漏斗：速成承諾】過度渲染宿命翻轉' },
+        { cat: 'fun_pro', term: '專屬指南', suggest: '【漏斗：宏大包裝】AI 高頻結尾承諾詞' },
+
+        // 🩷 商業漏斗 3：導購收網（稀缺逼單／名單收集）
+        { cat: 'fun_cta', term: '限額', suggest: '【漏斗：導購收網】稀缺感逼單話術' },
+        { cat: 'fun_cta', term: '名額有限', suggest: '【漏斗：導購收網】製造錯過恐懼' },
+        { cat: 'fun_cta', term: '早鳥優惠', suggest: '【漏斗：導購收網】限時促購' },
+        { cat: 'fun_cta', term: '早鳥', suggest: '【漏斗：導購收網】價格階梯促購' },
+        { cat: 'fun_cta', term: '限時優惠', suggest: '【漏斗：導購收網】時間壓力逼單' },
+        { cat: 'fun_cta', term: '最後機會', suggest: '【漏斗：導購收網】緊迫感收網' },
+        { cat: 'fun_cta', term: '免費講座', suggest: '【漏斗：導購收網】標準前導名單漏斗' },
+        { cat: 'fun_cta', term: '免費領取', suggest: '【漏斗：導購收網】名單誘餌' },
+        { cat: 'fun_cta', term: '私訊', suggest: '【漏斗：導購收網】引導轉入私域成交' },
+        { cat: 'fun_cta', term: '留言關鍵字', suggest: '【漏斗：導購收網】演算法互動＋自動發訊漏斗' },
+        { cat: 'fun_cta', term: '立即報名', suggest: '【漏斗：導購收網】直接行動呼籲（CTA）' },
+        { cat: 'fun_cta', term: '馬上卡位', suggest: '【漏斗：導購收網】緊迫感行動呼籲' },
+        { cat: 'fun_cta', term: '領取祕笈', suggest: '【漏斗：導購收網】名單誘餌' },
+        { cat: 'fun_cta', term: '領取秘笈', suggest: '【漏斗：導購收網】名單誘餌' }
       ];
+
+      // ==========================================
+      // 2. AI 隱形句型正則雷達（抓句式骨架，不因換詞而失效）
+      // ==========================================
+      const AI_PATTERNS = [
+        {
+          id: 'not_but',
+          label: '不是…而是…轉折骨架',
+          regex: /不是[^，。！？\n]{1,22}[，、]?而是/g,
+          suggest: 'AI 最常出現的對比公式，建議直接正面陳述觀點，避免每段都先否定再肯定'
+        },
+        {
+          id: 'rather_than',
+          label: '與其說…不如說…骨架',
+          regex: /與其說[^，。！？\n]{1,22}[，、]?不如說/g,
+          suggest: '典型 AI 說理過渡句型，可改為更俐落的單句判斷'
+        },
+        {
+          id: 'not_only',
+          label: '不僅…更…遞進骨架',
+          regex: /不僅[^，。！？\n]{1,22}[，、]?(?:更|而且|還能)/g,
+          suggest: 'AI 高頻遞進包裝，容易流於空泛誇大，建議直接舉出具體事實'
+        },
+        {
+          id: 'true_x_is_not',
+          label: '真正的…從來不是…金句公式',
+          regex: /真正的[^，。！？\n]{1,14}(?:從來不是|不是|不在於)/g,
+          suggest: '標準社群雞湯／AI 金句開頭，建議改以實務經驗或條件分析取代'
+        },
+        {
+          id: 'no_longer_just',
+          label: '不再只是…而是…升級公式',
+          regex: /不再只是[^，。！？\n]{1,22}[，、]?而是/g,
+          suggest: 'AI 行銷文案常見的價值拔高句型'
+        },
+        {
+          id: 'ai_bridge',
+          label: 'AI 制式過渡套語',
+          regex: /(?:說到底|歸根結底|換句話說|值得深思的是|不可否認的是|更重要的是|換個角度來看)/g,
+          suggest: 'AI 銜接段落的制式轉折詞，刪掉後通常更自然俐落'
+        }
+      ];
+
+      // 實證細節正則（用於計算「實證骨肉 vs 情緒空話」比例尺）
+      const CONCRETE_SIGNALS = [
+        /\d{2,4}\s*年/g,
+        /\d+\s*(?:小時|分鐘|天|週|個月|個案例|題|元|%|％|卦|爻)/g,
+        /(?:前提|邊界|限制|不適合|無法解決|例外|反例|風險|成本|門檻|代價|誤判|實務上|案例|卦象|爻辭|史實|典故)/g
+      ];
+
+      const EMOJI_BULLET_REGEX = /^[\s]*[✅🔥✨💡👉📌🌟🚀🎯💎⚡🔔👇📈💰🔮🧿❤️🧡💛💚💙💜]/;
 
       let dict = loadDict();
       let bookmarks = loadBookmarks();
-      let currentDoc = null; // { docId, title, url, isOffline, paragraphs: [{ idx, origText, text, heading, replacements: [], isEditing: false }] }
+      let currentDoc = null;
       let activeFilter = 'all';
-      let activePopTarget = null; // { pIdx, term, suggest, cat }
+      let activePopTarget = null;
       let latestReportText = '';
+      let latestAnalysisReport = '';
       let toastTimer = null;
 
       const $ = id => document.getElementById(id);
 
-      // 初始化
       init();
 
       function init() {
@@ -415,18 +599,36 @@
         bindEvents();
       }
 
+      // 載入詞庫（自動相容匯入 v1 使用者自訂詞）
       function loadDict() {
         try {
-          const s = localStorage.getItem(KEY_DICT);
-          if (s) {
-            const arr = JSON.parse(s);
+          const s2 = localStorage.getItem(KEY_DICT_V2);
+          if (s2) {
+            const arr = JSON.parse(s2);
             if (Array.isArray(arr) && arr.length > 0) return arr;
           }
-        } catch (e) {}
-        return DEFAULT_DICT.map(x => ({ ...x }));
+          // 首次升級：合併 v1 自訂詞 + v2 預設詞庫
+          const base = DEFAULT_DICT.map(x => ({ ...x }));
+          const s1 = localStorage.getItem(KEY_DICT_V1);
+          if (s1) {
+            const oldArr = JSON.parse(s1);
+            if (Array.isArray(oldArr)) {
+              oldArr.forEach(item => {
+                if (item && item.term && !base.some(b => b.term === item.term)) {
+                  base.unshift({ cat: item.cat || 'cn', term: item.term, suggest: item.suggest || '請調整用語' });
+                }
+              });
+            }
+          }
+          localStorage.setItem(KEY_DICT_V2, JSON.stringify(base));
+          return base;
+        } catch (e) {
+          return DEFAULT_DICT.map(x => ({ ...x }));
+        }
       }
+
       function saveDict() {
-        try { localStorage.setItem(KEY_DICT, JSON.stringify(dict)); } catch (e) {}
+        try { localStorage.setItem(KEY_DICT_V2, JSON.stringify(dict)); } catch (e) {}
       }
 
       function loadBookmarks() {
@@ -436,6 +638,7 @@
         } catch (e) {}
         return [];
       }
+
       function saveBookmark(name, folderInput) {
         if (!folderInput) return;
         const idx = bookmarks.findIndex(b => b.folderInput === folderInput);
@@ -445,6 +648,7 @@
         try { localStorage.setItem(KEY_BOOKMARKS, JSON.stringify(bookmarks)); } catch (e) {}
         renderBookmarks();
       }
+
       function renderBookmarks() {
         const sel = $('folderBookmarks');
         sel.innerHTML = '<option value="">常用資料夾書籤...</option>' +
@@ -500,10 +704,7 @@
 
       async function loadFolder() {
         const folderInput = $('folderInput').value.trim();
-        if (!folderInput) {
-          showToast('請貼上 Google 雲端資料夾網址或 ID', '⚠️');
-          return;
-        }
+        if (!folderInput) { showToast('請貼上 Google 雲端資料夾網址或 ID', '⚠️'); return; }
         $('btnLoadFolder').disabled = true;
         $('btnLoadFolder').textContent = '讀取中...';
         try {
@@ -531,10 +732,7 @@
 
       async function loadSelectedDoc() {
         const docId = $('docSelect').value;
-        if (!docId) {
-          showToast('請先選擇一份文件', '⚠️');
-          return;
-        }
+        if (!docId) { showToast('請先選擇一份文件', '⚠️'); return; }
         $('btnLoadDoc').disabled = true;
         $('btnLoadDoc').textContent = '載入中...';
         try {
@@ -563,7 +761,7 @@
           $('saveTitleInput').value = data.title;
           $('saveResultBox').classList.add('hidden');
           renderAll();
-          showToast(`已載入「${data.title}」`);
+          showToast(`已載入「${data.title}」並完成五色剖析`);
         } catch (err) {
           if (err.message !== 'NO_API_URL') showToast('載入文件失敗', '⚠️');
         } finally {
@@ -588,19 +786,16 @@
             isEditing: false
           }))
         };
-        $('currentDocTitle').textContent = '離線貼上文稿（僅檢核與複製）';
+        $('currentDocTitle').textContent = '離線貼上文稿（僅檢核、剖析與複製）';
         $('currentDocLink').classList.add('hidden');
         $('saveTitleInput').value = '離線貼上文稿';
         $('saveResultBox').classList.add('hidden');
         renderAll();
-        showToast('已載入離線文稿進行三色檢核！');
+        showToast('已載入離線文稿，完成五色與商業套路剖析！');
       }
 
       async function saveDoc(mode) {
-        if (!currentDoc) {
-          showToast('尚未載入任何文件', '⚠️');
-          return;
-        }
+        if (!currentDoc) { showToast('尚未載入任何文件', '⚠️'); return; }
         if (currentDoc.isOffline) {
           const fullText = currentDoc.paragraphs.map(p => p.text).join('\n');
           copyToClipboard(fullText, '離線模式：已將修改後的完整文字複製到剪貼簿！');
@@ -652,8 +847,90 @@
       }
 
       // ==========================================
-      // 核心掃描與渲染
+      // 3. 核心五色掃描、區間非重疊高亮與套路統計
       // ==========================================
+      function normalizeGroup(cat) {
+        if (cat.startsWith('fun')) return 'fun';
+        return cat;
+      }
+
+      function getCategoryMeta(cat) {
+        switch (cat) {
+          case 'cn':      return { label: '🔴 中國用語', cls: 'mark-cn',  dot: 'bg-red-600',    popBg: 'bg-red-600',    prio: 1 };
+          case 'net':     return { label: '🟠 網路腔',   cls: 'mark-net', dot: 'bg-orange-600', popBg: 'bg-orange-600', prio: 2 };
+          case 'ai':      return { label: '🟣 AI渲染詞', cls: 'mark-ai',  dot: 'bg-violet-600', popBg: 'bg-violet-600', prio: 3 };
+          case 'fun_anx': return { label: '🩷 漏斗：焦慮觸發', cls: 'mark-fun', dot: 'bg-rose-600',    popBg: 'bg-rose-700',    prio: 4 };
+          case 'fun_pro': return { label: '🩷 漏斗：速成承諾', cls: 'mark-fun', dot: 'bg-fuchsia-600', popBg: 'bg-fuchsia-700', prio: 4 };
+          case 'fun_cta': return { label: '🩷 漏斗：導購收網', cls: 'mark-fun', dot: 'bg-pink-600',    popBg: 'bg-pink-700',    prio: 4 };
+          case 'pat':     return { label: '🔵 AI隱形句型',     cls: 'mark-pat', dot: 'bg-blue-600',    popBg: 'bg-blue-700',    prio: 5 };
+          default:        return { label: '檢核提示', cls: 'mark-ai', dot: 'bg-slate-600', popBg: 'bg-slate-600', prio: 6 };
+        }
+      }
+
+      function scanParagraphSpans(text, dictRegex, dictMap) {
+        const rawMatches = [];
+        if (!text) return { accepted: [], allParagraphHits: [] };
+
+        // A. 掃描詞庫（cn / net / ai / fun_*）
+        if (dictRegex) {
+          dictRegex.lastIndex = 0;
+          let m;
+          while ((m = dictRegex.exec(text)) !== null) {
+            const term = m[0];
+            const info = dictMap.get(term);
+            if (info) {
+              rawMatches.push({
+                start: m.index,
+                end: m.index + term.length,
+                cat: info.cat,
+                group: normalizeGroup(info.cat),
+                term,
+                suggest: info.suggest,
+                prio: getCategoryMeta(info.cat).prio
+              });
+            }
+          }
+        }
+
+        // B. 掃描 AI 隱形句型正則（pat）
+        AI_PATTERNS.forEach(pRule => {
+          const rx = new RegExp(pRule.regex.source, 'g');
+          let m;
+          while ((m = rx.exec(text)) !== null) {
+            rawMatches.push({
+              start: m.index,
+              end: m.index + m[0].length,
+              cat: 'pat',
+              group: 'pat',
+              term: m[0],
+              label: pRule.label,
+              suggest: `【${pRule.label}】${pRule.suggest}`,
+              prio: 5
+            });
+          }
+        });
+
+        // 排序以挑選不重疊的內文高亮區間（優先序高者、較長者優先）
+        const sortedForHighlight = [...rawMatches].sort((a, b) => {
+          if (a.start !== b.start) return a.start - b.start;
+          if (a.prio !== b.prio) return a.prio - b.prio;
+          return (b.end - b.start) - (a.end - a.start);
+        });
+
+        const accepted = [];
+        let cursor = 0;
+        for (const item of sortedForHighlight) {
+          if (item.start >= cursor) {
+            accepted.push(item);
+            cursor = item.end;
+          }
+        }
+
+        // 清單統計保留所有命中（即使句型與漏斗詞重疊，右側清單仍完整揭露）
+        const allParagraphHits = [...rawMatches].sort((a, b) => a.start - b.start);
+        return { accepted, allParagraphHits };
+      }
+
       function renderAll() {
         hidePopover();
         if (!currentDoc) return;
@@ -661,31 +938,44 @@
         const sortedDict = [...dict].filter(d => d.term).sort((a, b) => b.term.length - a.term.length);
         const dictMap = new Map();
         sortedDict.forEach(d => dictMap.set(d.term, d));
-        const pattern = sortedDict.length > 0 ? sortedDict.map(d => escapeRegExp(d.term)).join('|') : null;
-        const regex = pattern ? new RegExp(`(${pattern})`, 'g') : null;
+        const patternStr = sortedDict.length > 0 ? sortedDict.map(d => escapeRegExp(d.term)).join('|') : null;
+        const dictRegex = patternStr ? new RegExp(`(${patternStr})`, 'g') : null;
 
         const allHits = [];
         let modifiedCount = 0;
+        const nonEmptyParagraphs = [];
 
         const htmlParts = currentDoc.paragraphs.map((p, pIdx) => {
           const isMod = p.text !== p.origText;
           if (isMod) modifiedCount++;
           if (!p.text.trim() && !p.isEditing) return '';
 
-          // 掃描此段命中
-          let renderedText = escapeHtml(p.text);
-          if (regex && p.text) {
-            const parts = p.text.split(regex);
-            renderedText = parts.map((part, i) => {
-              if (i % 2 === 1 && dictMap.has(part)) {
-                const info = dictMap.get(part);
-                allHits.push({ pIdx, cat: info.cat, term: part, suggest: info.suggest });
-                const cls = info.cat === 'cn' ? 'mark-cn' : (info.cat === 'net' ? 'mark-net' : 'mark-ai');
-                return `<mark class="${cls}" data-pidx="${pIdx}" data-cat="${info.cat}" data-term="${escapeHtml(part)}" data-suggest="${escapeHtml(info.suggest)}">${escapeHtml(part)}</mark>`;
-              }
-              return escapeHtml(part);
-            }).join('');
+          nonEmptyParagraphs.push({ pIdx, text: p.text });
+
+          const { accepted, allParagraphHits } = scanParagraphSpans(p.text, dictRegex, dictMap);
+          allParagraphHits.forEach(h => allHits.push({ ...h, pIdx }));
+
+          // 組裝安全高亮 HTML
+          let renderedText = '';
+          let lastPos = 0;
+          accepted.forEach(span => {
+            if (span.start > lastPos) {
+              renderedText += escapeHtml(p.text.slice(lastPos, span.start));
+            }
+            const meta = getCategoryMeta(span.cat);
+            renderedText += `<mark class="${meta.cls}" data-pidx="${pIdx}" data-cat="${span.cat}" data-term="${escapeHtml(span.term)}" data-suggest="${escapeHtml(span.suggest)}">${escapeHtml(span.term)}</mark>`;
+            lastPos = span.end;
+          });
+          if (lastPos < p.text.length) {
+            renderedText += escapeHtml(p.text.slice(lastPos));
           }
+
+          // 段落頂部微標籤（標示此段出現的漏斗階段或 AI 句型）
+          const paraBadges = [];
+          if (allParagraphHits.some(h => h.cat === 'pat'))     paraBadges.push('<span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 font-bold">🔵 AI句型</span>');
+          if (allParagraphHits.some(h => h.cat === 'fun_anx')) paraBadges.push('<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 font-bold">🩷 焦慮觸發</span>');
+          if (allParagraphHits.some(h => h.cat === 'fun_pro')) paraBadges.push('<span class="px-1.5 py-0.5 rounded bg-fuchsia-100 text-fuchsia-800 font-bold">🩷 速成承諾</span>');
+          if (allParagraphHits.some(h => h.cat === 'fun_cta')) paraBadges.push('<span class="px-1.5 py-0.5 rounded bg-pink-100 text-pink-800 font-bold">🩷 導購收網</span>');
 
           const isHeading = p.heading && p.heading.includes('HEADING');
           const textCls = isHeading ? 'font-serif font-bold text-base text-ink' : 'text-[15px] text-ink leading-relaxed';
@@ -707,10 +997,11 @@
 
           return `
             <div id="para-${pIdx}" class="p-3.5 rounded-xl bg-paperCard border ${isMod ? 'border-emerald-400 bg-emerald-50/30' : 'border-paperBorder'} hover:border-gold/60 transition">
-              <div class="flex items-center justify-between mb-1.5 text-xs">
-                <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5 text-xs">
+                <div class="flex flex-wrap items-center gap-1.5">
                   <span class="text-slate-400 font-mono">#${pIdx + 1}</span>
                   ${isMod ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">已修改</span>' : ''}
+                  ${paraBadges.join('')}
                 </div>
                 <div class="flex items-center gap-2">
                   ${isMod ? `<button type="button" data-revert-p="${pIdx}" class="text-slate-500 hover:text-red-600 underline cursor-pointer">還原</button>` : ''}
@@ -730,28 +1021,34 @@
           ? 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300'
           : 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-600';
 
-        // 更新右側命中清單
-        const cnHits = allHits.filter(h => h.cat === 'cn');
-        const netHits = allHits.filter(h => h.cat === 'net');
-        const aiHits = allHits.filter(h => h.cat === 'ai');
-        $('cntCn').textContent = cnHits.length;
+        // 更新五色計數與清單
+        const cnHits  = allHits.filter(h => h.group === 'cn');
+        const netHits = allHits.filter(h => h.group === 'net');
+        const aiHits  = allHits.filter(h => h.group === 'ai');
+        const patHits = allHits.filter(h => h.group === 'pat');
+        const funHits = allHits.filter(h => h.group === 'fun');
+
+        $('cntCn').textContent  = cnHits.length;
         $('cntNet').textContent = netHits.length;
-        $('cntAi').textContent = aiHits.length;
+        $('cntAi').textContent  = aiHits.length;
+        $('cntPat').textContent = patHits.length;
+        $('cntFun').textContent = funHits.length;
+
         $('totalHitsBadge').textContent = `${allHits.length} 處`;
         $('totalHitsBadge').className = allHits.length === 0
           ? 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800'
           : 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-red-800';
 
-        const filteredHits = activeFilter === 'all' ? allHits : allHits.filter(h => h.cat === activeFilter);
+        const filteredHits = activeFilter === 'all' ? allHits : allHits.filter(h => h.group === activeFilter);
         if (filteredHits.length === 0) {
-          $('hitsListContainer').innerHTML = '<div class="text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl p-3">✅ 目前分類無命中任何問題詞彙。</div>';
+          $('hitsListContainer').innerHTML = '<div class="text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl p-3">✅ 目前分類無命中任何項目。</div>';
         } else {
           $('hitsListContainer').innerHTML = filteredHits.map(h => {
-            const badge = h.cat === 'cn' ? 'bg-red-600' : (h.cat === 'net' ? 'bg-orange-600' : 'bg-violet-600');
+            const meta = getCategoryMeta(h.cat);
             return `
               <div data-jump-p="${h.pIdx}" class="flex items-center justify-between px-3 py-2 rounded-xl bg-paper hover:bg-goldLight/60 border border-paperBorder cursor-pointer transition">
                 <div class="min-w-0 pr-2">
-                  <span class="inline-block w-2 h-2 rounded-full ${badge} mr-1"></span>
+                  <span class="inline-block w-2 h-2 rounded-full ${meta.dot} mr-1"></span>
                   <strong class="text-ink">${escapeHtml(h.term)}</strong>
                   <span class="text-slate-400 mx-1">→</span>
                   <span class="text-xs text-slate-600">${escapeHtml(h.suggest)}</span>
@@ -762,12 +1059,146 @@
           }).join('');
         }
 
-        // 更新可折疊的字數與五大區塊看板
-        updateQuotaDashboard(currentDoc.paragraphs.map(p => p.text).join('\n'));
+        const fullRawText = currentDoc.paragraphs.map(p => p.text).join('\n');
+        updateAnalysisDashboard(fullRawText, nonEmptyParagraphs, allHits);
+        updateQuotaDashboard(fullRawText);
       }
 
       // ==========================================
-      // 可折疊字數與五大區塊配額精算（沿用原驗算器標準）
+      // 4. 套路濃度、商業漏斗與反空話儀表板運算
+      // ==========================================
+      function updateAnalysisDashboard(fullText, nonEmptyParas, allHits) {
+        const totalChars = Math.max(1, countChars(fullText));
+        const patHits = allHits.filter(h => h.cat === 'pat');
+        const aiHits  = allHits.filter(h => h.cat === 'ai');
+        const anxHits = allHits.filter(h => h.cat === 'fun_anx');
+        const proHits = allHits.filter(h => h.cat === 'fun_pro');
+        const ctaHits = allHits.filter(h => h.cat === 'fun_cta');
+
+        $('funAnxCount').textContent = anxHits.length;
+        $('funProCount').textContent = proHits.length;
+        $('funCtaCount').textContent = ctaHits.length;
+
+        // 偵測「切入導購」轉折點
+        if (ctaHits.length > 0 && nonEmptyParas.length > 0) {
+          const firstCtaParaIdx = ctaHits[0].pIdx;
+          const posInNonEmpty = nonEmptyParas.findIndex(x => x.pIdx === firstCtaParaIdx);
+          const pct = Math.round(((posInNonEmpty + 1) / nonEmptyParas.length) * 100);
+          $('funnelPivotText').textContent = `⚡ 第 ${firstCtaParaIdx + 1} 段（約 ${pct}% 處）切入導購`;
+        } else {
+          $('funnelPivotText').textContent = '無明顯導購收網';
+        }
+
+        // 偵測結構異常：開頭反問誘餌、Emoji 列點牆、過量驚嘆號
+        const topSlice = nonEmptyParas.slice(0, Math.max(2, Math.ceil(nonEmptyParas.length * 0.3)));
+        const topQuestions = (topSlice.map(x => x.text).join('\n').match(/[？?]/g) || []).length;
+        const emojiBulletLines = nonEmptyParas.filter(x => EMOJI_BULLET_REGEX.test(x.text)).length;
+        const exclamationCount = (fullText.match(/[！!]/g) || []).length;
+
+        // 計算實證細節 vs 情緒空話
+        let concreteCount = 0;
+        CONCRETE_SIGNALS.forEach(rx => {
+          const m = fullText.match(rx);
+          if (m) concreteCount += m.length;
+        });
+        const fluffCount = aiHits.length + anxHits.length + proHits.length + Math.floor(exclamationCount / 3);
+
+        $('concreteCount').textContent = concreteCount;
+        $('fluffCount').textContent = fluffCount;
+
+        const sumRatio = concreteCount + fluffCount;
+        const concretePct = sumRatio === 0 ? 50 : Math.round((concreteCount / sumRatio) * 100);
+        const fluffPct = 100 - concretePct;
+        $('concreteBar').style.width = `${concretePct}%`;
+        $('fluffBar').style.width = `${fluffPct}%`;
+
+        if (sumRatio === 0) {
+          $('ratioHint').textContent = '目前訊號偏少，文章語氣趨於平淡中性。';
+        } else if (concretePct >= 65) {
+          $('ratioHint').textContent = `實證比例 ${concretePct}%：包含具體數字、案例或條件邊界，較像真人實務分享。`;
+        } else if (concretePct <= 35) {
+          $('ratioHint').textContent = `空話／情緒比例高達 ${fluffPct}%：偏重抽象修飾與情緒鋪陳，缺乏具體推演細節。`;
+        } else {
+          $('ratioHint').textContent = `實證 ${concretePct}% ／ 情緒 ${fluffPct}%：兼具敘事與行銷修飾，建議檢視是否套用固定漏斗。`;
+        }
+
+        // 綜合套路濃度分數（0 ~ 100）
+        const funnelStagesHit = (anxHits.length > 0 ? 1 : 0) + (proHits.length > 0 ? 1 : 0) + (ctaHits.length > 0 ? 1 : 0);
+        const densityFactor = Math.min(1.5, 600 / Math.max(250, totalChars)); // 短文命中同樣次數濃度更高
+
+        let score = 0;
+        score += Math.min(28, patHits.length * 9 * densityFactor);           // AI 隱形句型
+        score += Math.min(24, (anxHits.length + proHits.length + ctaHits.length) * 4.5 * densityFactor); // 漏斗詞
+        score += funnelStagesHit === 3 ? 22 : (funnelStagesHit === 2 ? 12 : 0); // 完整三段漏斗加權
+        score += Math.min(12, aiHits.length * 4);                            // AI 渲染詞
+        score += emojiBulletLines >= 3 ? 8 : 0;                              // Emoji 列點牆
+        score += topQuestions >= 3 ? 6 : 0;                                  // 開頭高頻反問
+        if (concreteCount >= 6 && funnelStagesHit < 2) score = Math.max(0, score - 10); // 實證豐富減分
+
+        score = Math.min(100, Math.round(score));
+        $('clicheScoreNum').textContent = score;
+        $('clicheScoreBar').style.width = `${score}%`;
+
+        let levelText = '🟢 真人原創／平實風格';
+        let levelCls  = 'bg-emerald-100 text-emerald-800';
+        let barCls    = 'bg-emerald-500';
+        if (score >= 71) {
+          levelText = '🔴 重度 AI 罐頭＋標準商業漏斗';
+          levelCls  = 'bg-red-100 text-red-800';
+          barCls    = 'bg-red-600';
+        } else if (score >= 46) {
+          levelText = '🟠 高度套版／疑似 AI 草稿微調';
+          levelCls  = 'bg-orange-100 text-orange-800';
+          barCls    = 'bg-orange-500';
+        } else if (score >= 21) {
+          levelText = '🟡 輕度行銷修飾';
+          levelCls  = 'bg-amber-100 text-amber-800';
+          barCls    = 'bg-amber-500';
+        }
+        $('clicheLevelBadge').textContent = levelText;
+        $('clicheLevelBadge').className = `text-xs font-bold px-2 py-0.5 rounded-full ${levelCls}`;
+        $('clicheScoreBar').className = `h-full transition-all duration-500 ${barCls}`;
+
+        // 結構異常警訊清單
+        const alerts = [];
+        if (funnelStagesHit === 3) {
+          alerts.push('⚠️ 命中完整三段商業漏斗（焦慮破題 → 速成承諾 → 導購收網），高度符合網路招生腳本。');
+        }
+        if (patHits.length >= 2) {
+          alerts.push(`🔵 偵測到 ${patHits.length} 處 AI 隱形句型骨架（即使人工換掉詞彙，句型節奏仍偏 AI）。`);
+        }
+        if (emojiBulletLines >= 3) {
+          alerts.push(`📌 出現 ${emojiBulletLines} 行表情符號開頭列點，屬於典型社群廣告排版。`);
+        }
+        if (topQuestions >= 3) {
+          alerts.push(`❓ 文章前段出現 ${topQuestions} 個問號，疑似採用「連續反問製造焦慮」破題法。`);
+        }
+        if (alerts.length === 0) {
+          alerts.push('✅ 未偵測到明顯的罐頭結構或過度密集的推銷腳本。');
+        }
+
+        $('structureAlertsBox').innerHTML = alerts.map(a =>
+          `<div class="px-2.5 py-1.5 rounded-lg bg-paper border border-paperBorder text-ink">${escapeHtml(a)}</div>`
+        ).join('');
+
+        // 產生可一鍵複製的解剖報告（方便貼回給 Gemini 拆解與反套路建模）
+        const patSummary = patHits.map(h => h.term).slice(0, 6).join('、') || '無';
+        const funSummary = [...anxHits, ...proHits, ...ctaHits].map(h => h.term).slice(0, 10).join('、') || '無';
+        latestAnalysisReport = [
+          `【文案套路解剖報告｜${currentDoc.title}】`,
+          `・總字元數：${totalChars.toLocaleString()} 字`,
+          `・綜合套路濃度：${score} / 100 分（${levelText}）`,
+          `・商業漏斗分佈：焦慮觸發 ${anxHits.length}｜速成承諾 ${proHits.length}｜導購收網 ${ctaHits.length}（${$('funnelPivotText').textContent}）`,
+          `・AI 隱形句型：${patHits.length} 處（例：${patSummary}）`,
+          `・表層詞彙命中：中國用語 ${allHits.filter(h => h.group === 'cn').length}｜網路腔 ${allHits.filter(h => h.group === 'net').length}｜AI渲染詞 ${aiHits.length}`,
+          `・實證 vs. 空話：實證訊號 ${concreteCount}（${concretePct}%）vs. 情緒空話 ${fluffCount}（${fluffPct}%）`,
+          `・主要漏斗關鍵詞：${funSummary}`,
+          `・結構觀察：\n  - ${alerts.join('\n  - ')}`
+        ].join('\n');
+      }
+
+      // ==========================================
+      // 5. 可折疊字數與五大區塊配額精算（完整保留原功能）
       // ==========================================
       function countChars(text) {
         if (!text) return 0;
@@ -779,10 +1210,10 @@
         $('totalCharCount').textContent = total.toLocaleString();
         $('miniTotalCount').textContent = `${total.toLocaleString()} 字元`;
 
-        const idx1 = rawText.search(/^#*\s*\*{0,2}一、/m);
-        const idx2 = rawText.search(/^#*\s*\*{0,2}二、/m);
-        const idx3 = rawText.search(/^#*\s*\*{0,2}三、/m);
-        const idx4 = rawText.search(/^#*\s*\*{0,2}四、/m);
+        const idx1   = rawText.search(/^#*\s*\*{0,2}一、/m);
+        const idx2   = rawText.search(/^#*\s*\*{0,2}二、/m);
+        const idx3   = rawText.search(/^#*\s*\*{0,2}三、/m);
+        const idx4   = rawText.search(/^#*\s*\*{0,2}四、/m);
         const idxSt1 = rawText.search(/^#*\s*\*{0,2}故事一[：:]/m);
         const idxSt2 = rawText.search(/^#*\s*\*{0,2}故事二[：:]/m);
 
@@ -794,11 +1225,11 @@
         };
 
         const secs = [
-          { name: '一、卦辭', count: countChars(getSlice(idx1, [idx2, idx3, idx4, idxSt1, idxSt2])), min: 200, max: 240 },
-          { name: '二、六爻情境與演進', count: countChars(getSlice(idx2, [idx3, idx4, idxSt1, idxSt2])), min: 450, max: 500 },
-          { name: '三、六爻爻辭', count: countChars(getSlice(idx3, [idx4, idxSt1, idxSt2])), min: 850, max: 950 },
-          { name: '四、故事一', count: countChars(getSlice(idxSt1, [idxSt2])), min: 680, max: 780 },
-          { name: '四、故事二', count: countChars(getSlice(idxSt2, [])), min: 680, max: 780 }
+          { name: '一、卦辭',         count: countChars(getSlice(idx1, [idx2, idx3, idx4, idxSt1, idxSt2])), min: 200, max: 240 },
+          { name: '二、六爻情境與演進', count: countChars(getSlice(idx2, [idx3, idx4, idxSt1, idxSt2])),      min: 450, max: 500 },
+          { name: '三、六爻爻辭',      count: countChars(getSlice(idx3, [idx4, idxSt1, idxSt2])),            min: 850, max: 950 },
+          { name: '四、故事一',        count: countChars(getSlice(idxSt1, [idxSt2])),                         min: 680, max: 780 },
+          { name: '四、故事二',        count: countChars(getSlice(idxSt2, [])),                               min: 680, max: 780 }
         ];
 
         $('sectionsQuotaList').innerHTML = secs.map(s => {
@@ -816,17 +1247,25 @@
       }
 
       // ==========================================
-      // 詞庫管理與彈出替換氣泡
+      // 6. 詞庫管理與彈出替換氣泡
       // ==========================================
       function renderDictManager() {
         $('dictTotalCount').textContent = dict.length;
         $('dictTagsBox').innerHTML = dict.map((d, idx) => {
-          const color = d.cat === 'cn' ? 'text-red-700' : (d.cat === 'net' ? 'text-orange-700' : 'text-violet-700');
+          const colorMap = {
+            cn: 'text-red-700',
+            net: 'text-orange-700',
+            ai: 'text-violet-700',
+            fun_anx: 'text-rose-700',
+            fun_pro: 'text-fuchsia-700',
+            fun_cta: 'text-pink-700'
+          };
+          const color = colorMap[d.cat] || 'text-ink';
           return `
             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-paperBorder text-xs">
               <strong class="${color}">${escapeHtml(d.term)}</strong>
               <span class="text-slate-400">→</span>
-              <span class="text-slate-600">${escapeHtml(d.suggest)}</span>
+              <span class="text-slate-600 max-w-[140px] truncate">${escapeHtml(d.suggest)}</span>
               <button type="button" data-del-dict="${idx}" class="text-slate-400 hover:text-red-600 font-bold ml-0.5 cursor-pointer">×</button>
             </span>
           `;
@@ -840,20 +1279,22 @@
         const suggest = markEl.getAttribute('data-suggest');
         activePopTarget = { pIdx, cat, term, suggest };
 
-        $('popCatLabel').textContent = cat === 'cn' ? '🔴 中國用語' : (cat === 'net' ? '🟠 網路腔' : '🟣 AI渲染詞');
-        $('popCatLabel').className = `text-xs font-bold px-2 py-0.5 rounded text-white ${cat === 'cn' ? 'bg-red-600' : (cat === 'net' ? 'bg-orange-600' : 'bg-violet-600')}`;
+        const meta = getCategoryMeta(cat);
+        $('popCatLabel').textContent = meta.label;
+        $('popCatLabel').className = `text-xs font-bold px-2 py-0.5 rounded text-white ${meta.popBg}`;
         $('popOrigTerm').textContent = term;
         $('popSuggestText').textContent = suggest;
-        // 預填第一個建議詞（若有多個用／分隔，取第一個）
-        const firstSuggest = suggest.includes('（') ? '' : suggest.split('／')[0].trim();
+
+        const isNoteOnly = suggest.includes('（') || suggest.includes('【');
+        const firstSuggest = isNoteOnly ? '' : suggest.split('／')[0].trim();
         $('popCustomReplace').value = firstSuggest;
 
         const pop = $('replacePopover');
         pop.classList.remove('hidden');
         const rect = markEl.getBoundingClientRect();
         let top = rect.bottom + 8;
-        if (top + 160 > window.innerHeight) top = rect.top - 155;
-        let left = Math.max(12, Math.min(window.innerWidth - 300, rect.left));
+        if (top + 175 > window.innerHeight) top = Math.max(12, rect.top - 170);
+        let left = Math.max(12, Math.min(window.innerWidth - 332, rect.left));
         pop.style.top = `${top}px`;
         pop.style.left = `${left}px`;
         $('popCustomReplace').focus();
@@ -882,9 +1323,16 @@
         $('btnSaveOverwrite').addEventListener('click', () => saveDoc('overwrite'));
         $('btnSaveCopy').addEventListener('click', () => saveDoc('copy'));
         $('btnCopyReport').addEventListener('click', () => copyToClipboard(latestReportText, '已複製字數驗算報表！'));
+        $('btnCopyAnalysis').addEventListener('click', () => {
+          if (!latestAnalysisReport) { showToast('請先載入文件或離線貼上文案', '⚠️'); return; }
+          copyToClipboard(latestAnalysisReport, '已複製文案套路解剖報告！');
+        });
 
         // 離線模式
-        $('btnOfflinePaste').addEventListener('click', () => $('offlineModal').classList.remove('hidden'));
+        $('btnOfflinePaste').addEventListener('click', () => {
+          $('offlineModal').classList.remove('hidden');
+          $('offlineTextarea').focus();
+        });
         $('btnCloseOffline').addEventListener('click', () => $('offlineModal').classList.add('hidden'));
         $('btnCancelOffline').addEventListener('click', () => $('offlineModal').classList.add('hidden'));
         $('btnApplyOffline').addEventListener('click', () => {
@@ -917,7 +1365,7 @@
           }
         });
 
-        // 左側段落互動（點擊標記、編輯、儲存、還原）
+        // 左側段落互動
         $('paragraphsContainer').addEventListener('click', e => {
           const mark = e.target.closest('mark[data-pidx]');
           if (mark) { showPopover(mark); return; }
@@ -942,7 +1390,7 @@
             const ta = document.getElementById(`edit-ta-${idx}`);
             if (ta) {
               currentDoc.paragraphs[idx].text = ta.value;
-              currentDoc.paragraphs[idx].replacements = []; // 手動改寫整段
+              currentDoc.paragraphs[idx].replacements = [];
             }
             currentDoc.paragraphs[idx].isEditing = false;
             renderAll();
@@ -977,7 +1425,7 @@
         $('btnAddDictTerm').addEventListener('click', () => {
           const cat = $('newTermCat').value;
           const term = $('newTermWord').value.trim();
-          const suggest = $('newTermSuggest').value.trim() || '請改用自然臺灣用語';
+          const suggest = $('newTermSuggest').value.trim() || '請改用自然平實表達';
           if (!term) { showToast('請輸入詞彙', '⚠️'); return; }
           if (dict.some(d => d.term === term)) { showToast('此詞彙已在詞庫中', '⚠️'); return; }
           dict.unshift({ cat, term, suggest });
@@ -1008,7 +1456,7 @@
           saveDict();
           renderDictManager();
           renderAll();
-          showToast('已重設為預設三色詞庫！');
+          showToast('已重設為預設五色詞庫！');
         });
       }
 
@@ -1030,9 +1478,17 @@
           .catch(() => showToast('請手動複製', '⚠️'));
       }
 
-      function escapeRegExp(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+      function escapeRegExp(s) {
+        return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      }
+
       function escapeHtml(s) {
-        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        return String(s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
       }
     })();
   </script>
