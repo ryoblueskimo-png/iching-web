@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>陳亮老師｜文本自然語氣與去 AI 味檢核工作台 v3.0</title>
+  <title>陳亮老師｜文本自然語氣與去 AI 味檢核工作台 v3.1</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -65,10 +65,10 @@
         <div>
           <h1 class="font-serif text-lg sm:text-xl font-bold tracking-wide text-amber-50 flex items-center gap-2 flex-wrap">
             文本自然語氣與去 AI 味檢核工作台
-            <span class="text-[11px] font-sans font-bold px-2 py-0.5 rounded-full bg-gold/30 border border-gold text-amber-200">v3.0</span>
+            <span class="text-[11px] font-sans font-bold px-2 py-0.5 rounded-full bg-gold/30 border border-gold text-amber-200">v3.1 雲端批次版</span>
           </h1>
           <p class="text-xs text-slate-300">
-            去 AI 味自然語氣健檢・公文硬縮與縫合傷雷達・語境防誤殺複核・本機多檔批次掃描・保格式存回 Google 文件
+            雲端資料夾一鍵批次全掃・去 AI 味自然語氣排行・跨篇重複套語雷達・公文硬縮偵測・保格式存回 Google 文件
           </p>
         </div>
       </div>
@@ -117,74 +117,136 @@
           </button>
         </div>
       </div>
+      <p class="text-[11px] text-slate-500 mt-2">
+        💡 v3.1 的「雲端資料夾一鍵批次全掃」直接沿用原本的 Apps Script 介面，完全不用重新部署後端程式即可使用。
+      </p>
     </div>
 
     <!-- 多用途資料夾與文件選擇列 -->
     <div class="bg-paperCard rounded-2xl border border-paperBorder shadow-sm p-4">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
         <div class="lg:col-span-5">
-          <div class="flex items-center justify-between mb-1">
-            <label class="text-xs font-bold text-ink">📂 讀取 Google 雲端資料夾（貼上資料夾網址或 ID）</label>
-            <select id="folderBookmarks" class="text-xs px-2 py-0.5 rounded border border-paperBorder bg-paper text-ink cursor-pointer">
+          <div class="flex items-center justify-between mb-1 gap-2">
+            <label class="text-xs font-bold text-ink">📂 Google 雲端資料夾（貼上資料夾網址或 ID）</label>
+            <select id="folderBookmarks" class="text-xs px-2 py-0.5 rounded border border-paperBorder bg-paper text-ink cursor-pointer max-w-[180px]">
               <option value="">常用資料夾書籤...</option>
             </select>
           </div>
           <div class="flex gap-2">
             <input id="folderInput" type="text" placeholder="貼上 https://drive.google.com/drive/folders/..." class="flex-1 px-3 py-2 rounded-lg border border-paperBorder bg-white text-sm focus:outline-none focus:border-gold">
-            <button id="btnLoadFolder" type="button" class="px-4 py-2 rounded-lg bg-gold hover:bg-amber-600 text-white text-sm font-semibold shrink-0 transition cursor-pointer">
-              讀取資料夾
+            <button id="btnLoadFolder" type="button" class="px-3.5 py-2 rounded-lg bg-gold hover:bg-amber-600 text-white text-sm font-semibold shrink-0 transition cursor-pointer">
+              讀取清單
             </button>
           </div>
         </div>
 
-        <div class="lg:col-span-5">
-          <label class="block text-xs font-bold text-ink mb-1">📄 選擇要檢核與修改的 Google 文件（<span id="folderNameLabel" class="text-gold">尚未載入</span>）</label>
+        <div class="lg:col-span-4">
+          <label class="block text-xs font-bold text-ink mb-1">📄 單份開啟 Google 文件（<span id="folderNameLabel" class="text-gold">尚未載入</span>）</label>
           <select id="docSelect" class="w-full px-3 py-2 rounded-lg border border-paperBorder bg-white text-sm focus:outline-none focus:border-gold">
             <option value="">請先讀取資料夾...</option>
           </select>
         </div>
 
-        <div class="lg:col-span-2 flex gap-2">
-          <button id="btnLoadDoc" type="button" class="w-full px-3 py-2 rounded-lg bg-ink hover:bg-inkLight text-white text-sm font-semibold transition cursor-pointer">
-            載入文件
+        <div class="lg:col-span-3 flex gap-2">
+          <button id="btnLoadDoc" type="button" class="px-3 py-2 rounded-lg bg-ink hover:bg-inkLight text-white text-sm font-semibold shrink-0 transition cursor-pointer">
+            載入單檔
+          </button>
+          <button id="btnBatchCloudScan" type="button" class="flex-1 px-3 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-sm font-bold shadow-sm transition cursor-pointer" title="自動依序讀取此資料夾內全部 Google 文件，一次產出自然度排行與跨篇重複統計">
+            ☁️ 一鍵批次掃描全資料夾
           </button>
         </div>
       </div>
+
+      <!-- 雲端批次掃描進度條（掃描中或有失敗項時顯示） -->
+      <div id="cloudScanProgressBox" class="hidden mt-3 p-3 rounded-xl bg-emerald-50/80 border border-emerald-300">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-1.5">
+          <div class="font-bold text-emerald-900 flex items-center gap-2">
+            <span id="cloudScanSpinner" class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-600 animate-pulse"></span>
+            <span id="cloudScanStatusText">準備掃描雲端資料夾...</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="cloudScanCountBadge" class="font-mono font-bold text-emerald-800">0 / 0</span>
+            <button id="btnRetryFailedCloud" type="button" class="hidden px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold cursor-pointer">
+              🔄 重試失敗檔
+            </button>
+            <button id="btnCancelCloudScan" type="button" class="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold cursor-pointer">
+              ⏹ 停止掃描
+            </button>
+          </div>
+        </div>
+        <div class="w-full h-2 bg-emerald-200 rounded-full overflow-hidden">
+          <div id="cloudScanBar" class="h-full bg-emerald-600 transition-all duration-300" style="width: 0%;"></div>
+        </div>
+        <div id="cloudScanDetailText" class="text-[11px] text-emerald-800/90 mt-1 truncate">等待開始...</div>
+      </div>
     </div>
 
-    <!-- 批次本機多檔掃描總覽面板（載入多檔時自動顯示） -->
+    <!-- 批次掃描總覽面板（同時支援雲端資料夾 & 本機多檔） -->
     <div id="batchPanel" class="hidden bg-paperCard rounded-2xl border-2 border-emerald-700/60 shadow-sm p-4">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
         <div>
-          <h2 class="font-serif text-base font-bold text-ink flex items-center gap-2">
+          <h2 class="font-serif text-base font-bold text-ink flex items-center gap-2 flex-wrap">
             <span class="w-1.5 h-5 rounded-full bg-emerald-700 inline-block"></span>
-            本機批次掃描總覽（共 <span id="batchCountLabel">0</span> 檔）
+            <span id="batchTitleLabel">批次掃描總覽</span>（共 <span id="batchCountLabel">0</span> 檔）
+            <span id="batchSourceBadge" class="text-[11px] font-sans font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">雲端資料夾</span>
           </h2>
-          <p class="text-xs text-slate-500">點選任一檔案立即切換至下方逐段修訂；右側同步統計「跨篇高頻重複套語」，專治大量生成文本的 AI 模板味。</p>
+          <p id="batchSubHint" class="text-xs text-slate-500 mt-0.5">
+            點選任一列立即切換至下方逐段修訂；雲端模式可直接保格式「覆寫原檔」存回 Google 文件。右側同步統計跨篇重複套語。
+          </p>
         </div>
-        <div class="flex flex-wrap gap-2">
-          <button id="btnCopyBatchSummary" type="button" class="px-3 py-1.5 rounded-lg bg-ink hover:bg-inkLight text-white text-xs font-semibold cursor-pointer">
-            📋 複製批次健檢總表
+        <div class="flex flex-wrap gap-1.5">
+          <button id="btnCopyPriorityList" type="button" class="px-2.5 py-1.5 rounded-lg bg-gold hover:bg-amber-600 text-white text-xs font-semibold cursor-pointer" title="僅複製自然度低於 85 分的待修名單與跨篇套語，方便貼給 AI 分批處理">
+            🎯 複製待修優先名單
           </button>
-          <button id="btnClearBatch" type="button" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-ink text-xs font-semibold cursor-pointer">
-            關閉批次列表
+          <button id="btnCopyBatchSummary" type="button" class="px-2.5 py-1.5 rounded-lg bg-ink hover:bg-inkLight text-white text-xs font-semibold cursor-pointer">
+            📋 複製全部健檢總表
           </button>
+          <button id="btnExportBatchCsv" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold cursor-pointer" title="匯出 Excel / Google 試算表可直接開啟的 CSV 排行表">
+            📊 匯出 CSV
+          </button>
+          <button id="btnClearBatch" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-ink text-xs font-semibold cursor-pointer">
+            關閉列表
+          </button>
+        </div>
+      </div>
+
+      <!-- 全批次三段體檢統計與排序篩選列 -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3 p-2.5 rounded-xl bg-paper border border-paperBorder text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-bold text-ink">平均自然度：<span id="batchAvgScore" class="font-mono text-sm text-emerald-800">--</span> 分</span>
+          <span class="text-slate-300">|</span>
+          <button type="button" data-batch-filter="all" class="batch-filter-btn px-2 py-0.5 rounded-md bg-ink text-white font-semibold cursor-pointer">全部 (<span id="bfAll">0</span>)</button>
+          <button type="button" data-batch-filter="severe" class="batch-filter-btn px-2 py-0.5 rounded-md bg-white border border-red-300 text-red-700 font-semibold cursor-pointer">🔴 重災區 &lt;70 (<span id="bfSevere">0</span>)</button>
+          <button type="button" data-batch-filter="medium" class="batch-filter-btn px-2 py-0.5 rounded-md bg-white border border-amber-300 text-amber-800 font-semibold cursor-pointer">🟠 待微調 70-87 (<span id="bfMedium">0</span>)</button>
+          <button type="button" data-batch-filter="good" class="batch-filter-btn px-2 py-0.5 rounded-md bg-white border border-emerald-300 text-emerald-700 font-semibold cursor-pointer">🟢 過關 ≥88 (<span id="bfGood">0</span>)</button>
+          <button type="button" data-batch-filter="dirty" class="batch-filter-btn px-2 py-0.5 rounded-md bg-white border border-sky-300 text-sky-800 font-semibold cursor-pointer">✏️ 已修未存 (<span id="bfDirty">0</span>)</button>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <span class="text-slate-500 font-semibold">排序：</span>
+          <select id="batchSortSelect" class="px-2 py-1 rounded-lg border border-paperBorder bg-white text-xs font-semibold text-ink cursor-pointer">
+            <option value="score_asc">自然度由低到高（最像 AI 排最前）</option>
+            <option value="name_asc">依檔名順序（1-1 → 8-8）</option>
+            <option value="issues_desc">問題總數由多到少</option>
+            <option value="score_desc">自然度由高到低</option>
+          </select>
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
-        <div class="lg:col-span-8 overflow-x-auto max-h-56 overflow-y-auto border border-paperBorder rounded-xl bg-white">
+        <div class="lg:col-span-8 overflow-x-auto max-h-64 overflow-y-auto border border-paperBorder rounded-xl bg-white">
           <table class="w-full text-xs text-left">
-            <thead class="bg-[#F3EFE4] text-ink sticky top-0">
+            <thead class="bg-[#F3EFE4] text-ink sticky top-0 z-10">
               <tr>
-                <th class="px-3 py-2 font-bold">檔名（點選切換）</th>
+                <th class="px-2.5 py-2 font-bold">檔名（點選載入修訂）</th>
                 <th class="px-2 py-2 font-bold text-center">自然度</th>
-                <th class="px-2 py-2 font-bold text-center text-red-700">中國</th>
-                <th class="px-2 py-2 font-bold text-center text-violet-700">AI詞</th>
-                <th class="px-2 py-2 font-bold text-center text-blue-800">AI句型</th>
-                <th class="px-2 py-2 font-bold text-center text-teal-800">語氣卡頓</th>
-                <th class="px-2 py-2 font-bold text-center text-amber-800">複核／字形</th>
-                <th class="px-2 py-2 font-bold text-right">字元數</th>
+                <th class="px-1.5 py-2 font-bold text-center text-red-700">中國</th>
+                <th class="px-1.5 py-2 font-bold text-center text-orange-700">網路</th>
+                <th class="px-1.5 py-2 font-bold text-center text-violet-700">AI詞</th>
+                <th class="px-1.5 py-2 font-bold text-center text-blue-800">AI句</th>
+                <th class="px-1.5 py-2 font-bold text-center text-teal-800">卡頓</th>
+                <th class="px-1.5 py-2 font-bold text-center text-amber-800">複核</th>
+                <th class="px-2 py-2 font-bold text-right">字數</th>
               </tr>
             </thead>
             <tbody id="batchTableBody" class="divide-y divide-paperBorder"></tbody>
@@ -195,9 +257,10 @@
             <span>🔁 跨篇重複套語雷達（≥ 2 篇出現）</span>
             <span id="batchDupCount" class="text-[11px] font-mono text-violet-700">0 項</span>
           </div>
-          <div id="batchCrossDupBox" class="flex-1 max-h-44 overflow-y-auto space-y-1 text-xs text-slate-600">
-            載入 2 份以上檔案時自動比對跨篇雷同句型與套語。
+          <div id="batchCrossDupBox" class="flex-1 max-h-48 overflow-y-auto space-y-1 text-xs text-slate-600">
+            掃描 2 份以上檔案時自動比對跨篇雷同句型與套語（點任一詞可看出現篇名）。
           </div>
+          <div id="batchCrossDupDetail" class="hidden mt-2 p-2 rounded-lg bg-white border border-gold/50 text-[11px] text-ink leading-relaxed max-h-24 overflow-y-auto"></div>
         </div>
       </div>
     </div>
@@ -207,7 +270,7 @@
   <main class="flex-1 max-w-[1540px] w-full mx-auto px-4 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-5">
 
     <!-- 左欄：多層標記與逐段修改區 -->
-    <section class="lg:col-span-7 flex flex-col bg-paperCard rounded-2xl border border-paperBorder shadow-sm overflow-hidden min-h-[580px] lg:h-[calc(100vh-230px)]">
+    <section class="lg:col-span-7 flex flex-col bg-paperCard rounded-2xl border border-paperBorder shadow-sm overflow-hidden min-h-[540px] lg:h-[calc(100vh-230px)]">
       <div class="px-4 py-2.5 bg-[#F3EFE4] border-b border-paperBorder flex flex-col gap-2">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2 flex-wrap">
@@ -246,11 +309,11 @@
 
       <!-- 逐段卡片區 -->
       <div id="paragraphsContainer" class="flex-1 overflow-y-auto p-4 space-y-3 bg-paper/40">
-        <div class="text-center text-slate-400 py-16 text-sm leading-relaxed">
-          請選擇以下任一種方式開始檢核：<br>
-          1. 點上方 <strong>「📂 批次載入本機檔」</strong> 一次拖入多份 <code>.md</code>／<code>.txt</code> 講義（可跨篇抓重複套語）<br>
-          2. 由 <strong>「讀取資料夾」</strong> 載入 Google 文件（支援保格式直接存回）<br>
-          3. 點右上角 <strong>「📋 貼上檢核」</strong> 直接貼上文字測試自然語氣
+        <div class="text-center text-slate-500 py-14 text-sm leading-relaxed space-y-2">
+          <div class="font-serif font-bold text-base text-ink">歡迎使用 v3.1 雲端批次檢核工作台</div>
+          <div>1. 貼上 Google 雲端資料夾網址，點<strong>「☁️ 一鍵批次掃描全資料夾」</strong>即可一次掃描 64 卦或總論，自動排出自然度與跨篇重複套語</div>
+          <div>2. 或點上方<strong>「📂 批次載入本機檔」</strong>一次匯入多份 <code>.md</code>／<code>.txt</code> 講義</div>
+          <div>3. 或點右上角<strong>「📋 貼上檢核」</strong>直接貼上文字測試自然語氣</div>
         </div>
       </div>
     </section>
@@ -275,13 +338,13 @@
           </div>
         </div>
 
-        <!-- 主評分條：自然語氣健康分（越高越像真人） vs 商業套路分 -->
+        <!-- 主評分條 -->
         <div class="bg-paper rounded-xl border border-paperBorder p-3 mb-3">
-          <div class="flex items-center justify-between mb-1.5">
+          <div class="flex items-center justify-between mb-1.5 gap-2 flex-wrap">
             <span id="mainScoreLabel" class="text-xs font-bold text-slate-600">真人自然語氣指數（越高越順口、越無 AI 味）</span>
             <span id="clicheLevelBadge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">尚未分析</span>
           </div>
-          <div class="flex items-baseline gap-2 mb-2">
+          <div class="flex items-baseline gap-2 mb-2 flex-wrap">
             <span id="clicheScoreNum" class="text-3xl font-extrabold text-ink font-mono">--</span>
             <span class="text-xs text-slate-500">/ 100 分</span>
             <span id="funnelPivotText" class="ml-auto text-xs font-semibold text-teal-800"></span>
@@ -455,7 +518,7 @@
           <div id="dictTagsBox" class="max-h-48 overflow-y-auto flex flex-wrap gap-1.5 p-2 bg-paper rounded-lg border border-paperBorder"></div>
           <div class="flex justify-between items-center text-xs">
             <span class="text-slate-500">自動儲存在本機瀏覽器（已相容舊版自訂詞）</span>
-            <button id="btnResetDict" type="button" class="text-red-700 font-semibold hover:underline cursor-pointer">重設 v3.0 預設詞庫</button>
+            <button id="btnResetDict" type="button" class="text-red-700 font-semibold hover:underline cursor-pointer">重設 v3.1 預設詞庫</button>
           </div>
         </div>
       </details>
@@ -464,7 +527,7 @@
   </main>
 
   <!-- 點擊標記彈出替換氣泡 -->
-  <div id="replacePopover" class="hidden fixed z-50 bg-ink text-paper border border-gold rounded-xl shadow-xl p-3 w-80 text-sm">
+  <div id="replacePopover" class="hidden fixed z-50 bg-ink text-paper border border-gold rounded-xl shadow-xl p-3 w-80 max-w-[calc(100vw-24px)] text-sm">
     <div class="flex items-center justify-between mb-1">
       <span id="popCatLabel" class="text-xs font-bold px-2 py-0.5 rounded bg-red-600 text-white">中國用語</span>
       <button id="btnClosePop" type="button" class="text-slate-300 hover:text-white text-xs cursor-pointer">✕</button>
@@ -497,7 +560,7 @@
   </div>
 
   <!-- 浮動 Toast -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 transform transition-all duration-300 pointer-events-none translate-y-20 opacity-0">
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform transition-all duration-300 pointer-events-none translate-y-20 opacity-0 max-w-[calc(100vw-40px)]">
     <div class="px-4 py-2.5 rounded-xl bg-ink text-paper border border-gold shadow-lg text-sm font-medium flex items-center gap-2">
       <span id="toastIcon">✅</span>
       <span id="toastMsg"></span>
@@ -520,7 +583,7 @@
     const EXCLUDED_FROM_HARD_DICT = new Set(['項目', '算力', '顯卡', '壁壘', '載體', '渠道']);
 
     // ==========================================
-    // 1. 預設詞庫 v3.0（融合 8 卦實測樣本、教育部兩岸對照表與去 AI 味實戰清單）
+    // 1. 預設詞庫 v3.1（融合 8 卦實測樣本、教育部兩岸對照表與去 AI 味實戰清單）
     // ==========================================
     const DEFAULT_DICT = [
       // 🔴 中國用語與禁用稱呼
@@ -765,14 +828,13 @@
 
     // ==========================================
     // 3. 自然語氣與語句卡頓雷達（🩵 tone）
-    //    專門抓「改完字還是唸不順」的四大元兇
     // ==========================================
     const ZHI_WHITELIST = new Set([
       '以致', '導致', '致使', '招致', '終致', '乃至', '甚至', '極致', '細致',
       '一致', '大致', '別致', '景致', '興致', '雅致', '標致', '致力', '致命',
       '致敬', '致謝', '致意', '致電', '致詞', '致富', '致癌', '致死', '致傷',
       '致殘', '致勝', '致遠', '致用', '致志', '有致', '無致', '不致', '未致',
-      '獲致', '招致', '導致', '引致', '觸致', '直致', '並致', '兼致', '所致'
+      '獲致', '引致', '觸致', '直致', '並致', '兼致', '所致'
     ]);
 
     const TONE_REGEX_RULES = [
@@ -889,13 +951,27 @@
       '印證', '反噬', '鐵律', '活教材', '死穴', '冷酷', '殘酷', '極致', '內耗', '直接'
     ];
 
-    const EMOJI_BULLET_REGEX = /^[\s]*[✅🔥✨💡👉📌🌟🚀🎯💎⚡🔔👇📈💰🔮🧿🔹🔸▪️▫️❤️🧡💛💚💙💜]/;
+    const EMOJI_BULLET_REGEX = /^[\s]*[✅🔥✨💡👉📌🌟🚀🎯💎⚡🔔👇📈💰🔮🧿🔹🔸▪️▫️❤️🧡💛💚💙💜]/u;
 
     let dict = loadDict();
     let bookmarks = loadBookmarks();
     let currentDoc = null;
-    let batchDocs = []; // 本機批次載入的文件陣列
+    let currentFolderInfo = { folderInput: '', folderName: '', files: [] };
+
+    // 批次工作區狀態（支援本機與雲端資料夾）
+    let batchSource = 'local'; // 'cloud' | 'local'
+    let batchFolderName = '';
+    let batchDocs = [];
     let activeBatchIdx = -1;
+    let batchFilterMode = 'all'; // 'all' | 'severe' | 'medium' | 'good' | 'dirty'
+    let batchSortMode = 'score_asc'; // 'score_asc' | 'name_asc' | 'issues_desc' | 'score_desc'
+    let batchDupMap = new Map(); // term -> { docs: [title...], total: n }
+
+    // 雲端批次掃描控制狀態
+    let cloudScanRunning = false;
+    let cloudScanAborted = false;
+    let cloudScanFailedFiles = [];
+
     let currentMode = 'writing'; // 'writing' | 'funnel'
     let activeFilter = 'all';
     let activePopTarget = null;
@@ -903,6 +979,8 @@
     let latestAnalysisReport = '';
     let latestFixPrompt = '';
     let latestBatchSummaryText = '';
+    let latestPrioritySummaryText = '';
+    let latestBatchEvaluations = [];
     let toastTimer = null;
 
     const $ = id => document.getElementById(id);
@@ -1042,32 +1120,68 @@
       }
     }
 
-    async function loadFolder() {
+    async function loadFolder(silentToast = false) {
       const folderInput = $('folderInput').value.trim();
-      if (!folderInput) { showToast('請貼上 Google 雲端資料夾網址或 ID', '⚠️'); return; }
+      if (!folderInput) {
+        showToast('請貼上 Google 雲端資料夾網址或 ID', '⚠️');
+        return null;
+      }
       $('btnLoadFolder').disabled = true;
       $('btnLoadFolder').textContent = '讀取中...';
       try {
         const data = await apiCall('listFiles', { folderInput });
         if (!data || !data.success) {
           showToast((data && data.message) || '讀取資料夾失敗', '⚠️');
-          return;
+          return null;
         }
-        $('folderNameLabel').textContent = `${data.folderName}（共 ${data.files.length} 份）`;
-        saveBookmark(data.folderName, folderInput);
+        const sortedFiles = (data.files || []).slice().sort((a, b) =>
+          (a.name || '').localeCompare(b.name || '', 'zh-Hant', { numeric: true })
+        );
+        currentFolderInfo = {
+          folderInput,
+          folderName: data.folderName || '雲端資料夾',
+          files: sortedFiles
+        };
+        $('folderNameLabel').textContent = `${currentFolderInfo.folderName}（共 ${sortedFiles.length} 份）`;
+        saveBookmark(currentFolderInfo.folderName, folderInput);
         const sel = $('docSelect');
-        if (data.files.length === 0) {
+        if (sortedFiles.length === 0) {
           sel.innerHTML = '<option value="">此資料夾內沒有 Google 文件</option>';
         } else {
-          sel.innerHTML = data.files.map(f => `<option value="${escapeHtml(f.id)}">${escapeHtml(f.name)}（更新：${escapeHtml(f.lastUpdated)}）</option>`).join('');
+          sel.innerHTML = sortedFiles.map(f =>
+            `<option value="${escapeHtml(f.id)}">${escapeHtml(f.name)}（更新：${escapeHtml(f.lastUpdated || '')}）</option>`
+          ).join('');
         }
-        showToast(`已載入「${data.folderName}」，共 ${data.files.length} 份文件`);
+        if (!silentToast) {
+          showToast(`已載入「${currentFolderInfo.folderName}」，共 ${sortedFiles.length} 份文件`);
+        }
+        return currentFolderInfo;
       } catch (err) {
         if (err.message !== 'NO_API_URL') showToast('讀取失敗，請確認資料夾權限', '⚠️');
+        return null;
       } finally {
         $('btnLoadFolder').disabled = false;
-        $('btnLoadFolder').textContent = '讀取資料夾';
+        $('btnLoadFolder').textContent = '讀取清單';
       }
+    }
+
+    function mapCloudDocResponse(data, lastUpdated = '') {
+      return {
+        docId: data.docId,
+        title: data.title,
+        url: data.url || '',
+        lastUpdated,
+        isOffline: false,
+        savedOnce: false,
+        paragraphs: (data.paragraphs || []).map(p => ({
+          idx: p.idx,
+          origText: p.text,
+          text: p.text,
+          heading: p.heading,
+          replacements: [],
+          isEditing: false
+        }))
+      };
     }
 
     async function loadSelectedDoc() {
@@ -1081,33 +1195,191 @@
           showToast((data && data.message) || '載入文件失敗', '⚠️');
           return;
         }
-        activeBatchIdx = -1;
-        currentDoc = {
-          docId: data.docId,
-          title: data.title,
-          url: data.url,
-          isOffline: false,
-          paragraphs: data.paragraphs.map(p => ({
-            idx: p.idx,
-            origText: p.text,
-            text: p.text,
-            heading: p.heading,
-            replacements: [],
-            isEditing: false
-          }))
-        };
-        $('currentDocTitle').textContent = data.title;
-        $('currentDocLink').href = data.url;
-        $('currentDocLink').classList.remove('hidden');
-        $('saveTitleInput').value = data.title;
-        $('saveResultBox').classList.add('hidden');
-        renderAll();
+        // 若此檔已在目前雲端批次中，直接同步選取它
+        const existIdx = batchDocs.findIndex(d => !d.isOffline && d.docId === data.docId);
+        const mapped = mapCloudDocResponse(data);
+        if (existIdx >= 0) {
+          batchDocs[existIdx] = mapped;
+          selectBatchDoc(existIdx);
+        } else {
+          activeBatchIdx = -1;
+          currentDoc = mapped;
+          $('currentDocTitle').textContent = data.title;
+          $('currentDocLink').href = data.url;
+          $('currentDocLink').classList.remove('hidden');
+          $('saveTitleInput').value = data.title;
+          $('saveResultBox').classList.add('hidden');
+          renderAll();
+        }
         showToast(`已載入「${data.title}」並完成自然語氣健檢`);
       } catch (err) {
         if (err.message !== 'NO_API_URL') showToast('載入文件失敗', '⚠️');
       } finally {
         $('btnLoadDoc').disabled = false;
-        $('btnLoadDoc').textContent = '載入文件';
+        $('btnLoadDoc').textContent = '載入單檔';
+      }
+    }
+
+    // ==========================================
+    // 雲端資料夾一鍵批次掃描核心（v3.1 新增）
+    // ==========================================
+    async function fetchCloudDocWithRetry(fileItem, retries = 1) {
+      let lastErr = null;
+      for (let attempt = 0; attempt <= retries; attempt++) {
+        try {
+          const data = await apiCall('getDoc', { docId: fileItem.id });
+          if (data && data.success) {
+            return mapCloudDocResponse(data, fileItem.lastUpdated || '');
+          }
+          lastErr = new Error((data && data.message) || 'API 回傳失敗');
+        } catch (err) {
+          lastErr = err;
+          if (err.message === 'NO_API_URL') throw err;
+        }
+        if (attempt < retries) {
+          await new Promise(r => setTimeout(r, 700));
+        }
+      }
+      throw lastErr || new Error('讀取失敗');
+    }
+
+    async function startCloudBatchScan(retryListOnly = null) {
+      if (cloudScanRunning) {
+        showToast('目前正在掃描中，請稍候或先按停止', '⚠️');
+        return;
+      }
+
+      let targetFiles = [];
+      let folderName = batchFolderName || currentFolderInfo.folderName || '雲端資料夾';
+
+      if (retryListOnly && retryListOnly.length > 0) {
+        targetFiles = retryListOnly.slice();
+      } else {
+        const folderInput = $('folderInput').value.trim();
+        if (!folderInput) {
+          showToast('請先貼上 Google 雲端資料夾網址或選擇常用書籤', '⚠️');
+          $('folderInput').focus();
+          return;
+        }
+        // 若還沒載入過此資料夾清單，自動先讀取清單
+        if (currentFolderInfo.folderInput !== folderInput || currentFolderInfo.files.length === 0) {
+          const info = await loadFolder(true);
+          if (!info || info.files.length === 0) {
+            showToast('此資料夾內找不到可掃描的 Google 文件', '⚠️');
+            return;
+          }
+        }
+        targetFiles = currentFolderInfo.files.slice();
+        folderName = currentFolderInfo.folderName;
+        batchSource = 'cloud';
+        batchFolderName = folderName;
+        batchDocs = [];
+        activeBatchIdx = -1;
+        batchFilterMode = 'all';
+      }
+
+      const total = targetFiles.length;
+      if (total === 0) return;
+
+      cloudScanRunning = true;
+      cloudScanAborted = false;
+      const prevFailedCount = cloudScanFailedFiles.length;
+      cloudScanFailedFiles = [];
+
+      $('btnBatchCloudScan').disabled = true;
+      $('btnBatchCloudScan').textContent = '⏳ 掃描中...';
+      $('cloudScanProgressBox').classList.remove('hidden');
+      $('cloudScanSpinner').classList.remove('hidden');
+      $('btnCancelCloudScan').classList.remove('hidden');
+      $('btnRetryFailedCloud').classList.add('hidden');
+      $('batchPanel').classList.remove('hidden');
+
+      let completed = 0;
+      let nextIdx = 0;
+      const CONCURRENCY = 3;
+
+      const updateProgressUi = (currentName = '') => {
+        const pct = Math.round((completed / total) * 100);
+        $('cloudScanBar').style.width = `${pct}%`;
+        $('cloudScanCountBadge').textContent = `${completed} / ${total}`;
+        const failTxt = cloudScanFailedFiles.length > 0 ? `（失敗 ${cloudScanFailedFiles.length}）` : '';
+        $('cloudScanStatusText').textContent = cloudScanAborted
+          ? `已手動停止掃描「${folderName}」${failTxt}`
+          : (completed >= total
+              ? `✅ 已完成「${folderName}」雲端掃描${failTxt}`
+              : `正在掃描雲端資料夾「${folderName}」${failTxt}`);
+        if (currentName) {
+          $('cloudScanDetailText').textContent = `最新讀取：${currentName}`;
+        }
+      };
+
+      updateProgressUi('連線 Google 雲端硬碟中...');
+
+      async function worker() {
+        while (!cloudScanAborted) {
+          const idx = nextIdx++;
+          if (idx >= total) break;
+          const fileItem = targetFiles[idx];
+          try {
+            const docObj = await fetchCloudDocWithRetry(fileItem, 1);
+            // 避免重複塞入同一 docId
+            const existIdx = batchDocs.findIndex(d => !d.isOffline && d.docId === docObj.docId);
+            if (existIdx >= 0) batchDocs[existIdx] = docObj;
+            else batchDocs.push(docObj);
+            completed++;
+            updateProgressUi(fileItem.name);
+            // 每 2 份或最後一份刷新一次表格，避免 64 檔狂重繪卡頓
+            if (completed === 1 || completed % 2 === 0 || completed === total) {
+              renderBatchOverview();
+            }
+          } catch (err) {
+            if (err && err.message === 'NO_API_URL') {
+              cloudScanAborted = true;
+              break;
+            }
+            cloudScanFailedFiles.push(fileItem);
+            completed++;
+            updateProgressUi(`⚠️ 讀取失敗：${fileItem.name}`);
+          }
+        }
+      }
+
+      const workers = [];
+      for (let i = 0; i < Math.min(CONCURRENCY, total); i++) {
+        workers.push(worker());
+      }
+      await Promise.all(workers);
+
+      cloudScanRunning = false;
+      $('btnBatchCloudScan').disabled = false;
+      $('btnBatchCloudScan').textContent = '☁️ 一鍵批次掃描全資料夾';
+      $('cloudScanSpinner').classList.add('hidden');
+      $('btnCancelCloudScan').classList.add('hidden');
+
+      if (cloudScanFailedFiles.length > 0) {
+        $('btnRetryFailedCloud').textContent = `🔄 重試失敗檔 (${cloudScanFailedFiles.length})`;
+        $('btnRetryFailedCloud').classList.remove('hidden');
+        $('cloudScanDetailText').textContent = `失敗檔案：${cloudScanFailedFiles.map(f => f.name).join('、')}`;
+      } else {
+        $('cloudScanDetailText').textContent = cloudScanAborted
+          ? `已載入 ${batchDocs.length} 份文件，可直接點選下方列表開始修訂。`
+          : `全部 ${batchDocs.length} 份 Google 文件已載入完成！預設依「自然度由低到高」排序，優先處理最上方重災區。`;
+      }
+
+      renderBatchOverview();
+
+      // 掃完後自動選取目前排序的第一篇（自然度最低的重災區）方便立即檢視
+      if (batchDocs.length > 0 && activeBatchIdx === -1 && latestBatchEvaluations.length > 0) {
+        selectBatchDoc(latestBatchEvaluations[0].origIdx);
+      }
+
+      if (cloudScanAborted) {
+        showToast(`已停止掃描，保留已載入的 ${batchDocs.length} 份雲端文件`, '⏹');
+      } else if (cloudScanFailedFiles.length > 0) {
+        showToast(`完成掃描：成功 ${batchDocs.length} 份，失敗 ${cloudScanFailedFiles.length} 份（可點重試）`, '⚠️');
+      } else {
+        const msg = retryListOnly ? `失敗檔案全數補讀完成（共 ${batchDocs.length} 份）！` : `已完成「${folderName}」全資料夾 ${batchDocs.length} 份雲端掃描！`;
+        showToast(msg, '✅');
       }
     }
 
@@ -1117,7 +1389,9 @@
         docId: '',
         title,
         url: '',
+        lastUpdated: '',
         isOffline: true,
+        savedOnce: false,
         paragraphs: lines.map((line, i) => ({
           idx: i,
           origText: line,
@@ -1141,25 +1415,39 @@
     }
 
     async function handleBatchFiles(fileList) {
-      const files = Array.from(fileList || []).sort((a, b) => a.name.localeCompare(b.name, 'zh-Hant'));
+      const files = Array.from(fileList || []).sort((a, b) =>
+        a.name.localeCompare(b.name, 'zh-Hant', { numeric: true })
+      );
       if (files.length === 0) return;
+      batchSource = 'local';
+      batchFolderName = '本機檔案';
       batchDocs = [];
+      batchFilterMode = 'all';
+      $('cloudScanProgressBox').classList.add('hidden');
       for (const f of files) {
         const text = await f.text();
         batchDocs.push(createOfflineDocObject(f.name, text));
       }
       $('batchPanel').classList.remove('hidden');
-      selectBatchDoc(0);
       renderBatchOverview();
+      if (latestBatchEvaluations.length > 0) {
+        selectBatchDoc(latestBatchEvaluations[0].origIdx);
+      }
       showToast(`已批次載入 ${batchDocs.length} 份本機檔案並完成交叉掃描！`);
     }
 
-    function selectBatchDoc(idx) {
-      if (idx < 0 || idx >= batchDocs.length) return;
-      activeBatchIdx = idx;
-      currentDoc = batchDocs[idx];
-      $('currentDocTitle').textContent = `${currentDoc.title}（批次檔 ${idx + 1}/${batchDocs.length}）`;
-      $('currentDocLink').classList.add('hidden');
+    function selectBatchDoc(origIdx) {
+      if (origIdx < 0 || origIdx >= batchDocs.length) return;
+      activeBatchIdx = origIdx;
+      currentDoc = batchDocs[origIdx];
+      const tag = currentDoc.isOffline ? '本機批次' : '☁️ 雲端文件';
+      $('currentDocTitle').textContent = `${currentDoc.title}（${tag}）`;
+      if (!currentDoc.isOffline && currentDoc.url) {
+        $('currentDocLink').href = currentDoc.url;
+        $('currentDocLink').classList.remove('hidden');
+      } else {
+        $('currentDocLink').classList.add('hidden');
+      }
       $('saveTitleInput').value = currentDoc.title;
       $('saveResultBox').classList.add('hidden');
       renderAll();
@@ -1203,8 +1491,9 @@
         }
         if (mode === 'overwrite') {
           currentDoc.title = data.title;
+          currentDoc.savedOnce = true;
           currentDoc.paragraphs.forEach(p => { p.origText = p.text; p.replacements = []; });
-          $('currentDocTitle').textContent = data.title;
+          $('currentDocTitle').textContent = `${data.title}（☁️ 雲端文件）`;
         }
         $('saveResultBox').innerHTML = `✅ ${escapeHtml(data.message)} <a href="${escapeHtml(data.url)}" target="_blank" class="underline font-bold text-ink ml-1">開啟文件 ↗</a>`;
         $('saveResultBox').classList.remove('hidden');
@@ -1219,7 +1508,7 @@
     }
 
     // ==========================================
-    // 3. 核心多層掃描引擎（支援詞庫＋AI句型＋自然語氣＋語境防誤殺＋字形排版）
+    // 5. 核心多層掃描引擎
     // ==========================================
     function normalizeGroup(cat) {
       if (cat.startsWith('fun')) return 'fun';
@@ -1325,7 +1614,7 @@
         }
       });
 
-      // C-2. 偵測白話句中公文硬縮「致」（精準排除白名單成語／正常雙字詞）
+      // C-2. 偵測白話句中公文硬縮「致」
       const zhiRx = /([\u4e00-\u9fff])致(?=[\u4e00-\u9fff]{2,})/g;
       let zm;
       while ((zm = zhiRx.exec(text)) !== null) {
@@ -1347,7 +1636,7 @@
         }
       }
 
-      // C-3. 偵測單分句連詞打結（與／並／及 >= 3 次）與超長不斷句（> 50 字）
+      // C-3. 偵測單分句連詞打結（與／並／及 >= 3 次）與超長不斷句（>= 48 字）
       const clauseRx = /[^，。！？；：\n]+/g;
       let cm;
       while ((cm = clauseRx.exec(text)) !== null) {
@@ -1365,7 +1654,6 @@
             prio: 5
           });
         } else {
-          // 排除純連結或 Markdown 標題，檢查單分句純中文過長
           const chineseOnly = clause.replace(/[a-zA-Z0-9\s\-_\/:.*?#()（）「」『』《》、]/g, '');
           if (chineseOnly.length >= 48 && !/^#/.test(clause.trim())) {
             pushHit({
@@ -1404,7 +1692,7 @@
         } catch (e) {}
       });
 
-      // E. 全書字形與標題層級健檢（可開關）
+      // E. 全書字形與標題層級健檢
       if (includeFormat) {
         FORMAT_CONSISTENCY_RULES.forEach(fRule => {
           const rx = new RegExp(fRule.regex.source, fRule.regex.flags);
@@ -1465,11 +1753,13 @@
     }
 
     // 獨立評估單份文件（供主畫布與批次表共用）
-    function evaluateDoc(docObj, includeSoft, includeFormat) {
-      const { dictRegex, dictMap } = buildDictMatcher();
+    function evaluateDoc(docObj, includeSoft, includeFormat, prebuiltMatcher = null) {
+      const { dictRegex, dictMap } = prebuiltMatcher || buildDictMatcher();
       const allHits = [];
       const nonEmptyParas = [];
+      let dirtyParas = 0;
       docObj.paragraphs.forEach((p, pIdx) => {
+        if (p.text !== p.origText) dirtyParas++;
         if (!p.text.trim()) return;
         nonEmptyParas.push({ pIdx, text: p.text });
         const { scoredHits } = scanParagraphSpans(p.text, dictRegex, dictMap, includeSoft, includeFormat);
@@ -1490,7 +1780,6 @@
       const directCount = (fullText.match(/直接/g) || []).length;
       const yinZhengCount = (fullText.match(/印證/g) || []).length;
 
-      // 計算「真人自然語氣指數」（100 滿分，越像真人講話分數越高）
       const per1kFactor = 1000 / Math.max(500, totalChars);
       let penalty = 0;
       penalty += cnHits.length * 6;
@@ -1501,11 +1790,12 @@
       penalty += directCount >= 3 ? (directCount - 2) * 3 : 0;
       penalty += yinZhengCount >= 3 ? (yinZhengCount - 2) * 3 : 0;
       const naturalScore = Math.max(0, Math.min(100, Math.round(100 - penalty)));
+      const coreIssues = cnHits.length + netHits.length + aiHits.length + patHits.length + toneHits.length;
 
       return {
-        fullText, totalChars, nonEmptyParas, allHits,
+        fullText, totalChars, nonEmptyParas, allHits, dirtyParas,
         cnHits, netHits, aiHits, patHits, toneHits, ctxHits, funHits,
-        directCount, yinZhengCount, naturalScore
+        directCount, yinZhengCount, naturalScore, coreIssues
       };
     }
 
@@ -1515,67 +1805,207 @@
         return;
       }
       const includeFormat = $('chkShowFormat').checked;
+      const matcher = buildDictMatcher();
       $('batchCountLabel').textContent = batchDocs.length;
 
+      if (batchSource === 'cloud') {
+        $('batchTitleLabel').textContent = `☁️ 雲端資料夾批次掃描總覽｜${batchFolderName}`;
+        $('batchSourceBadge').textContent = 'Google 雲端資料夾（可保格式存回）';
+        $('batchSourceBadge').className = 'text-[11px] font-sans font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+      } else {
+        $('batchTitleLabel').textContent = '📂 本機批次掃描總覽';
+        $('batchSourceBadge').textContent = '本機檔案';
+        $('batchSourceBadge').className = 'text-[11px] font-sans font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300';
+      }
+
       const dupCounter = new Map();
-      const summaryLines = [`【陳亮老師 v3.0 批次自然語氣健檢總表｜共 ${batchDocs.length} 檔】`];
+      let sumScore = 0;
+      let cntSevere = 0, cntMedium = 0, cntGood = 0, cntDirty = 0;
 
-      const rowsHtml = batchDocs.map((docObj, idx) => {
-        const ev = evaluateDoc(docObj, false, includeFormat);
-        const isActive = idx === activeBatchIdx;
-        const scoreCls = ev.naturalScore >= 85 ? 'text-emerald-700 bg-emerald-50'
-          : (ev.naturalScore >= 65 ? 'text-amber-800 bg-amber-50' : 'text-red-700 bg-red-50');
+      const evalList = batchDocs.map((docObj, origIdx) => {
+        const ev = evaluateDoc(docObj, false, includeFormat, matcher);
+        sumScore += ev.naturalScore;
+        if (ev.naturalScore < 70) cntSevere++;
+        else if (ev.naturalScore < 88) cntMedium++;
+        else cntGood++;
+        if (ev.dirtyParas > 0) cntDirty++;
 
-        // 統計跨篇重複套語
         CROSS_DUP_WATCHLIST.forEach(term => {
           const m = ev.fullText.match(new RegExp(escapeRegExp(term), 'g'));
           if (m && m.length > 0) {
-            if (!dupCounter.has(term)) dupCounter.set(term, { docs: 0, total: 0 });
+            if (!dupCounter.has(term)) dupCounter.set(term, { docs: [], total: 0 });
             const rec = dupCounter.get(term);
-            rec.docs += 1;
+            rec.docs.push(`${docObj.title}(${m.length})`);
             rec.total += m.length;
           }
         });
 
-        summaryLines.push(`・${docObj.title}｜自然度 ${ev.naturalScore} 分｜中國 ${ev.cnHits.length}｜網路 ${ev.netHits.length}｜AI套語 ${ev.aiHits.length}｜AI句型 ${ev.patHits.length}｜語氣卡頓 ${ev.toneHits.length}｜複核/字形 ${ev.ctxHits.length}｜${ev.totalChars} 字`);
+        return { origIdx, docObj, ev };
+      });
 
-        return `
-          <tr data-batch-idx="${idx}" class="cursor-pointer transition ${isActive ? 'bg-amber-100/70 font-bold' : 'hover:bg-paper'}">
-            <td class="px-3 py-2 text-ink truncate max-w-[200px]">${isActive ? '▶ ' : ''}${escapeHtml(docObj.title)}</td>
-            <td class="px-2 py-2 text-center"><span class="px-1.5 py-0.5 rounded font-mono font-bold ${scoreCls}">${ev.naturalScore}</span></td>
-            <td class="px-2 py-2 text-center font-mono ${ev.cnHits.length ? 'text-red-700 font-bold' : 'text-slate-300'}">${ev.cnHits.length}</td>
-            <td class="px-2 py-2 text-center font-mono ${ev.aiHits.length ? 'text-violet-700 font-bold' : 'text-slate-300'}">${ev.aiHits.length}</td>
-            <td class="px-2 py-2 text-center font-mono ${ev.patHits.length ? 'text-blue-800 font-bold' : 'text-slate-300'}">${ev.patHits.length}</td>
-            <td class="px-2 py-2 text-center font-mono ${ev.toneHits.length ? 'text-teal-800 font-bold' : 'text-slate-300'}">${ev.toneHits.length}</td>
-            <td class="px-2 py-2 text-center font-mono ${ev.ctxHits.length ? 'text-amber-800 font-bold' : 'text-slate-300'}">${ev.ctxHits.length}</td>
-            <td class="px-2 py-2 text-right font-mono text-slate-500">${ev.totalChars}</td>
-          </tr>
-        `;
-      }).join('');
+      batchDupMap = dupCounter;
+      $('batchAvgScore').textContent = Math.round(sumScore / batchDocs.length);
+      $('bfAll').textContent = batchDocs.length;
+      $('bfSevere').textContent = cntSevere;
+      $('bfMedium').textContent = cntMedium;
+      $('bfGood').textContent = cntGood;
+      $('bfDirty').textContent = cntDirty;
 
-      $('batchTableBody').innerHTML = rowsHtml;
+      // 更新篩選按鈕高亮狀態
+      document.querySelectorAll('.batch-filter-btn').forEach(btn => {
+        const active = btn.getAttribute('data-batch-filter') === batchFilterMode;
+        btn.classList.toggle('ring-2', active);
+        btn.classList.toggle('ring-gold', active);
+      });
 
+      // 依指定方式排序
+      const sorted = evalList.slice().sort((a, b) => {
+        if (batchSortMode === 'score_asc') {
+          return a.ev.naturalScore - b.ev.naturalScore || b.ev.coreIssues - a.ev.coreIssues;
+        }
+        if (batchSortMode === 'score_desc') {
+          return b.ev.naturalScore - a.ev.naturalScore || a.ev.coreIssues - b.ev.coreIssues;
+        }
+        if (batchSortMode === 'issues_desc') {
+          return b.ev.coreIssues - a.ev.coreIssues || a.ev.naturalScore - b.ev.naturalScore;
+        }
+        return a.docObj.title.localeCompare(b.docObj.title, 'zh-Hant', { numeric: true });
+      });
+
+      latestBatchEvaluations = sorted;
+
+      // 依篩選條件過濾顯示列
+      const visible = sorted.filter(({ ev }) => {
+        if (batchFilterMode === 'severe') return ev.naturalScore < 70;
+        if (batchFilterMode === 'medium') return ev.naturalScore >= 70 && ev.naturalScore < 88;
+        if (batchFilterMode === 'good') return ev.naturalScore >= 88;
+        if (batchFilterMode === 'dirty') return ev.dirtyParas > 0;
+        return true;
+      });
+
+      if (visible.length === 0) {
+        $('batchTableBody').innerHTML = '<tr><td colspan="9" class="px-3 py-6 text-center text-slate-400">此篩選條件下沒有符合的檔案。</td></tr>';
+      } else {
+        $('batchTableBody').innerHTML = visible.map(({ origIdx, docObj, ev }) => {
+          const isActive = origIdx === activeBatchIdx;
+          const scoreCls = ev.naturalScore >= 88 ? 'text-emerald-700 bg-emerald-50'
+            : (ev.naturalScore >= 70 ? 'text-amber-800 bg-amber-50' : 'text-red-700 bg-red-50');
+          const statusTag = ev.dirtyParas > 0
+            ? `<span class="ml-1 px-1 py-0.2 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">已改${ev.dirtyParas}段</span>`
+            : (docObj.savedOnce ? `<span class="ml-1 px-1 py-0.2 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">已存</span>` : '');
+          return `
+            <tr data-batch-idx="${origIdx}" class="cursor-pointer transition ${isActive ? 'bg-amber-100/70 font-bold' : 'hover:bg-paper'}">
+              <td class="px-2.5 py-2 text-ink max-w-[230px]">
+                <div class="flex items-center truncate">
+                  <span class="truncate">${isActive ? '▶ ' : ''}${escapeHtml(docObj.title)}</span>${statusTag}
+                </div>
+              </td>
+              <td class="px-2 py-2 text-center"><span class="px-1.5 py-0.5 rounded font-mono font-bold ${scoreCls}">${ev.naturalScore}</span></td>
+              <td class="px-1.5 py-2 text-center font-mono ${ev.cnHits.length ? 'text-red-700 font-bold' : 'text-slate-300'}">${ev.cnHits.length}</td>
+              <td class="px-1.5 py-2 text-center font-mono ${ev.netHits.length ? 'text-orange-700 font-bold' : 'text-slate-300'}">${ev.netHits.length}</td>
+              <td class="px-1.5 py-2 text-center font-mono ${ev.aiHits.length ? 'text-violet-700 font-bold' : 'text-slate-300'}">${ev.aiHits.length}</td>
+              <td class="px-1.5 py-2 text-center font-mono ${ev.patHits.length ? 'text-blue-800 font-bold' : 'text-slate-300'}">${ev.patHits.length}</td>
+              <td class="px-1.5 py-2 text-center font-mono ${ev.toneHits.length ? 'text-teal-800 font-bold' : 'text-slate-300'}">${ev.toneHits.length}</td>
+              <td class="px-1.5 py-2 text-center font-mono ${ev.ctxHits.length ? 'text-amber-800 font-bold' : 'text-slate-300'}">${ev.ctxHits.length}</td>
+              <td class="px-2 py-2 text-right font-mono text-slate-500">${ev.totalChars}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // 跨篇重複套語雷達
       const dups = Array.from(dupCounter.entries())
-        .filter(([, v]) => v.docs >= 2)
-        .sort((a, b) => b[1].docs - a[1].docs || b[1].total - a[1].total);
+        .filter(([, v]) => v.docs.length >= 2)
+        .sort((a, b) => b[1].docs.length - a[1].docs.length || b[1].total - a[1].total);
 
       $('batchDupCount').textContent = `${dups.length} 項`;
       if (dups.length === 0) {
         $('batchCrossDupBox').innerHTML = '<div class="text-emerald-700">✅ 跨篇未發現高頻重複套語。</div>';
+        $('batchCrossDupDetail').classList.add('hidden');
       } else {
         $('batchCrossDupBox').innerHTML = dups.map(([term, v]) => {
-          const pct = Math.round((v.docs / batchDocs.length) * 100);
+          const pct = Math.round((v.docs.length / batchDocs.length) * 100);
           const badgeCls = pct >= 50 ? 'bg-red-100 text-red-800' : 'bg-violet-100 text-violet-800';
           return `
-            <div class="flex items-center justify-between px-2 py-1 rounded bg-white border border-paperBorder">
+            <div data-dup-term="${escapeHtml(term)}" class="flex items-center justify-between px-2 py-1 rounded bg-white hover:bg-goldLight/60 border border-paperBorder cursor-pointer transition" title="點選查看出現於哪些檔案">
               <span class="font-bold text-ink">${escapeHtml(term)}</span>
-              <span class="px-1.5 py-0.5 rounded text-[11px] font-mono font-bold ${badgeCls}">${v.docs}/${batchDocs.length} 篇（共 ${v.total} 次）</span>
+              <span class="px-1.5 py-0.5 rounded text-[11px] font-mono font-bold ${badgeCls}">${v.docs.length}/${batchDocs.length} 篇（共 ${v.total} 次）</span>
             </div>
           `;
         }).join('');
-        summaryLines.push('【跨篇高頻重複套語】' + dups.slice(0, 12).map(([t, v]) => `${t}(${v.docs}篇/${v.total}次)`).join('、'));
+      }
+
+      // 產出「全部健檢總表」與「待修優先名單 (<85)」
+      const avg = Math.round(sumScore / batchDocs.length);
+      const headerLabel = batchSource === 'cloud' ? `雲端資料夾「${batchFolderName}」` : '本機批次';
+      const summaryLines = [
+        `【陳亮老師 v3.1 批次自然語氣健檢總表｜${headerLabel}｜共 ${batchDocs.length} 檔】`,
+        `・平均自然度：${avg} 分｜重災區(<70)：${cntSevere} 篇｜待微調(70-87)：${cntMedium} 篇｜過關(≥88)：${cntGood} 篇`
+      ];
+      sorted.forEach(({ docObj, ev }) => {
+        summaryLines.push(
+          `・${docObj.title}｜自然度 ${ev.naturalScore} 分｜中國 ${ev.cnHits.length}｜網路 ${ev.netHits.length}｜AI套語 ${ev.aiHits.length}｜AI句型 ${ev.patHits.length}｜卡頓 ${ev.toneHits.length}｜複核/字形 ${ev.ctxHits.length}｜${ev.totalChars} 字`
+        );
+      });
+      if (dups.length > 0) {
+        summaryLines.push('【跨篇高頻重複套語】' + dups.slice(0, 15).map(([t, v]) => `${t}(${v.docs.length}篇/${v.total}次)`).join('、'));
       }
       latestBatchSummaryText = summaryLines.join('\n');
+
+      const priorityItems = sorted.filter(({ ev }) => ev.naturalScore < 85);
+      const prioLines = [
+        `【陳亮老師 v3.1 待修優先名單（自然度 < 85 分）｜${headerLabel}】`,
+        `・總計 ${batchDocs.length} 檔中，共有 ${priorityItems.length} 檔低於 85 分（其中 < 70 分重災區 ${cntSevere} 檔），已由分數最低排到最高：`
+      ];
+      if (priorityItems.length === 0) {
+        prioLines.push('・全數檔案自然度皆達 85 分以上，僅需零星順修或統一字形。');
+      } else {
+        priorityItems.forEach(({ docObj, ev }, i) => {
+          prioLines.push(
+            `${i + 1}. ${docObj.title}｜${ev.naturalScore} 分（中國 ${ev.cnHits.length}／網路 ${ev.netHits.length}／AI詞 ${ev.aiHits.length}／AI句 ${ev.patHits.length}／卡頓 ${ev.toneHits.length}／「直接」${ev.directCount}／「印證」${ev.yinZhengCount}）`
+          );
+        });
+      }
+      if (dups.length > 0) {
+        prioLines.push('\n【全批跨篇重複套語 Top 12】' + dups.slice(0, 12).map(([t, v]) => `${t}(${v.docs.length}/${batchDocs.length}篇, 共${v.total}次)`).join('、'));
+      }
+      prioLines.push('\n請依上述排行，從最前面的重災區開始，以每次 4 卦（或每次 1 篇總論）的節奏幫我分批做外科順稿。');
+      latestPrioritySummaryText = prioLines.join('\n');
+    }
+
+    function exportBatchCsv() {
+      if (latestBatchEvaluations.length === 0) {
+        showToast('尚未有批次掃描資料可匯出', '⚠️');
+        return;
+      }
+      const headers = ['檔名', '自然度分數', '中國用語', '網路腔', 'AI套語', 'AI生硬句型', '語氣卡頓', '語境複核與字形', '直接次數', '印證次數', '字元數', 'Google文件連結'];
+      const rows = latestBatchEvaluations.map(({ docObj, ev }) => [
+        docObj.title,
+        ev.naturalScore,
+        ev.cnHits.length,
+        ev.netHits.length,
+        ev.aiHits.length,
+        ev.patHits.length,
+        ev.toneHits.length,
+        ev.ctxHits.length,
+        ev.directCount,
+        ev.yinZhengCount,
+        ev.totalChars,
+        docObj.url || ''
+      ]);
+      const csvEscape = v => `"${String(v).replace(/"/g, '""')}"`;
+      const csvText = '\uFEFF' + [headers, ...rows].map(r => r.map(csvEscape).join(',')).join('\r\n');
+      const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const safeName = (batchFolderName || '批次健檢').replace(/[\\/:*?"<>|]/g, '_');
+      a.href = url;
+      a.download = `${safeName}_自然語氣健檢總表.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已匯出 CSV 健檢排行表！');
     }
 
     function renderAll() {
@@ -1710,11 +2140,11 @@
       const fullRawText = currentDoc.paragraphs.map(p => p.text).join('\n');
       updateAnalysisDashboard(fullRawText, nonEmptyParagraphs, allHits);
       updateQuotaDashboard(fullRawText);
-      if (batchDocs.length > 0) renderBatchOverview();
+      if (batchDocs.length > 0 && !cloudScanRunning) renderBatchOverview();
     }
 
     // ==========================================
-    // 4. 雙模式診斷儀表板（去 AI 味自然語氣 + 商業套路）
+    // 6. 雙模式診斷儀表板
     // ==========================================
     function updateAnalysisDashboard(fullText, nonEmptyParas, allHits) {
       const totalChars = Math.max(1, countChars(fullText));
@@ -1822,7 +2252,7 @@
         if (alerts.length === 0) alerts.push('✅ 太棒了！未抓到明顯 AI 腔、中國用語或語氣卡頓，已達自然真人水準。');
 
         latestAnalysisReport = [
-          `【自然語氣與去 AI 味診斷報告 v3.0｜${currentDoc.title}】`,
+          `【自然語氣與去 AI 味診斷報告 v3.1｜${currentDoc.title}】`,
           `・總字元數：${totalChars.toLocaleString()} 字`,
           `・真人自然語氣指數：${naturalScore} / 100 分（${levelText}）`,
           `・細項統計：中國用語 ${cnHits.length}｜網路腔 ${netHits.length}｜AI套語 ${aiHits.length}｜AI句型 ${patHits.length}｜語氣卡頓 ${toneHits.length}｜語境/字形 ${ctxHits.length}`,
@@ -1831,7 +2261,6 @@
           `・重點建議：\n  - ${alerts.join('\n  - ')}`
         ].join('\n');
       } else {
-        // 社群／商業套路模式（保留 v2.1 完整演算法）
         const patDensityTriggered = (totalChars < 800 && patHits.length >= 2) || (totalChars >= 800 && patPer1k >= 2.5) || patHits.length >= 6;
         $('patDensityHint').textContent = `硬性 AI 句型：${patHits.length} 處（每千字 ${patPer1k.toFixed(1)} 處｜門檻：短文 ≥ 2 處，長文 ≥ 2.5 處／千字）`;
 
@@ -1877,7 +2306,7 @@
         if (alerts.length === 0) alerts.push('✅ 未偵測到明顯的罐頭結構或過度密集的推銷腳本。');
 
         latestAnalysisReport = [
-          `【文案套路解剖報告 v3.0｜${currentDoc.title}】`,
+          `【文案套路解剖報告 v3.1｜${currentDoc.title}】`,
           `・總字元數：${totalChars.toLocaleString()} 字`,
           `・綜合套路濃度：${score} / 100 分（${levelText}）`,
           `・商業漏斗：焦慮觸發 ${anxHits.length}｜速成包裝 ${proHits.length}｜導購收網 ${ctaHits.length}（${$('funnelPivotText').textContent}）`,
@@ -1908,7 +2337,7 @@
     }
 
     // ==========================================
-    // 5. 字數與五大區塊配額精算
+    // 7. 字數與五大區塊配額精算
     // ==========================================
     function countChars(text) {
       if (!text) return 0;
@@ -1957,7 +2386,7 @@
     }
 
     // ==========================================
-    // 6. 一鍵安全修正（僅處理 100% 無爭議的正體字形與故事標題層級）
+    // 8. 一鍵安全修正與下載
     // ==========================================
     function autoFixSafeFormat() {
       if (!currentDoc) { showToast('請先載入文件', '⚠️'); return; }
@@ -2003,7 +2432,7 @@
     }
 
     // ==========================================
-    // 7. 詞庫管理與彈出替換氣泡
+    // 9. 詞庫管理與彈出替換氣泡
     // ==========================================
     function renderDictManager() {
       $('dictTotalCount').textContent = dict.length;
@@ -2072,14 +2501,20 @@
         localStorage.setItem(KEY_API_KEY, getApiKey());
         testConnection(false);
       });
-      $('btnLoadFolder').addEventListener('click', loadFolder);
+      $('btnLoadFolder').addEventListener('click', () => loadFolder(false));
       $('folderBookmarks').addEventListener('change', e => {
         if (e.target.value) {
           $('folderInput').value = e.target.value;
-          loadFolder();
+          loadFolder(false);
         }
       });
       $('btnLoadDoc').addEventListener('click', loadSelectedDoc);
+      $('btnBatchCloudScan').addEventListener('click', () => startCloudBatchScan(null));
+      $('btnCancelCloudScan').addEventListener('click', () => { cloudScanAborted = true; });
+      $('btnRetryFailedCloud').addEventListener('click', () => {
+        if (cloudScanFailedFiles.length > 0) startCloudBatchScan(cloudScanFailedFiles);
+      });
+
       $('btnSaveOverwrite').addEventListener('click', () => saveDoc('overwrite'));
       $('btnSaveCopy').addEventListener('click', () => saveDoc('copy'));
       $('btnAutoFixSafe').addEventListener('click', autoFixSafeFormat);
@@ -2091,17 +2526,47 @@
         handleBatchFiles(e.target.files);
         e.target.value = '';
       });
+
+      // 批次表格點擊、排序、篩選與跨篇套語點擊
       $('batchTableBody').addEventListener('click', e => {
         const tr = e.target.closest('tr[data-batch-idx]');
         if (tr) selectBatchDoc(Number(tr.getAttribute('data-batch-idx')));
       });
-      $('btnCopyBatchSummary').addEventListener('click', () => {
-        if (latestBatchSummaryText) copyToClipboard(latestBatchSummaryText, '已複製批次健檢總表！');
+      $('batchSortSelect').addEventListener('change', e => {
+        batchSortMode = e.target.value;
+        renderBatchOverview();
       });
+      document.querySelectorAll('.batch-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          batchFilterMode = btn.getAttribute('data-batch-filter');
+          renderBatchOverview();
+        });
+      });
+      $('batchCrossDupBox').addEventListener('click', e => {
+        const el = e.target.closest('[data-dup-term]');
+        if (!el) return;
+        const term = el.getAttribute('data-dup-term');
+        const info = batchDupMap.get(term);
+        if (!info) return;
+        const box = $('batchCrossDupDetail');
+        box.innerHTML = `<strong class="text-violet-800">「${escapeHtml(term)}」</strong>出現在 ${info.docs.length} 篇（共 ${info.total} 次）：<br>${escapeHtml(info.docs.join('、'))}`;
+        box.classList.remove('hidden');
+      });
+
+      $('btnCopyPriorityList').addEventListener('click', () => {
+        if (latestPrioritySummaryText) copyToClipboard(latestPrioritySummaryText, '已複製「待修優先名單」，可直接貼到對話分批修稿！');
+      });
+      $('btnCopyBatchSummary').addEventListener('click', () => {
+        if (latestBatchSummaryText) copyToClipboard(latestBatchSummaryText, '已複製全部批次健檢總表！');
+      });
+      $('btnExportBatchCsv').addEventListener('click', exportBatchCsv);
       $('btnClearBatch').addEventListener('click', () => {
+        if (cloudScanRunning) cloudScanAborted = true;
         batchDocs = [];
         activeBatchIdx = -1;
+        latestBatchEvaluations = [];
         $('batchPanel').classList.add('hidden');
+        $('cloudScanProgressBox').classList.add('hidden');
       });
 
       $('btnCopyReport').addEventListener('click', () => copyToClipboard(latestReportText, '已複製字數驗算報表！'));
@@ -2115,7 +2580,10 @@
       });
 
       $('chkShowSoftRhetoric').addEventListener('change', renderAll);
-      $('chkShowFormat').addEventListener('change', renderAll);
+      $('chkShowFormat').addEventListener('change', () => {
+        renderAll();
+        if (batchDocs.length > 0) renderBatchOverview();
+      });
 
       // 離線模式
       $('btnOfflinePaste').addEventListener('click', () => {
@@ -2268,7 +2736,7 @@
         saveDict();
         renderDictManager();
         renderAll();
-        showToast('已重設為 v3.0 預設詞庫！');
+        showToast('已重設為 v3.1 預設詞庫！');
       });
 
       // ESC 關閉氣泡與彈窗
@@ -2289,13 +2757,33 @@
       toastTimer = setTimeout(() => {
         $('toast').classList.add('translate-y-20', 'opacity-0');
         $('toast').classList.remove('translate-y-0', 'opacity-100');
-      }, 2800);
+      }, 3000);
     }
 
     function copyToClipboard(text, msg) {
-      navigator.clipboard.writeText(text)
-        .then(() => showToast(msg))
-        .catch(() => showToast('請手動複製', '⚠️'));
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(msg))
+          .catch(() => fallbackCopy(text, msg));
+      } else {
+        fallbackCopy(text, msg);
+      }
+    }
+
+    function fallbackCopy(text, msg) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(msg);
+      } catch (e) {
+        showToast('無法自動複製，請手動選取複製', '⚠️');
+      }
     }
 
     function escapeRegExp(s) {
@@ -2310,6 +2798,7 @@
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
     }
+
   })();
   </script>
 </body>
