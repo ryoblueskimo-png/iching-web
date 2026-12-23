@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>陳亮老師｜文本自然語氣與去 AI 味檢核工作台 v3.1</title>
+  <title>陳亮老師｜文本自然語氣與去 AI 味檢核工作台 v3.2（瘦身版整合）</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -65,10 +65,10 @@
         <div>
           <h1 class="font-serif text-lg sm:text-xl font-bold tracking-wide text-amber-50 flex items-center gap-2 flex-wrap">
             文本自然語氣與去 AI 味檢核工作台
-            <span class="text-[11px] font-sans font-bold px-2 py-0.5 rounded-full bg-gold/30 border border-gold text-amber-200">v3.1 雲端批次版</span>
+            <span class="text-[11px] font-sans font-bold px-2 py-0.5 rounded-full bg-gold/30 border border-gold text-amber-200">v3.2 瘦身版整合</span>
           </h1>
           <p class="text-xs text-slate-300">
-            雲端資料夾一鍵批次全掃・去 AI 味自然語氣排行・跨篇重複套語雷達・公文硬縮偵測・保格式存回 Google 文件
+            瘦身版前半段檢核＋自動拼接原檔第四段・防膨脹逐爻把關・雲端批次掃描・去 AI 味保格式存回 Google 文件
           </p>
         </div>
       </div>
@@ -87,6 +87,9 @@
           📂 批次載入本機檔
         </button>
         <input id="batchFileInput" type="file" multiple accept=".md,.txt,.markdown" class="hidden">
+        <button id="btnOpenSlimImport" type="button" class="px-3 py-1.5 rounded-lg text-sm font-bold bg-amber-500 hover:bg-amber-400 text-ink border border-amber-300 shadow-sm transition cursor-pointer" title="貼上 AI 產出的標題＋一～三段，先查 AI 味與防膨脹，再一鍵合併原檔第四段存進「瘦身版」">
+          ✂️ 瘦身版匯入
+        </button>
         <button id="btnOfflinePaste" type="button" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-gold hover:bg-amber-600 text-white border border-amber-400/50 transition cursor-pointer">
           📋 貼上檢核
         </button>
@@ -118,7 +121,7 @@
         </div>
       </div>
       <p class="text-[11px] text-slate-500 mt-2">
-        💡 v3.1 的「雲端資料夾一鍵批次全掃」直接沿用原本的 Apps Script 介面，完全不用重新部署後端程式即可使用。
+        💡 若要使用 v3.2 新增的「✂️ 瘦身版匯入（前半段合併原檔第四段）」功能，請將新版 Code_v3.2.js 貼回 Apps Script 並透過「管理部署作業 → 編輯 → 新版本」更新部署（網址維持不變）。
       </p>
     </div>
 
@@ -407,6 +410,57 @@
         <div id="structureAlertsBox" class="space-y-1 text-xs"></div>
       </div>
 
+            <!-- 卡片 1.5：瘦身版防膨脹體檢看板（v3.2 新增） -->
+      <div id="slimCheckCard" class="bg-paperCard rounded-2xl border-2 border-emerald-700/70 shadow-sm p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <h2 class="font-serif text-base font-bold text-ink flex items-center gap-2">
+            <span class="w-1.5 h-5 rounded-full bg-emerald-700 inline-block"></span>
+            📏 瘦身版防膨脹體檢
+          </h2>
+          <span id="slimStatusBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-600">等待載入</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 mb-2.5 text-center text-xs">
+          <div class="p-2 rounded-xl bg-paper border border-paperBorder">
+            <div class="text-[11px] font-bold text-slate-600">一、卦辭</div>
+            <div id="slimSec1Chars" class="text-base font-extrabold font-mono text-ink">--</div>
+            <div class="text-[10px] text-slate-400">字元</div>
+          </div>
+          <div id="slimSec2Box" class="p-2 rounded-xl bg-paper border border-paperBorder">
+            <div class="text-[11px] font-bold text-slate-600">二、總故事</div>
+            <div id="slimSec2Chars" class="text-base font-extrabold font-mono text-ink">--</div>
+            <div class="text-[10px] text-slate-500">目標620~660 / ≤710</div>
+          </div>
+          <div id="slimJargonBox" class="p-2 rounded-xl bg-paper border border-paperBorder">
+            <div class="text-[11px] font-bold text-slate-600">二段易學術語</div>
+            <div id="slimJargonCount" class="text-base font-extrabold font-mono text-ink">0</div>
+            <div class="text-[10px] text-slate-500">須為 0 處</div>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto border border-paperBorder rounded-xl bg-white mb-2">
+          <table class="w-full text-[11px] text-center">
+            <thead class="bg-[#F3EFE4] text-ink">
+              <tr>
+                <th class="px-2 py-1.5 font-bold text-left">爻位</th>
+                <th class="px-1.5 py-1.5 font-bold">直譯字數(≤28)</th>
+                <th class="px-1.5 py-1.5 font-bold">句號(=1)</th>
+                <th class="px-1.5 py-1.5 font-bold">提示字數(≤14)</th>
+                <th class="px-1.5 py-1.5 font-bold">狀態</th>
+              </tr>
+            </thead>
+            <tbody id="slimYaoTableBody" class="divide-y divide-paperBorder text-slate-600">
+              <tr><td colspan="5" class="py-3 text-slate-400">載入單卦後自動逐爻驗算防膨脹上限</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <details class="text-xs bg-paper rounded-xl border border-paperBorder px-2.5 py-1.5">
+          <summary class="font-bold text-ink cursor-pointer select-none">🔗 六條階段提示串讀預覽（核對是否一對一呼應第二段）</summary>
+          <ol id="slimPromptPreviewList" class="mt-1.5 space-y-0.5 pl-4 list-decimal text-[11px] text-slate-700"></ol>
+        </details>
+      </div>
+
       <!-- 卡片 2：七類檢核命中清單 -->
       <div class="bg-paperCard rounded-2xl border border-paperBorder shadow-sm p-4">
         <div class="flex items-center justify-between mb-2.5">
@@ -439,6 +493,25 @@
             存回 Google 文件／複製全文
           </h2>
           <span id="modifiedCountBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-600">已修改 0 段</span>
+        </div>
+
+        <!-- 瘦身版合併匯入專用存檔區塊（在「瘦身版待匯入模式」時顯示） -->
+        <div id="slimMergeSaveBox" class="hidden mb-3 p-3 rounded-xl bg-emerald-50 border-2 border-emerald-600/70 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-emerald-900">✂️ 瘦身版待匯入模式（保留原檔第四段）</span>
+            <button id="btnChangeSlimConfig" type="button" class="text-[11px] text-emerald-800 underline font-semibold cursor-pointer">變更來源／目標</button>
+          </div>
+          <div class="text-[11px] text-emerald-900/90 space-y-0.5 bg-white/80 rounded-lg p-2 border border-emerald-200">
+            <div>📄 來源原檔（取其第四段）：<strong id="slimSaveSourceLabel">尚未選擇</strong></div>
+            <div>📁 目標「瘦身版」資料夾：<strong id="slimSaveTargetLabel">尚未設定</strong></div>
+          </div>
+          <label class="flex items-center gap-1.5 text-[11px] text-emerald-900 cursor-pointer select-none">
+            <input id="chkSlimReplaceExisting" type="checkbox" checked class="accent-emerald-700 cursor-pointer">
+            <span>若「瘦身版」已有同名檔，先將舊同名檔移至垃圾桶再重建</span>
+          </label>
+          <button id="btnExecuteSlimMerge" type="button" class="w-full px-3 py-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-sm font-bold shadow-sm transition cursor-pointer">
+            🚀 合併原檔第四段並另存至「瘦身版」
+          </button>
         </div>
 
         <div class="space-y-2.5">
@@ -475,14 +548,20 @@
           </span>
         </summary>
         <div class="px-4 pb-4 pt-2 border-t border-paperBorder space-y-3">
-          <div class="flex items-center justify-between bg-paper p-3 rounded-xl border border-paperBorder">
+          <div class="flex items-center justify-between gap-2 bg-paper p-3 rounded-xl border border-paperBorder">
             <div>
-              <div class="text-xs text-slate-500">單卦總字元（建議 2,800～3,000）</div>
+              <div id="quotaRuleLabel" class="text-xs text-slate-500">單卦總字元（瘦身版含雙故事約 2,600～2,800）</div>
               <div class="text-xl font-bold text-ink"><span id="totalCharCount">0</span> <span class="text-xs font-normal text-slate-500">字元</span></div>
             </div>
-            <button id="btnCopyReport" type="button" class="px-2.5 py-1.5 rounded-lg bg-gold hover:bg-amber-600 text-white text-xs font-semibold cursor-pointer">
-              複製驗算報表
-            </button>
+            <div class="flex flex-col items-end gap-1">
+              <select id="quotaStandardSelect" class="text-[11px] px-2 py-1 rounded border border-paperBorder bg-white text-ink font-semibold cursor-pointer">
+                <option value="slim" selected>瘦身版標準</option>
+                <option value="full">原版全本標準</option>
+              </select>
+              <button id="btnCopyReport" type="button" class="px-2.5 py-1.5 rounded-lg bg-gold hover:bg-amber-600 text-white text-xs font-semibold cursor-pointer">
+                複製驗算報表
+              </button>
+            </div>
           </div>
           <div id="sectionsQuotaList" class="space-y-1.5 text-xs"></div>
         </div>
@@ -518,7 +597,7 @@
           <div id="dictTagsBox" class="max-h-48 overflow-y-auto flex flex-wrap gap-1.5 p-2 bg-paper rounded-lg border border-paperBorder"></div>
           <div class="flex justify-between items-center text-xs">
             <span class="text-slate-500">自動儲存在本機瀏覽器（已相容舊版自訂詞）</span>
-            <button id="btnResetDict" type="button" class="text-red-700 font-semibold hover:underline cursor-pointer">重設 v3.1 預設詞庫</button>
+            <button id="btnResetDict" type="button" class="text-red-700 font-semibold hover:underline cursor-pointer">重設 v3.2 預設詞庫</button>
           </div>
         </div>
       </details>
@@ -541,6 +620,62 @@
     <div class="mt-2 flex justify-between items-center text-[11px] text-slate-300">
       <button id="btnConfirmReplaceAll" type="button" class="hover:text-amber-200 underline cursor-pointer">整篇同名詞一併替換</button>
       <button id="btnOpenParaEdit" type="button" class="hover:text-amber-200 underline cursor-pointer">改用手動編輯整段</button>
+    </div>
+  </div>
+
+    <!-- 瘦身版前半段匯入彈窗（v3.2 新增） -->
+  <div id="slimImportModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4">
+    <div class="bg-paperCard border-2 border-emerald-700 rounded-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-serif text-lg font-bold text-ink">✂️ 瘦身版前半段匯入（先檢核 AI 味與防膨脹，再合併原檔第四段）</h3>
+          <p class="text-xs text-slate-500">搭配 A 方案使用：AI 對話只吐「標題＋一～三段」，在此檢核修順後一鍵接回「修改過」原檔第四段存進「瘦身版」。</p>
+        </div>
+        <button id="btnCloseSlimModal" type="button" class="text-slate-500 hover:text-ink font-bold text-lg cursor-pointer px-1">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 p-3 rounded-xl bg-paper border border-paperBorder">
+        <div>
+          <label class="block text-xs font-bold text-ink mb-1">1. 來源「修改過」資料夾網址／ID（自動記憶）</label>
+          <div class="flex gap-1.5">
+            <input id="slimSourceFolderInput" type="text" placeholder="貼上「修改過」資料夾網址或 ID..." class="flex-1 px-2.5 py-1.5 rounded-lg border border-paperBorder bg-white text-xs focus:outline-none focus:border-gold">
+            <button id="btnLoadSlimSourceFolder" type="button" class="px-2.5 py-1.5 rounded-lg bg-ink hover:bg-inkLight text-white text-xs font-semibold shrink-0 cursor-pointer">讀取清單</button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-ink mb-1">2. 目標「瘦身版」資料夾網址／ID（自動記憶，勿與來源相同）</label>
+          <input id="slimTargetFolderInput" type="text" placeholder="貼上「瘦身版」資料夾網址或 ID..." class="w-full px-2.5 py-1.5 rounded-lg border border-paperBorder bg-white text-xs focus:outline-none focus:border-emerald-700">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-end">
+        <div class="md:col-span-4">
+          <label class="block text-xs font-bold text-ink mb-1">快速篩選卦名／編號</label>
+          <input id="slimDocFilterInput" type="text" placeholder="輸入如 1-1 或 乾 或 未濟..." class="w-full px-2.5 py-1.5 rounded-lg border border-paperBorder bg-white text-xs focus:outline-none focus:border-gold">
+        </div>
+        <div class="md:col-span-8">
+          <label class="block text-xs font-bold text-ink mb-1">3. 選擇要拼接第四段的「修改過」原檔（<span id="slimSourceFolderLabel" class="text-gold">尚未載入</span>）</label>
+          <select id="slimSourceDocSelect" class="w-full px-2.5 py-1.5 rounded-lg border border-paperBorder bg-white text-sm focus:outline-none focus:border-gold">
+            <option value="">請先讀取「修改過」資料夾清單...</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <label class="text-xs font-bold text-ink">4. 貼上 AI 產出的「標題＋一～三段」（可連同複製起終點標記直接貼上）</label>
+          <button id="btnClearSlimTextarea" type="button" class="text-[11px] text-slate-500 hover:text-red-600 underline cursor-pointer">清空文字框</button>
+        </div>
+        <textarea id="slimFrontTextarea" class="w-full h-56 p-3 rounded-xl border border-paperBorder bg-white text-sm leading-relaxed focus:outline-none focus:border-emerald-700" placeholder="直接貼上 AI 對話中「===== 複製起點 =====」到「===== 複製終點 =====」之間的標題、一、卦辭、二、六爻情境與演進、三、六爻爻辭..."></textarea>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <span class="text-[11px] text-slate-500">💡 按下載入後不會立刻寫檔，會先進入工作台幫您標出 AI 味與防膨脹檢核，滿意再一鍵存檔。</span>
+        <div class="flex gap-2">
+          <button id="btnCancelSlimModal" type="button" class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-ink text-sm font-semibold cursor-pointer">取消</button>
+          <button id="btnApplySlimImport" type="button" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-sm font-bold shadow-sm cursor-pointer">🔍 載入工作台檢核</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -578,6 +713,9 @@
     const KEY_DICT_V2 = 'iching_cloud_5color_dict_v2';
     const KEY_DICT_V2_1 = 'iching_cloud_5color_dict_v2_1';
     const KEY_DICT_V3 = 'iching_cloud_dict_v3_0';
+    const KEY_DICT_V3_2 = 'iching_cloud_dict_v3_2';
+    const KEY_SLIM_SRC_FOLDER = 'iching_slim_src_folder_v1';
+    const KEY_SLIM_TGT_FOLDER = 'iching_slim_tgt_folder_v1';
 
     // 老師明確豁免不改的詞，以及已改由語境複核處理的詞
     const EXCLUDED_FROM_HARD_DICT = new Set(['項目', '算力', '顯卡', '壁壘', '載體', '渠道']);
@@ -669,6 +807,17 @@
       { cat: 'net', term: '翻車', suggest: '失策／挫敗' },
       { cat: 'net', term: '擺爛', suggest: '敷衍／消極應付（紙本講義建議改穩重些）' },
       { cat: 'net', term: '出包', suggest: '出錯／失誤（紙本講義建議改穩重些）' },
+      // v3.2 瘦身版禁用過於口語與俗諺（維持雅正書面語）
+      { cat: 'net', term: '潑冷水', suggest: '提出警示／話鋒轉折（瘦身版禁用過於口語俗諺）' },
+      { cat: 'net', term: '開香檳', suggest: '過早慶賀／鬆懈自滿（瘦身版禁用過於口語俗諺）' },
+      { cat: 'net', term: '撞牆', suggest: '受挫／陷入困局（瘦身版禁用過於口語俗諺）' },
+      { cat: 'net', term: '硬骨頭', suggest: '艱鉅難題／長期考驗（瘦身版禁用過於口語俗諺）' },
+      { cat: 'net', term: '三分鐘熱度', suggest: '一時銳氣／缺乏恆心（瘦身版禁用過於口語俗諺）' },
+      { cat: 'net', term: '最後一哩路', suggest: '臨近終點／最後關頭（瘦身版禁用過於口語俗諺）' },
+      { cat: 'net', term: '踩煞車', suggest: '放緩步調／主動節制（瘦身版建議修雅）' },
+      { cat: 'net', term: '猛踩油門', suggest: '急切冒進／逞強急行（瘦身版建議修雅）' },
+      { cat: 'net', term: '卡關', suggest: '受阻／進退兩難（瘦身版建議修雅）' },
+      { cat: 'net', term: '翻船', suggest: '覆敗／功虧一簣（瘦身版建議修雅）' },
 
       // 🟣 AI 腔渲染詞與跨篇高頻套語（大量生成文本去 AI 味核心）
       { cat: 'ai', term: '內耗', suggest: '消耗／磨損／內鬥' },
@@ -865,6 +1014,9 @@
       }
     ];
 
+    // v3.2 第二段「六爻情境與演進」禁用易學結構術語（僅於第二段內觸發，留待課堂口述）
+    const SEC2_JARGON_REGEX = /(?:不當位|失其位|陽居偶位|陰居奇位|陽居陰位|陰居陽位|居中得正|承乘比應|承乘|比應|正應|敵應|柔順居中|錯卦|綜卦|互卦|居下卦|居上卦|坎險之極|陰陽兩兩相應|上[乾兌離震巽坎艮坤]下[乾兌離震巽坎艮坤])/g;
+
     // ==========================================
     // 4. 語境複核與全書字形／排版統一（🟡 ctx）
     // ==========================================
@@ -957,6 +1109,8 @@
     let bookmarks = loadBookmarks();
     let currentDoc = null;
     let currentFolderInfo = { folderInput: '', folderName: '', files: [] };
+    let slimSourceFolderInfo = { folderInput: '', folderName: '', files: [] };
+    let latestSlimAudit = null;
 
     // 批次工作區狀態（支援本機與雲端資料夾）
     let batchSource = 'local'; // 'cloud' | 'local'
@@ -994,6 +1148,8 @@
         $('setupPanel').classList.add('hidden');
         testConnection(true);
       }
+      $('slimSourceFolderInput').value = localStorage.getItem(KEY_SLIM_SRC_FOLDER) || '';
+      $('slimTargetFolderInput').value = localStorage.getItem(KEY_SLIM_TGT_FOLDER) || '';
       renderBookmarks();
       renderDictManager();
       bindEvents();
@@ -1021,13 +1177,13 @@
     // 載入詞庫（相容舊版自訂詞，並強制排除老師指定豁免詞）
     function loadDict() {
       try {
-        const s3 = localStorage.getItem(KEY_DICT_V3);
-        if (s3) {
-          const arr = JSON.parse(s3);
+        const s32 = localStorage.getItem(KEY_DICT_V3_2);
+        if (s32) {
+          const arr = JSON.parse(s32);
           if (Array.isArray(arr) && arr.length > 0) return arr;
         }
         const base = DEFAULT_DICT.map(x => ({ ...x }));
-        const prevRaw = localStorage.getItem(KEY_DICT_V2_1) || localStorage.getItem(KEY_DICT_V2) || localStorage.getItem(KEY_DICT_V1);
+        const prevRaw = localStorage.getItem(KEY_DICT_V3) || localStorage.getItem(KEY_DICT_V2_1) || localStorage.getItem(KEY_DICT_V2) || localStorage.getItem(KEY_DICT_V1);
         if (prevRaw) {
           const oldArr = JSON.parse(prevRaw);
           if (Array.isArray(oldArr)) {
@@ -1038,7 +1194,7 @@
             });
           }
         }
-        localStorage.setItem(KEY_DICT_V3, JSON.stringify(base));
+        localStorage.setItem(KEY_DICT_V3_2, JSON.stringify(base));
         return base;
       } catch (e) {
         return DEFAULT_DICT.map(x => ({ ...x }));
@@ -1046,7 +1202,7 @@
     }
 
     function saveDict() {
-      try { localStorage.setItem(KEY_DICT_V3, JSON.stringify(dict)); } catch (e) {}
+      try { localStorage.setItem(KEY_DICT_V3_2, JSON.stringify(dict)); } catch (e) {}
     }
 
     function loadBookmarks() {
@@ -1151,6 +1307,14 @@
           sel.innerHTML = sortedFiles.map(f =>
             `<option value="${escapeHtml(f.id)}">${escapeHtml(f.name)}（更新：${escapeHtml(f.lastUpdated || '')}）</option>`
           ).join('');
+        }
+        if (slimSourceFolderInfo.files.length === 0 || currentFolderInfo.folderName.includes('修改過')) {
+          slimSourceFolderInfo = { folderInput, folderName: currentFolderInfo.folderName, files: sortedFiles.slice() };
+          if (!$('slimSourceFolderInput').value.trim()) {
+            $('slimSourceFolderInput').value = folderInput;
+            localStorage.setItem(KEY_SLIM_SRC_FOLDER, folderInput);
+          }
+          renderSlimSourceSelect();
         }
         if (!silentToast) {
           showToast(`已載入「${currentFolderInfo.folderName}」，共 ${sortedFiles.length} 份文件`);
@@ -1462,8 +1626,8 @@
         return;
       }
       const edits = currentDoc.paragraphs
-        .filter(p => p.text !== p.origText)
-        .map(p => ({ idx: p.idx, newText: p.text, replacements: p.replacements }));
+        .filter(p => p.text !== p.origText || p.setHeading)
+        .map(p => ({ idx: p.idx, newText: p.text, replacements: p.replacements, setHeading: p.setHeading || '' }));
 
       const newTitle = $('saveTitleInput').value.trim();
       const targetFolderInput = $('saveTargetFolderInput').value.trim();
@@ -1492,7 +1656,11 @@
         if (mode === 'overwrite') {
           currentDoc.title = data.title;
           currentDoc.savedOnce = true;
-          currentDoc.paragraphs.forEach(p => { p.origText = p.text; p.replacements = []; });
+          currentDoc.paragraphs.forEach(p => {
+            p.origText = p.text;
+            p.replacements = [];
+            if (p.setHeading) { p.heading = p.setHeading; p.setHeading = ''; }
+          });
           $('currentDocTitle').textContent = `${data.title}（☁️ 雲端文件）`;
         }
         $('saveResultBox').innerHTML = `✅ ${escapeHtml(data.message)} <a href="${escapeHtml(data.url)}" target="_blank" class="underline font-bold text-ink ml-1">開啟文件 ↗</a>`;
@@ -1504,6 +1672,213 @@
       } finally {
         btn.disabled = false;
         btn.textContent = oldLabel;
+      }
+    }
+
+
+    // ==========================================
+    // v3.2 瘦身版前半段匯入與合併存檔核心
+    // ==========================================
+    function renderSlimSourceSelect() {
+      const kw = ($('slimDocFilterInput').value || '').trim().toLowerCase();
+      const sel = $('slimSourceDocSelect');
+      const prevVal = sel.value;
+      const files = slimSourceFolderInfo.files || [];
+      $('slimSourceFolderLabel').textContent = files.length
+        ? `${slimSourceFolderInfo.folderName}（共 ${files.length} 份）`
+        : '尚未載入';
+
+      const filtered = kw
+        ? files.filter(f => (f.name || '').toLowerCase().includes(kw))
+        : files;
+
+      if (filtered.length === 0) {
+        sel.innerHTML = `<option value="">${files.length ? '沒有符合篩選條件的卦檔' : '請先讀取「修改過」資料夾清單...'}</option>`;
+        return;
+      }
+      sel.innerHTML = filtered.map(f =>
+        `<option value="${escapeHtml(f.id)}">${escapeHtml(f.name)}</option>`
+      ).join('');
+      if (prevVal && filtered.some(f => f.id === prevVal)) {
+        sel.value = prevVal;
+      }
+    }
+
+    async function loadSlimSourceFolder(silent = false) {
+      const folderInput = $('slimSourceFolderInput').value.trim();
+      if (!folderInput) {
+        if (!silent) showToast('請貼上「修改過」資料夾網址或 ID', '⚠️');
+        return;
+      }
+      localStorage.setItem(KEY_SLIM_SRC_FOLDER, folderInput);
+      const btn = $('btnLoadSlimSourceFolder');
+      btn.disabled = true;
+      btn.textContent = '讀取中...';
+      try {
+        const data = await apiCall('listFiles', { folderInput });
+        if (!data || !data.success) {
+          if (!silent) showToast((data && data.message) || '讀取來源資料夾失敗', '⚠️');
+          return;
+        }
+        const sortedFiles = (data.files || []).slice().sort((a, b) =>
+          (a.name || '').localeCompare(b.name || '', 'zh-Hant', { numeric: true })
+        );
+        slimSourceFolderInfo = {
+          folderInput,
+          folderName: data.folderName || '修改過',
+          files: sortedFiles
+        };
+        saveBookmark(slimSourceFolderInfo.folderName, folderInput);
+        renderSlimSourceSelect();
+        if (!silent) showToast(`已載入來源「${slimSourceFolderInfo.folderName}」共 ${sortedFiles.length} 份原檔`);
+      } catch (err) {
+        if (!silent && err.message !== 'NO_API_URL') showToast('讀取來源資料夾失敗', '⚠️');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '讀取清單';
+      }
+    }
+
+    function openSlimImportModal(advanceNext = false) {
+      $('slimImportModal').classList.remove('hidden');
+      if (slimSourceFolderInfo.files.length === 0 && $('slimSourceFolderInput').value.trim()) {
+        loadSlimSourceFolder(true);
+      } else {
+        renderSlimSourceSelect();
+      }
+      if (advanceNext && currentDoc && currentDoc.slimSourceDocId && slimSourceFolderInfo.files.length > 0) {
+        const idx = slimSourceFolderInfo.files.findIndex(f => f.id === currentDoc.slimSourceDocId);
+        if (idx >= 0 && idx + 1 < slimSourceFolderInfo.files.length) {
+          $('slimDocFilterInput').value = '';
+          renderSlimSourceSelect();
+          $('slimSourceDocSelect').value = slimSourceFolderInfo.files[idx + 1].id;
+        }
+        $('slimFrontTextarea').value = '';
+      }
+      $('slimFrontTextarea').focus();
+    }
+
+    function cleanSlimFrontTextFrontend(raw) {
+      const lines = String(raw || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+      const kept = [];
+      let truncatedSec4 = false;
+      for (const line of lines) {
+        const t = line.trim();
+        if (/^={3,}.*(複製起點|複製終點).*={3,}$/.test(t)) continue;
+        if (/^-{3,}$/.test(t)) continue;
+        const stripped = t.replace(/^[#*\s]+/, '');
+        if (/^四、/.test(stripped)) {
+          truncatedSec4 = true;
+          break;
+        }
+        kept.push(line);
+      }
+      while (kept.length && !kept[0].trim()) kept.shift();
+      while (kept.length && !kept[kept.length - 1].trim()) kept.pop();
+      return { text: kept.join('\n'), truncatedSec4 };
+    }
+
+    function applySlimImportToWorkspace() {
+      const sourceDocId = $('slimSourceDocSelect').value;
+      const targetFolder = $('slimTargetFolderInput').value.trim();
+      const rawFront = $('slimFrontTextarea').value;
+
+      if (!rawFront.trim()) {
+        showToast('請先貼上 AI 產出的標題與一～三段內容', '⚠️');
+        return;
+      }
+      if (targetFolder) {
+        localStorage.setItem(KEY_SLIM_TGT_FOLDER, targetFolder);
+      }
+
+      const { text: cleanedText, truncatedSec4 } = cleanSlimFrontTextFrontend(rawFront);
+      if (!cleanedText.trim()) {
+        showToast('清理後前半段內容為空，請確認貼上的文字', '⚠️');
+        return;
+      }
+
+      const srcFile = (slimSourceFolderInfo.files || []).find(f => f.id === sourceDocId);
+      const docTitle = srcFile ? srcFile.name : '瘦身版待匯入文稿';
+
+      activeBatchIdx = -1;
+      currentDoc = createOfflineDocObject(docTitle, cleanedText);
+      currentDoc.isSlimDraft = true;
+      currentDoc.slimSourceDocId = sourceDocId || '';
+      currentDoc.slimSourceTitle = srcFile ? srcFile.name : '';
+      currentDoc.slimTargetFolder = targetFolder;
+
+      $('slimImportModal').classList.add('hidden');
+      $('currentDocTitle').textContent = `${docTitle}（✂️ 瘦身版待匯入檢核中）`;
+      $('currentDocLink').classList.add('hidden');
+      $('saveTitleInput').value = docTitle;
+      $('saveResultBox').classList.add('hidden');
+      $('quotaStandardSelect').value = 'slim';
+
+      renderAll();
+      const extraMsg = truncatedSec4 ? '（已自動濾除誤貼的第四段，匯入時將保留原檔第四段）' : '';
+      showToast(`已載入「${docTitle}」前半段並完成防膨脹與去 AI 味體檢！${extraMsg}`);
+    }
+
+    async function executeSlimMergeSave() {
+      if (!currentDoc || !currentDoc.isSlimDraft) {
+        showToast('目前不在瘦身版待匯入模式', '⚠️');
+        return;
+      }
+      if (!currentDoc.slimSourceDocId) {
+        showToast('請先點「變更來源／目標」選擇「修改過」原檔', '⚠️');
+        openSlimImportModal(false);
+        return;
+      }
+      const targetFolderInput = (currentDoc.slimTargetFolder || $('slimTargetFolderInput').value || '').trim();
+      if (!targetFolderInput) {
+        showToast('請先點「變更來源／目標」貼上「瘦身版」目標資料夾網址', '⚠️');
+        openSlimImportModal(false);
+        return;
+      }
+      localStorage.setItem(KEY_SLIM_TGT_FOLDER, targetFolderInput);
+
+      const frontContent = currentDoc.paragraphs.map(p => p.text).join('\n');
+      const newTitle = $('saveTitleInput').value.trim() || currentDoc.slimSourceTitle || currentDoc.title;
+      const replaceExisting = $('chkSlimReplaceExisting').checked;
+
+      const btn = $('btnExecuteSlimMerge');
+      const oldText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '⏳ 合併原檔第四段並寫入雲端中...';
+
+      try {
+        const data = await apiCall('mergeSlimDoc', {
+          sourceDocId: currentDoc.slimSourceDocId,
+          targetFolderInput,
+          newTitle,
+          frontContent,
+          replaceExisting
+        }, true);
+
+        if (!data || !data.success) {
+          showToast((data && data.message) || '瘦身版合併存檔失敗', '⚠️');
+          return;
+        }
+
+        currentDoc.paragraphs.forEach(p => { p.origText = p.text; p.replacements = []; });
+        $('saveResultBox').innerHTML = `
+          <div>✅ ${escapeHtml(data.message)}</div>
+          <div class="mt-1.5 flex flex-wrap gap-2">
+            <a href="${escapeHtml(data.url)}" target="_blank" class="px-2 py-0.5 rounded bg-emerald-700 text-white font-bold no-underline">開啟新檔檢查 ↗</a>
+            <button id="btnNextSlimAfterSave" type="button" class="px-2 py-0.5 rounded bg-gold text-white font-bold cursor-pointer">✂️ 繼續匯入下一卦</button>
+          </div>
+        `;
+        $('saveResultBox').classList.remove('hidden');
+        const nextBtn = $('btnNextSlimAfterSave');
+        if (nextBtn) nextBtn.addEventListener('click', () => openSlimImportModal(true));
+
+        renderAll();
+        showToast(data.message, '✅');
+      } catch (err) {
+        if (err.message !== 'NO_API_URL') showToast('合併存檔發生錯誤，請確認已重新部署 Code_v3.2.js', '⚠️');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = oldText;
       }
     }
 
@@ -1540,7 +1915,7 @@
       return { dictRegex, dictMap };
     }
 
-    function scanParagraphSpans(text, dictRegex, dictMap, includeSoft, includeFormat) {
+    function scanParagraphSpans(text, dictRegex, dictMap, includeSoft, includeFormat, opts = {}) {
       const rawMatches = [];
       const scoredHits = [];
       if (!text) return { accepted: [], scoredHits: [] };
@@ -1712,6 +2087,38 @@
         });
       }
 
+      // E-2. v3.2 第二段「六爻情境與演進」易學結構術語偵測（僅在第二段觸發）
+      if (opts && opts.inSection2) {
+        const jRx = new RegExp(SEC2_JARGON_REGEX.source, SEC2_JARGON_REGEX.flags);
+        let jm;
+        while ((jm = jRx.exec(text)) !== null) {
+          pushHit({
+            start: jm.index,
+            end: jm.index + jm[0].length,
+            cat: 'tone',
+            group: 'tone',
+            term: jm[0],
+            label: '二段誤用易學專業術語',
+            suggest: '【瘦身版鐵律】第二段總故事不寫爻位結構、陰陽當位、中正比應與上下經卦象（留待課堂口述），請改用白話情境推進',
+            prio: 4
+          });
+        }
+      }
+
+      // E-3. v3.2 Google 文件原生「標題 1」故事標題偵測（無 # 符號時也能抓出）
+      if (includeFormat && opts && opts.heading === 'HEADING1' && /^\*{0,2}故事[一二][：:]/.test(text.trim())) {
+        pushHit({
+          start: 0,
+          end: Math.min(text.length, 6),
+          cat: 'ctx',
+          group: 'ctx',
+          term: text.slice(0, Math.min(text.length, 6)),
+          label: '排版統一：原生標題 1 應改標題 2',
+          suggest: '【原生樣式】此故事標題在 Google 文件中被設為「標題 1」，可點上方「✨ 一鍵統一字形與標題」轉為標題 2 並存檔',
+          prio: 6
+        });
+      }
+
       // F. 可選修辭參考（不扣分）
       if (includeSoft) {
         AI_PATTERNS_SOFT.forEach(pRule => {
@@ -1758,11 +2165,20 @@
       const allHits = [];
       const nonEmptyParas = [];
       let dirtyParas = 0;
+      let evalInSec2 = false;
       docObj.paragraphs.forEach((p, pIdx) => {
-        if (p.text !== p.origText) dirtyParas++;
-        if (!p.text.trim()) return;
+        if (p.text !== p.origText || p.setHeading) dirtyParas++;
+        const t = p.text.trim();
+        if (!t) return;
+        const stripped = t.replace(/^[#*\s]+/, '');
+        if (/^二、/.test(stripped)) { evalInSec2 = true; }
+        else if (/^[一三四]、/.test(stripped) || /^故事[一二][：:]/.test(stripped)) { evalInSec2 = false; }
+        const isHeadingLine = /^二、/.test(stripped);
         nonEmptyParas.push({ pIdx, text: p.text });
-        const { scoredHits } = scanParagraphSpans(p.text, dictRegex, dictMap, includeSoft, includeFormat);
+        const { scoredHits } = scanParagraphSpans(p.text, dictRegex, dictMap, includeSoft, includeFormat, {
+          inSection2: evalInSec2 && !isHeadingLine,
+          heading: p.setHeading || p.heading || ''
+        });
         scoredHits.forEach(h => allHits.push({ ...h, pIdx }));
       });
 
@@ -2019,15 +2435,36 @@
       const allHits = [];
       let modifiedCount = 0;
       const nonEmptyParagraphs = [];
+      let renderInSec2 = false;
+
+      // 控制右側「瘦身版合併存檔區」顯示狀態
+      const slimBox = $('slimMergeSaveBox');
+      if (currentDoc.isSlimDraft) {
+        slimBox.classList.remove('hidden');
+        $('slimSaveSourceLabel').textContent = currentDoc.slimSourceTitle || '尚未選擇（請點變更來源）';
+        const tgtVal = currentDoc.slimTargetFolder || $('slimTargetFolderInput').value.trim();
+        $('slimSaveTargetLabel').textContent = tgtVal ? (tgtVal.length > 34 ? tgtVal.slice(0, 34) + '…' : tgtVal) : '尚未設定（請點變更目標）';
+      } else {
+        slimBox.classList.add('hidden');
+      }
 
       const htmlParts = currentDoc.paragraphs.map((p, pIdx) => {
-        const isMod = p.text !== p.origText;
+        const isMod = p.text !== p.origText || Boolean(p.setHeading);
         if (isMod) modifiedCount++;
-        if (!p.text.trim() && !p.isEditing) return '';
+        const trimmedLine = p.text.trim();
+        if (!trimmedLine && !p.isEditing) return '';
+
+        const stripped = trimmedLine.replace(/^[#*\s]+/, '');
+        if (/^二、/.test(stripped)) { renderInSec2 = true; }
+        else if (/^[一三四]、/.test(stripped) || /^故事[一二][：:]/.test(stripped)) { renderInSec2 = false; }
+        const isSec2Header = /^二、/.test(stripped);
 
         nonEmptyParagraphs.push({ pIdx, text: p.text });
 
-        const { accepted, scoredHits } = scanParagraphSpans(p.text, dictRegex, dictMap, includeSoft, includeFormat);
+        const { accepted, scoredHits } = scanParagraphSpans(p.text, dictRegex, dictMap, includeSoft, includeFormat, {
+          inSection2: renderInSec2 && !isSec2Header,
+          heading: p.setHeading || p.heading || ''
+        });
         scoredHits.forEach(h => allHits.push({ ...h, pIdx }));
 
         let renderedText = '';
@@ -2138,6 +2575,7 @@
       }
 
       const fullRawText = currentDoc.paragraphs.map(p => p.text).join('\n');
+      latestSlimAudit = updateSlimAntiBloatDashboard(fullRawText);
       updateAnalysisDashboard(fullRawText, nonEmptyParagraphs, allHits);
       updateQuotaDashboard(fullRawText);
       if (batchDocs.length > 0 && !cloudScanRunning) renderBatchOverview();
@@ -2326,6 +2764,9 @@
       );
       if (directCount >= 3) issueLines.push(`- 全篇「直接」出現 ${directCount} 次，請刪減多餘的副詞「直接」。`);
       if (yinZhengCount >= 3) issueLines.push(`- 全篇「印證」出現 ${yinZhengCount} 次，請替換成「證明／說明／可見」等自然說法。`);
+      if (latestSlimAudit && latestSlimAudit.issues && latestSlimAudit.issues.length > 0) {
+        latestSlimAudit.issues.forEach(msg => issueLines.push(`- 【瘦身版防膨脹】${msg}`));
+      }
 
       latestFixPrompt = [
         `請幫我針對《${currentDoc.title}》做「精準外科順稿」，只修改以下檢核出的問題點，其餘原本順暢的段落請完整保留、不要整篇重寫。`,
@@ -2342,6 +2783,127 @@
     function countChars(text) {
       if (!text) return 0;
       return text.split(/\r?\n/).map(l => l.trim()).join('').length;
+    }
+
+    function stripMarkdownForCount(s) {
+      return String(s || '')
+        .replace(/^#+\s*/gm, '')
+        .replace(/^\s*[-*•]\s+/gm, '')
+        .replace(/\*\*/g, '')
+        .replace(/\s+/g, '');
+    }
+
+    function updateSlimAntiBloatDashboard(rawText) {
+      const lines = String(rawText || '').replace(/\r\n/g, '\n').split('\n');
+      let sec = 0;
+      const secLines = { 1: [], 2: [], 3: [] };
+      for (const line of lines) {
+        const t = line.trim();
+        if (!t) continue;
+        const stripped = t.replace(/^[#*\s]+/, '');
+        if (/^一、/.test(stripped)) { sec = 1; continue; }
+        if (/^二、/.test(stripped)) { sec = 2; continue; }
+        if (/^三、/.test(stripped)) { sec = 3; continue; }
+        if (/^四、/.test(stripped)) { sec = 4; break; }
+        if (sec >= 1 && sec <= 3) secLines[sec].push(t);
+      }
+
+      const sec1Chars = stripMarkdownForCount(secLines[1].join('\n')).length;
+      const sec2Text = secLines[2].join('\n');
+      const sec2Chars = stripMarkdownForCount(sec2Text).length;
+      const sec2JargonMatches = sec2Text.match(new RegExp(SEC2_JARGON_REGEX.source, 'g')) || [];
+
+      $('slimSec1Chars').textContent = sec1Chars > 0 ? sec1Chars : '--';
+      $('slimSec2Chars').textContent = sec2Chars > 0 ? sec2Chars : '--';
+      $('slimJargonCount').textContent = sec2JargonMatches.length;
+
+      const sec2Box = $('slimSec2Box');
+      if (sec2Chars === 0) {
+        sec2Box.className = 'p-2 rounded-xl bg-paper border border-paperBorder';
+      } else if (sec2Chars > 710) {
+        sec2Box.className = 'p-2 rounded-xl bg-red-50 border-2 border-red-500 text-red-800';
+      } else if (sec2Chars > 660 || sec2Chars < 580) {
+        sec2Box.className = 'p-2 rounded-xl bg-amber-50 border border-amber-400 text-amber-900';
+      } else {
+        sec2Box.className = 'p-2 rounded-xl bg-emerald-50 border border-emerald-400 text-emerald-900';
+      }
+
+      $('slimJargonBox').className = sec2JargonMatches.length > 0
+        ? 'p-2 rounded-xl bg-red-50 border-2 border-red-500 text-red-800'
+        : 'p-2 rounded-xl bg-emerald-50 border border-emerald-400 text-emerald-900';
+
+      // 解析三、六爻爻辭逐爻資料
+      const yaoHeaderRx = /^(?:[-*•]\s*)?(?:\*{0,2})(初[六九]|九[二三四五]|六[二三四五]|上[六九]|用[九六])[：:]/;
+      const yaos = [];
+      let curYao = null;
+      for (const l of secLines[3]) {
+        const m = l.match(yaoHeaderRx);
+        if (m) {
+          curYao = { name: m[1], rawLine: l, trans: '', prompt: '' };
+          yaos.push(curYao);
+        } else if (curYao) {
+          const cleanL = l.replace(/^[-*•]\s*/, '').trim();
+          if (/^(?:▸\s*)?階段提示[｜|：:]/.test(cleanL)) {
+            curYao.prompt = cleanL.replace(/^(?:▸\s*)?階段提示[｜|：:]\s*/, '').trim();
+          } else if (!curYao.trans) {
+            curYao.trans = cleanL.replace(/^白話文[：:]\s*/, '').trim();
+          } else {
+            curYao.trans += cleanL;
+          }
+        }
+      }
+
+      const issues = [];
+      if (sec2Chars > 710) issues.push(`「二、六爻情境與演進」共 ${sec2Chars} 字，超過硬上限 710 字（目標 620～660 字），請精簡收斂。`);
+      if (sec2JargonMatches.length > 0) issues.push(`「二、六爻情境與演進」誤用易學專業術語（${[...new Set(sec2JargonMatches)].join('、')}），請改為白話情境推進。`);
+
+      if (yaos.length === 0) {
+        $('slimYaoTableBody').innerHTML = '<tr><td colspan="5" class="py-3 text-slate-400">未偵測到三、六爻爻辭區塊</td></tr>';
+        $('slimPromptPreviewList').innerHTML = '<li class="text-slate-400">尚未偵測到六條階段提示</li>';
+      } else {
+        $('slimYaoTableBody').innerHTML = yaos.map(y => {
+          const tLen = stripMarkdownForCount(y.trans).length;
+          const periodCnt = (y.trans.match(/。/g) || []).length;
+          const pLen = stripMarkdownForCount(y.prompt).length;
+
+          const tOk = tLen > 0 && tLen <= 28;
+          const perOk = periodCnt === 1;
+          const pOk = pLen > 0 && pLen <= 14;
+          const rowOk = tOk && perOk && pOk;
+
+          if (!tOk) issues.push(`${y.name} 字面直譯為 ${tLen} 字（須 ≤ 28 字），請精簡。`);
+          if (!perOk) issues.push(`${y.name} 字面直譯句號數為 ${periodCnt}（嚴格限制 1 個句號，禁止補寫第二句說教）。`);
+          if (!pOk) issues.push(`${y.name} 階段提示為 ${pLen} 字（須 ≤ 14 字），請收斂成雅正雙短句。`);
+
+          return `
+            <tr class="${rowOk ? 'bg-white' : 'bg-red-50/70'}">
+              <td class="px-2 py-1 font-bold text-ink text-left">${escapeHtml(y.name)}</td>
+              <td class="px-1.5 py-1 font-mono ${tOk ? 'text-emerald-700' : 'text-red-700 font-bold'}">${tLen}</td>
+              <td class="px-1.5 py-1 font-mono ${perOk ? 'text-emerald-700' : 'text-red-700 font-bold'}">${periodCnt}</td>
+              <td class="px-1.5 py-1 font-mono ${pOk ? 'text-emerald-700' : 'text-red-700 font-bold'}">${pLen}</td>
+              <td class="px-1.5 py-1">${rowOk ? '✅' : '❌'}</td>
+            </tr>
+          `;
+        }).join('');
+
+        $('slimPromptPreviewList').innerHTML = yaos.map(y =>
+          `<li><strong class="text-ink">${escapeHtml(y.name)}</strong>：${escapeHtml(y.prompt || '（未填寫）')}</li>`
+        ).join('');
+      }
+
+      const badge = $('slimStatusBadge');
+      if (sec2Chars === 0 && yaos.length === 0) {
+        badge.textContent = '非單卦格式';
+        badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-600';
+      } else if (issues.length === 0) {
+        badge.textContent = '🟢 防膨脹全數過關';
+        badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+      } else {
+        badge.textContent = `🔴 ${issues.length} 項超標／違規`;
+        badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-red-800 border border-red-300';
+      }
+
+      return { sec1Chars, sec2Chars, sec2JargonCount: sec2JargonMatches.length, yaos, issues };
     }
 
     function updateQuotaDashboard(rawText) {
@@ -2363,7 +2925,20 @@
         return rawText.slice(start, end).trim();
       };
 
-      const secs = [
+      const isSlimStd = ($('quotaStandardSelect') && $('quotaStandardSelect').value === 'slim');
+      if ($('quotaRuleLabel')) {
+        $('quotaRuleLabel').textContent = isSlimStd
+          ? '單卦總字元（瘦身版前半約 1,300｜含雙故事約 2,600～2,800）'
+          : '單卦總字元（原版全本建議 2,800～3,000）';
+      }
+
+      const secs = isSlimStd ? [
+        { name: '一、卦辭', count: countChars(getSlice(idx1, [idx2, idx3, idx4, idxSt1, idxSt2])), min: 180, max: 280 },
+        { name: '二、六爻情境與演進', count: countChars(getSlice(idx2, [idx3, idx4, idxSt1, idxSt2])), min: 600, max: 720 },
+        { name: '三、六爻爻辭', count: countChars(getSlice(idx3, [idx4, idxSt1, idxSt2])), min: 320, max: 460 },
+        { name: '四、故事一', count: countChars(getSlice(idxSt1, [idxSt2])), min: 620, max: 780 },
+        { name: '四、故事二', count: countChars(getSlice(idxSt2, [])), min: 620, max: 780 }
+      ] : [
         { name: '一、卦辭', count: countChars(getSlice(idx1, [idx2, idx3, idx4, idxSt1, idxSt2])), min: 180, max: 260 },
         { name: '二、六爻情境與演進', count: countChars(getSlice(idx2, [idx3, idx4, idxSt1, idxSt2])), min: 280, max: 420 },
         { name: '三、六爻爻辭', count: countChars(getSlice(idx3, [idx4, idxSt1, idxSt2])), min: 800, max: 980 },
@@ -2405,6 +2980,10 @@
           });
         });
         p.text = nextText;
+        if (!currentDoc.isOffline && (p.setHeading || p.heading) === 'HEADING1' && /^\*{0,2}故事[一二][：:]/.test(p.text.trim())) {
+          p.setHeading = 'HEADING2';
+          fixCount++;
+        }
       });
       if (fixCount === 0) {
         showToast('本篇字形與故事標題層級已完全統一，無須修正！', '✅');
@@ -2585,6 +3164,20 @@
         if (batchDocs.length > 0) renderBatchOverview();
       });
 
+      // v3.2 瘦身版匯入與合併存檔事件
+      $('btnOpenSlimImport').addEventListener('click', () => openSlimImportModal(false));
+      $('btnChangeSlimConfig').addEventListener('click', () => openSlimImportModal(false));
+      $('btnCloseSlimModal').addEventListener('click', () => $('slimImportModal').classList.add('hidden'));
+      $('btnCancelSlimModal').addEventListener('click', () => $('slimImportModal').classList.add('hidden'));
+      $('btnLoadSlimSourceFolder').addEventListener('click', () => loadSlimSourceFolder(false));
+      $('slimDocFilterInput').addEventListener('input', renderSlimSourceSelect);
+      $('btnClearSlimTextarea').addEventListener('click', () => { $('slimFrontTextarea').value = ''; $('slimFrontTextarea').focus(); });
+      $('btnApplySlimImport').addEventListener('click', applySlimImportToWorkspace);
+      $('btnExecuteSlimMerge').addEventListener('click', executeSlimMergeSave);
+      $('quotaStandardSelect').addEventListener('change', () => {
+        if (currentDoc) updateQuotaDashboard(currentDoc.paragraphs.map(p => p.text).join('\n'));
+      });
+
       // 離線模式
       $('btnOfflinePaste').addEventListener('click', () => {
         $('offlineModal').classList.remove('hidden');
@@ -2736,7 +3329,7 @@
         saveDict();
         renderDictManager();
         renderAll();
-        showToast('已重設為 v3.1 預設詞庫！');
+        showToast('已重設為 v3.2 預設詞庫！');
       });
 
       // ESC 關閉氣泡與彈窗
@@ -2744,6 +3337,7 @@
         if (e.key === 'Escape') {
           hidePopover();
           $('offlineModal').classList.add('hidden');
+          $('slimImportModal').classList.add('hidden');
         }
       });
     }
